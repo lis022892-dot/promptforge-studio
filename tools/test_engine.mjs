@@ -121,7 +121,16 @@ for (let i = 1; i < 3; i++) {
   ok(board.shots[i].start_snapshot_id === board.shots[i - 1].end_snapshot_id, `snapshot chain link ${i}`);
   ok(JSON.stringify(board.shots[i].start_state) === JSON.stringify(board.shots[i - 1].end_state), `state chain link ${i}`);
 }
-ok(board.shots.every(s => s.cut_point.progress_pct === 50), "all cut points at 50%");
+ok(board.shots.every(s => s.cut_point.progress_pct >= 33 && s.cut_point.progress_pct <= 50), "cut points inside the 33-50% window");
+ok(board.shots.every(s => s.cut_point.action_overlap_pct >= 60 && s.cut_point.action_overlap_pct <= 80), "action overlap 60-80%");
+ok(board.grammar.problems.length === 0, "grammar v2 validation clean: " + board.grammar.problems.join("; "));
+ok(board.axis.travel_direction === "left to right", "axis declared");
+ok(board.shots.map(s => s.shot_size).join(",") === "WS,MCU,CU", "tightening size arc WS->MCU->CU");
+ok(board.shots[2].is_beauty_closeup === true, "beauty close-up on the peak beat");
+ok(board.shots[1].transition_in.type === "j_cut", "seam 1->2 is a J-cut");
+ok(board.shots.every(s => s.cut_reason && s.verb_task && s.move_spec.move), "every shot motivated with a sealed move");
+ok(Math.abs(board.shots.reduce((a, s) => a + s.seconds, 0) - board.total_seconds) < 0.11, "durations sum to total");
+ok(board.shots[2].seconds > board.shots[0].seconds, "payoff held longer than hook (energy curve)");
 ok(board.assets.map(a => a.id).join(",") === "C01,S01,P01", "assets C01/S01/P01");
 ok(board.tail_frame.snapshot_id === "SNAP-03", "tail frame snapshot");
 ok(board.shots[0].restrictions.includes("no slow fade-in — the first frame must already read"), "Hook restriction present");
@@ -147,6 +156,27 @@ ok(PF.lintPrompt(E, jsonPrompt).checks.find(c => c.name === "real camera body na
 // 14. Share text shape
 const st = PF.shareText(E, { idea: "a cat sleeps in a sun patch", trackId: "healing", model: "seedance", aspect: "16:9", duration: 10 }, 1, 16);
 ok(st.includes("1 → 16/16") && st.includes("promptforge-studio"), "share text carries score + link");
+
+// --- continuation segments (v1.4.1) ---
+{
+  const seg1 = PF.build(E, { idea: "a boy rides a bicycle carrying a girl along the sea", trackId: "healing", model: "seedance", aspect: "16:9", duration: 10, character: "long black ponytail, cream cardigan" });
+  const seg2 = PF.build(E, { idea: "they stop at a small seaside café", trackId: "healing", model: "seedance", aspect: "16:9", duration: 15, prevBoard: seg1.board });
+  ok(seg2.board.shots[0].start_snapshot_id === "SNAP-03" && seg2.board.shots[2].end_snapshot_id === "SNAP-06", "continuation: SNAP numbering continues");
+  ok(JSON.stringify(seg2.board.shots[0].start_state) === JSON.stringify(seg1.board.shots[2].end_state), "continuation: start state equals prev end state");
+  ok((seg2.board.grammar.continuation_problems || []).length === 0, "continuation: contract clean");
+  ok(seg2.board.grammar.problems.length === 0, "continuation: grammar clean");
+  ok(seg2.board.continuity.segment_index === 2, "continuation: segment index 2");
+  ok(seg2.text.includes("SNAP-03") && seg2.text.includes("previous segment"), "continuation: prompt opens on inherited snapshot");
+  ok(seg2.lintAfter.score === 16, "continuation: prompt still 16/16");
+  ok(seg2.text.includes("cream cardigan"), "continuation: character lock carried");
+  ok(JSON.stringify(seg2.board.axis) === JSON.stringify(seg1.board.axis), "continuation: axis inherited");
+  ok(seg2.board.shots[0].transition_in.type === "j_cut", "continuation: first transition is J-cut");
+  const seg3 = PF.build(E, { idea: "the light turns golden as they reach the pier", trackId: "healing", model: "seedance", aspect: "16:9", duration: 15, prevBoard: seg2.board, timeSkip: true });
+  ok(seg3.board.shots[0].start_snapshot_id === "SNAP-06" && seg3.board.shots[2].end_snapshot_id === "SNAP-09", "continuation: third segment SNAP-06->09");
+  ok(seg3.board.shots[0].transition_in.type === "dissolve", "continuation: time-skip enters on dissolve");
+  ok(PF.continuationSuggestions(E, seg1.board).length === 3, "continuation: suggestions exist");
+  ok(seg1.board.total_seconds + seg2.board.total_seconds + seg3.board.total_seconds === 40, "continuation: film total 40s across segments");
+}
 
 console.log(`\n${pass} passed, ${fail} failed`);
 if (fail) { console.error("Failures:\n" + failures.slice(0, 20).join("\n")); process.exit(1); }

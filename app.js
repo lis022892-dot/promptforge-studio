@@ -41,6 +41,14 @@
       filmTotal: "film total {n}s",
       continuesFrom: "continues {snap}",
       contDone: "Segment {n} ready — seam contract clean.",
+      seamTitle: "Seam connected",
+      seamFrom: "from {snap} tail frame",
+      seamLock: "character lock @C01 inherited",
+      seamLight: "light inherited",
+      seamAxis: "axis inherited",
+      seamRef: "Generate this segment image-to-video from the previous segment's final frame",
+      seamBad: "Seam problem",
+      seamLink: "seam",
       contImported: "Imported {n} segment(s) — continue from the last one below.",
       contBadFile: "That file is not a PromptForge storyboard or film JSON.",
       copied: "Copied ✓",
@@ -139,6 +147,14 @@
       filmTotal: "全片共 {n} 秒",
       continuesFrom: "接 {snap}",
       contDone: "第 {n} 段好了——接缝契约全部通过。",
+      seamTitle: "接缝已接上",
+      seamFrom: "接 {snap} 尾帧",
+      seamLock: "人物锁 @C01 已继承",
+      seamLight: "光线已继承",
+      seamAxis: "轴线已继承",
+      seamRef: "生成本段时：用上一段最后一帧做参考图（图生视频）",
+      seamBad: "接缝有问题",
+      seamLink: "接缝",
       contImported: "已导入 {n} 段——在下面接着写最后一段。",
       contBadFile: "这个文件不是 PromptForge 的分镜或整片 JSON。",
       copied: "已复制 ✓",
@@ -541,7 +557,11 @@
       bar.classList.remove("hidden");
       bar.innerHTML = segments.map(function (s, i) {
         var cont = s.board.continuity;
-        return "<button class=\"chip segchip" + (i === activeSeg ? " on" : "") + "\" data-seg=\"" + i + "\" type=\"button\">" +
+        var link = cont
+          ? "<span class=\"seamlink\" title=\"" + esc(t("seamFrom").replace("{snap}", cont.from_snapshot_id)) + "\">⛓ " +
+            esc(cont.from_snapshot_id) + " " + esc(t("seamLink")) + "</span>"
+          : "";
+        return link + "<button class=\"chip segchip" + (i === activeSeg ? " on" : "") + "\" data-seg=\"" + i + "\" type=\"button\">" +
           esc(t("segLabel").replace("{n}", i + 1)) + " · " + s.board.total_seconds + "s" +
           (cont ? " · " + esc(t("continuesFrom").replace("{snap}", cont.from_snapshot_id)) : "") +
           "</button>";
@@ -555,7 +575,31 @@
       });
     }
     $("dlFilm").classList.toggle("hidden", segments.length < 2);
+    renderSeamBanner();
     renderContinuePanel();
+  }
+
+  function renderSeamBanner(flash) {
+    var el = $("seamBanner");
+    var seg = segments[activeSeg];
+    var cont = seg && seg.board.continuity;
+    if (!cont) { el.classList.add("hidden"); el.innerHTML = ""; return; }
+    var problems = seg.board.grammar.continuation_problems || [];
+    var ok = problems.length === 0;
+    el.classList.remove("hidden");
+    el.className = "seambanner " + (ok ? "ok" : "bad") + (flash ? " flash" : "");
+    el.innerHTML =
+      "<div class=\"seamtitle\">" + (ok ? "✓ " : "✗ ") +
+        esc(ok ? t("seamTitle") : t("seamBad")) + " · " +
+        esc(t("seamFrom").replace("{snap}", cont.from_snapshot_id)) + "</div>" +
+      (ok
+        ? "<div class=\"seamitems\">" +
+          "<span>✓ " + esc(t("seamLock")) + "</span>" +
+          "<span>✓ " + esc(t("seamLight")) + "</span>" +
+          "<span>✓ " + esc(t("seamAxis")) + "</span>" +
+          "<span>✓ " + esc(t("seamRef")) + "</span></div>"
+        : "<div class=\"seamitems\">" + esc(problems.join("; ")) + "</div>");
+    if (flash) setTimeout(function () { el.classList.remove("flash"); }, 2400);
   }
 
   function renderContinuePanel() {
@@ -600,7 +644,8 @@
       ? problems.join("; ")
       : t("contDone").replace("{n}", segments.length);
     renderResult();
-    $("boardCard").scrollIntoView({ behavior: "smooth", block: "start" });
+    renderSeamBanner(true);
+    $("seamBanner").scrollIntoView({ behavior: "smooth", block: "center" });
   }
 
   function resultFromBoard(board) {

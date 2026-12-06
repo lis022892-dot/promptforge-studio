@@ -243,7 +243,15 @@ kbd{background:var(--panel-3);border:1px solid var(--line);border-bottom-width:2
 
 /* ---- film segments / continuation ---- */
 .segbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 14px}
-.segchip.on{border-color:var(--ember);color:var(--ember)}
+.segchip.on{border-color:var(--ember);color:#1a0e02;background:var(--ember);font-weight:700}
+.seamlink{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;color:#1a0e02;background:linear-gradient(90deg,#ffb347,#ff7a1a);box-shadow:0 0 12px rgba(255,138,42,.55);white-space:nowrap}
+.seambanner{margin:0 0 14px;padding:14px 16px;border-radius:14px;border:2px solid var(--ember);background:linear-gradient(135deg,rgba(255,138,42,.20),rgba(255,196,64,.10));box-shadow:0 0 18px rgba(255,138,42,.35)}
+.seambanner.bad{border-color:#e5484d;background:rgba(229,72,77,.12);box-shadow:0 0 14px rgba(229,72,77,.3)}
+.seambanner .seamtitle{font-size:16px;font-weight:800;color:var(--ember);letter-spacing:.02em}
+.seambanner.bad .seamtitle{color:#e5484d}
+.seambanner .seamitems{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:13px;font-weight:600}
+.seambanner.flash{animation:seampulse 1.2s ease-in-out 2}
+@keyframes seampulse{0%,100%{box-shadow:0 0 18px rgba(255,138,42,.35)}50%{box-shadow:0 0 42px rgba(255,170,60,.95);transform:scale(1.015)}}
 #continueCard textarea{width:100%;box-sizing:border-box;margin-top:10px}
 #contSuggestions{display:flex;gap:8px;flex-wrap:wrap}
 .contdur.on{border-color:var(--ember);color:var(--ember)}

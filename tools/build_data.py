@@ -298,6 +298,24 @@ def build() -> dict:
         },
     }
 
+    # --- storyboard grammar v2 tables from core.py -----------------------
+    grammar = {
+        "size_bands": core.SIZE_BANDS,
+        "size_labels": core.SIZE_LABELS,
+        "size_lens": core.SIZE_LENS,
+        "beat_plans": {str(k): [list(p) for p in v] for k, v in core.BEAT_PLANS.items()},
+        "beat_moves": core.BEAT_MOVES,
+        "beat_move_specs": core.BEAT_MOVE_SPECS,
+        "beat_rhythm": core.BEAT_RHYTHM,
+        "beat_cut_reasons": core.BEAT_CUT_REASONS,
+        "beat_actions": core._BEAT_ACTIONS,
+        "azimuth_candidates": core._AZIMUTH_CANDIDATES,
+        "action_verbs": [list(v) for v in core._ACTION_VERBS],
+        "situations": core.GENRE_SITUATIONS,
+        "cut_pcts": [40, 35, 45],
+        "suggestions": core.CONTINUATION_SUGGESTIONS,
+    }
+
     return {
         "source": {
             "repo": "lis022892-dot/promptforge-ai",
@@ -321,6 +339,7 @@ def build() -> dict:
         "constants": constants,
         "lint": lint,
         "board": board,
+        "grammar": grammar,
     }
 
 

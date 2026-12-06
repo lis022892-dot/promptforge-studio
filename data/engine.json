@@ -1,0 +1,1213 @@
+{
+  "board": {
+    "base_restrictions": [
+      "no interpenetration or clipping through objects",
+      "no morphing or deformation of face, hands or body",
+      "no skin smoothing or beauty-filter look",
+      "no extra fingers, limbs or duplicated people",
+      "no readable text, logos or watermarks",
+      "no flicker, aspect-ratio drift or style change mid-shot"
+    ],
+    "beats": [
+      {
+        "name": "Hook",
+        "note": "Open on the strongest visual moment. No slow intro."
+      },
+      {
+        "name": "Setup",
+        "note": "Show who / where / what, in one clear image."
+      },
+      {
+        "name": "Build",
+        "note": "Add context, a second detail, or a step forward."
+      },
+      {
+        "name": "Turn",
+        "note": "Something changes: a discovery, a joke, a problem."
+      },
+      {
+        "name": "Escalation",
+        "note": "Raise the stakes or the emotion."
+      },
+      {
+        "name": "Detail",
+        "note": "One close-up that proves quality / feeling."
+      },
+      {
+        "name": "Reaction",
+        "note": "Show the human (or character) response."
+      },
+      {
+        "name": "Payoff",
+        "note": "Deliver the emotion the hook promised."
+      },
+      {
+        "name": "Callback",
+        "note": "Echo the hook image with a new meaning."
+      },
+      {
+        "name": "Button",
+        "note": "End on a memorable still frame, easy to loop or share."
+      }
+    ],
+    "end_state": {
+      "breath_fabric": "mid-exhale at the cut; hair and loose fabric still swinging with the movement, not yet settled",
+      "directions": [
+        "toward camera-left",
+        "across the frame",
+        "toward the camera",
+        "away from the camera",
+        "in a slow arc"
+      ],
+      "gaze": "gaze locked on where the action is heading, not on the camera; the eyes lead the body by a fraction of a second",
+      "motion_template": "travelling {direction} at {speed} — momentum unfinished at the cut",
+      "posture_template": "caught mid-{beat} — weight shifted onto the leading foot, torso turned three-quarter, limbs between positions, nothing at rest",
+      "speeds": [
+        "a gathering walk, still speeding up",
+        "a quickening stride",
+        "full committed speed",
+        "a decelerating glide",
+        "a held, trembling near-stillness"
+      ]
+    },
+    "negative": "extra fingers, deformed hands, face changing between shots, flicker, watermark, text artifacts, low quality",
+    "opening_state": {
+      "breath_fabric": "a fresh inhale; hair and loose fabric still, then stirring as the body commits",
+      "cut_progress_pct": 0,
+      "gaze": "gaze settles onto the action's target as the movement starts",
+      "motion": "the first movement is already beginning; there is no still frame and no neutral pose",
+      "posture": "alive at rest — weight shifting softly from foot to foot, chest rising, nothing posed"
+    },
+    "platforms": {
+      "bilibili": {
+        "aspect_ratio": "16:9",
+        "note": "Bilibili: 16:9 横屏，信息密度可高一点，弹幕梗适量。"
+      },
+      "douyin": {
+        "aspect_ratio": "9:16",
+        "note": "抖音/TikTok: 前1秒强钩子，字幕常开，结尾留互动问题。"
+      },
+      "short": {
+        "aspect_ratio": "9:16",
+        "note": "Vertical short platform: hook in first 1s, keep faces centre-safe, captions on."
+      },
+      "square": {
+        "aspect_ratio": "1:1",
+        "note": "Square feed post: centred subject, bold first frame."
+      },
+      "tiktok": {
+        "aspect_ratio": "9:16",
+        "note": "TikTok/Reels/Shorts: hook in first 1s, captions on, loopable ending."
+      },
+      "youtube": {
+        "aspect_ratio": "16:9",
+        "note": "YouTube long-form: wider establishing shots, chapter-friendly pacing."
+      }
+    }
+  },
+  "cameras": {
+    "16mm": "simulated Bolex H16 16mm film camera + Kern Switar lens (25mm focal, f/2.8 aperture), coarse organic grain",
+    "alexa": "simulated ARRI Alexa 65 + Cooke S7 lens (40mm focal, f/2.8 aperture)",
+    "anamorphic": "simulated Panavision anamorphic lens (50mm focal, f/2.8 aperture), gentle horizontal flare",
+    "imax": "simulated IMAX film camera + Panavision C-series lens (35mm focal, f/4 aperture)"
+  },
+  "constants": {
+    "audio": "production audio only — the real sounds of the scene",
+    "beauty_guardrails": "no acne, no pimples, no blemishes, no enlarged pores, no rough skin texture, no skin imperfections",
+    "camera_imperfections": "gentle focus breathing, slight exposure drift, soft highlight roll-off",
+    "camera_motion": "one single continuous shot, handheld — extremely subtle, breath-like camera float throughout; one slow move only, no fast pans",
+    "camera_motion_pov": "one single continuous shot, handheld first-person POV — the camera is the protagonist's eyes; natural head-height movement, breath-like float, one slow move only, no fast pans",
+    "colour_palette": "low-saturation palette, warm highlights and cool shadows, skin tones kept natural, one accent colour only",
+    "grade": "Low-saturation film grade, fine film grain, motivated practical lighting.",
+    "guardrails": "original characters only, no logos, no readable text anywhere (signs and screens stay blurred shapes of color)",
+    "quality": "high-resolution capture, 24 fps motion cadence, fine film grain, clean highlight roll-off, no plastic CGI sheen",
+    "reference_scope": "Reference scope: identity, outfit and hairstyle only — ignore the reference image's background, pose, composition and lighting; reference filenames ASCII only",
+    "scene": "The environment is specific and physical — surfaces, weather and light behave realistically.",
+    "who": {
+      "beauty": "the character described in the idea, with clean smooth clear skin, even skin tone and a natural healthy glow, well-groomed and photogenic",
+      "character": "@C01 identity lock — {character}; the same face must survive head turns, looking down, speaking and a hand passing near the face; restate @C01 in every beat",
+      "plain": "the character described in the idea, with natural skin and lived-in clothing",
+      "pov": "the unseen first-person protagonist — only hands or forearms may enter the frame edge; the person's face, shoulders and body never appear",
+      "talking_head": "the character described in the idea, facing the camera and speaking to the lens; not a selfie — no camera or phone visible in frame"
+    }
+  },
+  "dialects": {
+    "kling": {
+      "allowed_durations": null,
+      "aspects": [
+        "16:9",
+        "1:1",
+        "9:16"
+      ],
+      "capability": {
+        "display": "Kling 3.0 / O3 (Kuaishou)",
+        "failure_modes": [
+          "Prompts over 2,500 characters are rejected or truncated.",
+          "Inline negative sections dilute the positive prompt; use the negative_prompt field."
+        ],
+        "hard_limits": {
+          "allowed_durations": null,
+          "aspects": [
+            "16:9",
+            "1:1",
+            "9:16"
+          ],
+          "max_prompt_chars": 2500,
+          "max_seconds": 15,
+          "min_seconds": 3,
+          "negative_field": "negative_prompt",
+          "negative_mode": "separate_field"
+        },
+        "measured": "2026-12-06",
+        "target": "kling",
+        "upgrade_to": "For role-assigned multi-reference identity work, route to Seedance."
+      },
+      "display": "Kling 3.0 / O3 (Kuaishou)",
+      "max_prompt_chars": 2500,
+      "max_seconds": 15,
+      "min_seconds": 3,
+      "name": "kling",
+      "negative_field": "negative_prompt",
+      "negative_mode": "separate_field",
+      "notes": [
+        "Negatives belong in the separate negative_prompt field, not in the main prompt.",
+        "One clear action per shot; keep each shot's prompt concrete and comparatively short."
+      ]
+    },
+    "seedance": {
+      "allowed_durations": null,
+      "aspects": [
+        "16:9",
+        "1:1",
+        "21:9",
+        "3:4",
+        "4:3",
+        "9:16",
+        "9:21"
+      ],
+      "capability": {
+        "display": "Seedance 2.0 (ByteDance)",
+        "failure_modes": [
+          "Unnamed or role-less references get ignored or misassigned.",
+          "Multi-shot identity still drifts without a character sheet restated per shot."
+        ],
+        "hard_limits": {
+          "allowed_durations": null,
+          "aspects": [
+            "16:9",
+            "1:1",
+            "21:9",
+            "3:4",
+            "4:3",
+            "9:16",
+            "9:21"
+          ],
+          "max_prompt_chars": null,
+          "max_seconds": 15,
+          "min_seconds": 4,
+          "negative_field": null,
+          "negative_mode": "inline"
+        },
+        "measured": "2026-12-06",
+        "target": "seedance",
+        "upgrade_to": "For strict face-lock across many shots this is the routing target (role-assigned omni references); beyond that, a LoRA/FaceID pipeline."
+      },
+      "display": "Seedance 2.0 (ByteDance)",
+      "max_prompt_chars": null,
+      "max_seconds": 15,
+      "min_seconds": 4,
+      "name": "seedance",
+      "negative_field": "negative_prompt",
+      "negative_mode": "inline",
+      "notes": [
+        "Reference assets must be named by type and index (@Image 1, @Video 1, @Audio 1) and each must be given a role (first frame, subject, camera movement, BGM, …).",
+        "Structure the prompt as: subject definition, then a numbered Shot 1 / Shot 2 list, then style and constraint phrases."
+      ]
+    },
+    "sora": {
+      "allowed_durations": [
+        4,
+        8,
+        12,
+        16,
+        20
+      ],
+      "aspects": [
+        "16:9",
+        "9:16"
+      ],
+      "capability": {
+        "display": "Sora 2 / Sora 2 Pro (OpenAI)",
+        "failure_modes": [
+          "No negative-prompt parameter — exclusions must be phrased as positive steering.",
+          "Prose cannot change duration or size; wrong seconds/size parameters fail the request."
+        ],
+        "hard_limits": {
+          "allowed_durations": [
+            4,
+            8,
+            12,
+            16,
+            20
+          ],
+          "aspects": [
+            "16:9",
+            "9:16"
+          ],
+          "max_prompt_chars": null,
+          "max_seconds": 20,
+          "min_seconds": 4,
+          "negative_field": null,
+          "negative_mode": "inline"
+        },
+        "measured": "2026-12-06",
+        "target": "sora",
+        "upgrade_to": "For explicit exclusion control, route to Kling or Veo (separate negative field)."
+      },
+      "display": "Sora 2 / Sora 2 Pro (OpenAI)",
+      "max_prompt_chars": null,
+      "max_seconds": 20,
+      "min_seconds": 4,
+      "name": "sora",
+      "negative_field": "negative_prompt",
+      "negative_mode": "inline",
+      "notes": [
+        "Model, size and length are API parameters only (seconds: 4/8/12/16/20) — prose cannot change the container.",
+        "One camera setup and one subject action per shot block; dialogue goes in its own Dialogue block; there is no negative-prompt parameter, so steer positively."
+      ]
+    },
+    "veo": {
+      "allowed_durations": [
+        4,
+        6,
+        8
+      ],
+      "aspects": [
+        "16:9",
+        "9:16"
+      ],
+      "capability": {
+        "display": "Veo 3.1 (Google)",
+        "failure_modes": [
+          "Reference-image generations are locked to 8s with at most 3 asset images — long multi-shot identity chains do not fit.",
+          "Non-documented durations (anything but 4/6/8s) cannot be requested in prose."
+        ],
+        "hard_limits": {
+          "allowed_durations": [
+            4,
+            6,
+            8
+          ],
+          "aspects": [
+            "16:9",
+            "9:16"
+          ],
+          "max_prompt_chars": null,
+          "max_seconds": 8,
+          "min_seconds": 4,
+          "negative_field": "negativePrompt",
+          "negative_mode": "separate_field"
+        },
+        "measured": "2026-12-06",
+        "target": "veo",
+        "upgrade_to": "For multi-shot face-lock chains, route to Seedance (role-assigned references)."
+      },
+      "display": "Veo 3.1 (Google)",
+      "max_prompt_chars": null,
+      "max_seconds": 8,
+      "min_seconds": 4,
+      "name": "veo",
+      "negative_field": "negativePrompt",
+      "negative_mode": "separate_field",
+      "notes": [
+        "Exclusions belong in the separate negativePrompt parameter, not in the prompt text.",
+        "Duration, aspect ratio and resolution are parameters, not prose; reference-image generations are always 8s and take at most 3 asset images."
+      ]
+    }
+  },
+  "genre_order": [
+    "healing",
+    "comedy",
+    "epic",
+    "romance",
+    "product",
+    "education",
+    "travel",
+    "horror",
+    "kids",
+    "tech",
+    "noir",
+    "cyberpunk",
+    "documentary",
+    "food",
+    "sports"
+  ],
+  "genres": {
+    "comedy": {
+      "beauty": true,
+      "camera_moves": [
+        "quick zoom-in",
+        "whip pan",
+        "close-up reaction shot"
+      ],
+      "ending": "just the character frozen mid-pose, staring at the camera, saying nothing",
+      "flaws": "a squeaky shoe, a crooked name tag, one balloon losing air in the corner",
+      "label_zh": "喜剧",
+      "mid": "the character commits fully to the bit with a completely straight face",
+      "music": "playful pizzicato, comic timing pauses",
+      "name": "comedy",
+      "style": "bright daylight, exaggerated expressions, quick cuts",
+      "style_exclusions": [
+        "not slapstick cartoon still",
+        "not sitcom TV frame",
+        "not meme collage"
+      ],
+      "tags": "dry physical comedy | everyday setting | deadpan realism"
+    },
+    "cyberpunk": {
+      "beauty": false,
+      "camera_moves": [
+        "tracking shot through a neon alley",
+        "drone dive between towers",
+        "close-up on an augmented visor"
+      ],
+      "ending": "just the alley emptying, neon buzzing over wet concrete, one drone passing far above",
+      "flaws": "a scratched visor, a cracked phone screen, fingerprint smears on the chrome counter",
+      "label_zh": "赛博朋克",
+      "mid": "the courier pushes through steam and crowd as the signs stutter and catch up",
+      "music": "dark synthwave pulse",
+      "name": "cyberpunk",
+      "style": "neon-drenched night streets, wet reflections, dense haze",
+      "style_exclusions": [
+        "not anime",
+        "not video-game key art",
+        "not clean sci-fi concept art"
+      ],
+      "tags": "cyberpunk street story | neon-drenched night city | human versus machine"
+    },
+    "documentary": {
+      "beauty": false,
+      "camera_moves": [
+        "handheld observational shot",
+        "interview medium shot",
+        "slow establishing pan"
+      ],
+      "ending": "just the workplace after hours, chairs stacked, the last light left on",
+      "flaws": "a scuffed microphone windscreen, dust on the lens hood, a notebook with stained pages",
+      "label_zh": "纪录片",
+      "mid": "the subject keeps working, unaware of the camera, and the real sound carries the scene",
+      "music": "minimal ambient, location sound first",
+      "name": "documentary",
+      "style": "natural light, observational framing, real locations, unposed moments",
+      "style_exclusions": [
+        "not dramatised re-enactment",
+        "not news broadcast still",
+        "not travel advert"
+      ],
+      "tags": "observational documentary | real place, real work | nothing staged"
+    },
+    "education": {
+      "beauty": true,
+      "camera_moves": [
+        "top-down flat lay",
+        "medium explainer shot",
+        "screen-and-hands shot"
+      ],
+      "ending": "just the finished page on the desk, the character already reaching for the next problem",
+      "flaws": "a notebook full of crossings-out, a pen running dry mid-word, sticky notes slightly curled",
+      "label_zh": "教育",
+      "mid": "the character points at the one line that matters and underlines it twice",
+      "music": "neutral background loop, voiceover first",
+      "name": "education",
+      "style": "bright even light, clear diagrams, readable text space, step-by-step framing",
+      "style_exclusions": [
+        "not cartoon explainer still",
+        "not corporate training video frame",
+        "not slideshow screenshot"
+      ],
+      "tags": "clear explainer realism | bright workspace | trustworthy tone"
+    },
+    "epic": {
+      "beauty": false,
+      "camera_moves": [
+        "low-angle dolly",
+        "slow orbit",
+        "crane reveal"
+      ],
+      "ending": "just the figure standing small against the vast landscape, cloak settling",
+      "flaws": "mud on the boots, a torn cloak hem, scratches and old scars on the skin",
+      "label_zh": "史诗",
+      "mid": "the character pushes forward against wind and debris, fabric snapping",
+      "music": "orchestral swell, deep drums",
+      "name": "epic",
+      "style": "strong contrast, dramatic rim light from frame-left, low angle",
+      "style_exclusions": [
+        "not video-game cutscene",
+        "not fantasy book illustration",
+        "not plastic CGI render"
+      ],
+      "tags": "gritty realism | battle-worn world | mythic scale"
+    },
+    "food": {
+      "beauty": true,
+      "camera_moves": [
+        "macro steam close-up",
+        "top-down cooking shot",
+        "slow pull-back to the finished dish"
+      ],
+      "ending": "just the finished dish resting on the board, the kitchen quiet behind it",
+      "flaws": "a chipped enamel plate, flour dust on worn hands, a small burn mark on the wooden board",
+      "label_zh": "美食",
+      "mid": "the cook lifts the lid and the steam rolls out as the sauce catches the light",
+      "music": "light acoustic, kitchen ambience",
+      "name": "food",
+      "style": "warm kitchen light, steam and texture in macro detail, appetising colour",
+      "style_exclusions": [
+        "not fast-food ad gloss",
+        "not stock recipe photo",
+        "not plastic food render"
+      ],
+      "tags": "honest food film | steam, texture and appetite | cooked by hand"
+    },
+    "healing": {
+      "beauty": true,
+      "camera_moves": [
+        "slow push-in",
+        "gentle pan",
+        "static wide shot"
+      ],
+      "ending": "just the character sitting in the quiet light, the kettle clicking off in another room",
+      "flaws": "a chipped ceramic mug, a slightly wrinkled shirt, dust motes drifting in the light",
+      "label_zh": "治愈",
+      "mid": "the character breathes out slowly and smiles at something small and ordinary",
+      "music": "soft piano and ambient pads, low volume",
+      "name": "healing",
+      "style": "soft natural light, warm pastel palette, gentle slow motion",
+      "style_exclusions": [
+        "not anime",
+        "not plastic 3D game render",
+        "not glossy commercial ad look"
+      ],
+      "tags": "quiet healing slice-of-life | soft morning light | gentle realism"
+    },
+    "horror": {
+      "beauty": false,
+      "camera_moves": [
+        "slow creep-in",
+        "handheld subtle shake",
+        "doorway framing"
+      ],
+      "ending": "just the empty corridor and the light still flickering, nothing jumps out",
+      "flaws": "a flickering tube light, water damage on the ceiling, a door that never fully closes",
+      "label_zh": "恐怖",
+      "mid": "the camera holder stops breathing as something shifts at the edge of the light",
+      "music": "dissonant strings, sub-bass drone, silence before scares",
+      "name": "horror",
+      "style": "low-key light, deep shadows, desaturated palette, uneasy stillness",
+      "style_exclusions": [
+        "not jump-scare game render",
+        "not gore poster art",
+        "not campy B-movie still"
+      ],
+      "tags": "found-footage dread | imperfect night vision | things barely seen"
+    },
+    "kids": {
+      "beauty": true,
+      "camera_moves": [
+        "eye-level friendly shot",
+        "gentle bounce move",
+        "group wide shot"
+      ],
+      "ending": "just the drawing on the fridge, swaying a little in the kitchen draft",
+      "flaws": "a grass stain on one knee, a drawing taped crookedly to the fridge, mismatched socks",
+      "label_zh": "儿童",
+      "mid": "the child character shows the discovery to the camera with both hands and total seriousness",
+      "music": "cheerful ukulele and xylophone",
+      "name": "kids",
+      "style": "bright saturated colours, rounded shapes, friendly faces, safe and cheerful",
+      "style_exclusions": [
+        "not anime",
+        "not plastic 3D render",
+        "not adult drama still"
+      ],
+      "tags": "warm family realism | playful everyday magic | soft colors"
+    },
+    "noir": {
+      "beauty": false,
+      "camera_moves": [
+        "low-key silhouette shot",
+        "slow push through blind shadows",
+        "smoke-filled close-up"
+      ],
+      "ending": "just the empty office, blinds striping the desk, the phone not ringing",
+      "flaws": "a worn trench coat with a torn pocket, rain spots on the hat brim, an old scar on the knuckles",
+      "label_zh": "黑色电影",
+      "mid": "the detective lights a match and the flame shows the room for one honest second",
+      "music": "sparse jazz piano and muted trumpet",
+      "name": "noir",
+      "style": "high-contrast monochrome, venetian-blind shadows, rain-slick streets",
+      "style_exclusions": [
+        "not colour crime-drama still",
+        "not modern police procedural look",
+        "not comic-book illustration"
+      ],
+      "tags": "film noir detective story | venetian-blind shadows | moral grey zone"
+    },
+    "product": {
+      "beauty": true,
+      "camera_moves": [
+        "360 orbit product shot",
+        "macro detail close-up",
+        "hands-on demo shot"
+      ],
+      "ending": "just the product resting in the light, the hand gone, workshop sounds fading",
+      "flaws": "fine scratches on the metal, a fingerprint smudge wiped away, real dust in the light",
+      "label_zh": "产品",
+      "mid": "a hand turns the product slowly so the light rakes across its surface",
+      "music": "upbeat light electronic, confident beat",
+      "name": "product",
+      "style": "clean studio light, hero product shot, crisp reflections, brand palette",
+      "style_exclusions": [
+        "not amateur phone snapshot",
+        "not marketplace listing photo",
+        "not cluttered lifestyle shot"
+      ],
+      "tags": "premium product film | tactile macro detail | honest materials"
+    },
+    "romance": {
+      "beauty": true,
+      "camera_moves": [
+        "over-the-shoulder",
+        "slow tracking shot",
+        "two-shot close-up"
+      ],
+      "ending": "just the two of them in the fading light, the untouched coffee steaming less and less",
+      "flaws": "a coffee gone cold between them, a loose thread on a sleeve, nervous hands",
+      "label_zh": "爱情",
+      "mid": "their hands almost touch over the table, then hesitate a second too long",
+      "music": "warm strings and soft guitar",
+      "name": "romance",
+      "style": "golden hour, shallow depth of field, dreamy bokeh",
+      "style_exclusions": [
+        "not soap-opera still",
+        "not stock-photo romance",
+        "not anime"
+      ],
+      "tags": "tender romantic realism | golden hour | unspoken feelings"
+    },
+    "sports": {
+      "beauty": true,
+      "camera_moves": [
+        "tracking sideline shot",
+        "slow-motion action replay",
+        "crowd reaction shot"
+      ],
+      "ending": "just the empty pitch in evening light, the ball resting on the centre spot",
+      "flaws": "mud on the shoes, a scuffed ball, chalk dust on worn wrist tape",
+      "label_zh": "运动",
+      "mid": "the player takes the pass at full stretch as the crowd comes up out of its seats",
+      "music": "driving drums and crowd energy",
+      "name": "sports",
+      "style": "dynamic daylight, sweat and motion detail, stadium atmosphere",
+      "style_exclusions": [
+        "not video-game render",
+        "not posed athlete poster",
+        "not studio product shot"
+      ],
+      "tags": "grassroots sports story | sweat and second chances | one decisive play"
+    },
+    "tech": {
+      "beauty": true,
+      "camera_moves": [
+        "screen close-up",
+        "over-desk tracking",
+        "presenter medium shot"
+      ],
+      "ending": "just the screen's glow on the empty chair after the character walks away",
+      "flaws": "cable ties slightly loose, a monitor bezel smudged, coffee ring on the desk edge",
+      "label_zh": "科技",
+      "mid": "the character's hand hovers over the control, then commits and presses",
+      "music": "minimal electronic pulse",
+      "name": "tech",
+      "style": "sleek modern set, neon accent light, clean UI close-ups",
+      "style_exclusions": [
+        "not corporate stock photo",
+        "not sci-fi movie still",
+        "not gaming RGB advert"
+      ],
+      "tags": "near-future tech realism | clean lab light | human first"
+    },
+    "travel": {
+      "beauty": true,
+      "camera_moves": [
+        "drone-style establishing shot",
+        "walking POV",
+        "landmark reveal pan"
+      ],
+      "ending": "just the empty square and the character's shadow walking out of frame",
+      "flaws": "a scuffed backpack strap, a map folded wrong too many times, sunburn on one shoulder",
+      "label_zh": "旅行",
+      "mid": "the character steps out of the shade into the open square and looks up",
+      "music": "light acoustic travel groove",
+      "name": "travel",
+      "style": "vivid location colour, golden daylight, sense of place, local detail",
+      "style_exclusions": [
+        "not stock travel poster",
+        "not real-estate listing photo",
+        "not pure drone aerial reel"
+      ],
+      "tags": "wanderlust realism | lived-in places | golden travel light"
+    }
+  },
+  "lint": {
+    "checks": [
+      {
+        "name": "real camera body named",
+        "pattern": "IMAX|Alexa|Bolex|RED |Panavision camera|film camera"
+      },
+      {
+        "name": "lens named",
+        "pattern": "Panavision|Cooke|Zeiss|Leica|Switar|anamorphic lens"
+      },
+      {
+        "name": "focal length + aperture",
+        "pattern": "\\d+\\s*mm.*f/\\d"
+      },
+      {
+        "name": "imperfections described",
+        "pattern": "scar|worn|torn|scratch|mud|stain|blemish|pores|chipped|fingerprint|wrinkled|scuffed|dust|crooked|squeaky|flickering|smudge|smudged|mismatched|sunburn|burn mark|loose thread|gone cold|curled|water damage|coffee ring|grass stain"
+      },
+      {
+        "name": "per-second / per-shot beats",
+        "pattern": "\\d+\\s*[-–]\\s*\\d+\\s*s\\b|shot \\d"
+      },
+      {
+        "name": "camera movement rule",
+        "pattern": "handheld|locked-off|dolly|breath-like|single continuous shot"
+      },
+      {
+        "name": "empty / quiet ending",
+        "pattern": "no dialogue|no explosion|just the|ending:"
+      },
+      {
+        "name": "audio rule",
+        "pattern": "production audio|no score|sound only"
+      },
+      {
+        "name": "no-readable-text guardrail",
+        "pattern": "no readable text|no logos|blurred.*text|no text"
+      },
+      {
+        "name": "aspect ratio declared",
+        "pattern": "16:9|9:16|widescreen|vertical"
+      },
+      {
+        "name": "camera imperfections kept (focus/exposure/grain)",
+        "pattern": "focus breathing|autofocus|exposure (drift|shift|jump)|handheld judder|highlight roll-off|chromatic aberration|rolling shutter|sensor noise"
+      },
+      {
+        "name": "style exclusions listed",
+        "pattern": "style exclusions|excluded styles|not anime|not cartoon|not a? ?(video-game|game) render"
+      },
+      {
+        "name": "action cut points stated (non-final beats)",
+        "pattern": "cut (?:point|mid-action)[^.\\n]{0,60}\\d+\\s*%|cut at \\d+\\s*%"
+      }
+    ],
+    "end_state_pattern": "end state|ends on|final frame|holds on",
+    "face_lock_pattern": "\\b(same face|identical face|face must not change|never redesign the face|exact same person|face-lock|face lock)\\b",
+    "filler_pattern": "\\bcinematic\\b|\\bepic\\b|\\bstunning\\b|\\bmasterpiece\\b|beautiful lighting|dynamic camera|\\b8k\\b|hyper[- ]?realistic|highly detailed|\\boctane\\b|unreal engine|\\bvray\\b|\\(\\s*[\\w ]+:\\s*\\d+(?:\\.\\d+)?\\s*\\)",
+    "functional": [
+      "negatives named as elements, not instructions",
+      "explicit end state + chained start state",
+      "no empty aesthetic filler words"
+    ],
+    "imperative_negative_pattern": "don'?t\\b|do not\\b|never\\s+(show|add|use|include|render|put)\\b",
+    "named_negative_pattern": "guardrails:|negative:|style exclusions|no logos|no readable text|no watermark|no text",
+    "negative_section_pattern": "^(negative prompt|negative|guardrails?)\\s*[:：]",
+    "ref_syntax_pattern": "@?(Image|Video|Audio)\\s*\\d",
+    "ref_words_pattern": "\\b(reference (image|video|audio)|first frame|last frame|uploaded (image|video|audio))\\b",
+    "start_state_pattern": "start state|opens mid-action|resumes at \\d+\\s*%|continuous —|continuous from"
+  },
+  "shotcard": {
+    "defect_categories": {
+      "air": {
+        "about": "distance greys, pales and cools (aerial perspective); without an air layer, space goes flat and giants look like models",
+        "label": "Air defects",
+        "sentences": [
+          "the far distance is eaten by one layer of air: greyer, paler, cooler, edges soft, detail unreadable",
+          "thin haze hangs in the light path; dust drifts through the beams",
+          "heat shimmer bends the air above the hot ground"
+        ]
+      },
+      "focus": {
+        "about": "focus lives on one thin plane; everything else falls off. Models love to draw everything sharp",
+        "label": "Focus defects",
+        "sentences": [
+          "shallow depth of field: only the eyes and the subject plane are sharp, the background is fully dissolved",
+          "focus breathes slightly as it tracks the subject, never locked razor-still"
+        ]
+      },
+      "lens": {
+        "about": "flare, vignette, edge distortion, chromatic aberration; out-of-focus discs carry the lens's shape",
+        "label": "Lens defects",
+        "sentences": [
+          "the point source aimed at camera throws one horizontal flare streak and a few faint ghost discs",
+          "frame edges carry a slight vignette and mild chromatic aberration",
+          "background point lights render as soft round bokeh discs, never sharp"
+        ]
+      },
+      "light": {
+        "about": "strong light spills: a soft halo around highlights, red-orange halation on film, clean highlight edges are the loudest fake",
+        "label": "Light defects",
+        "sentences": [
+          "highlights spill slightly: a soft red-orange halation wraps the brightest points",
+          "large light ratio: most of the frame sits in shadow, faces lit only by bounce from the key source",
+          "the sky near the light source blows out to warm white"
+        ]
+      },
+      "medium": {
+        "about": "grain changes every frame and shadow noise is real; a perfectly smooth surface reads as computer-drawn. Capture clean, add grain in post",
+        "label": "Medium defects",
+        "sentences": [
+          "clean capture with honest fine noise in the shadows; film grain is added in post, changing every frame",
+          "no plastic smoothness: surfaces keep their real micro-texture"
+        ]
+      }
+    },
+    "defect_quickref": [
+      {
+        "effect": "film halation",
+        "place_light": "neon signs, warning lights, street lamps",
+        "write": "a red-orange halation halo around the highlights"
+      },
+      {
+        "effect": "lens flare",
+        "place_light": "headlights or the sun aimed into the lens",
+        "write": "one horizontal flare streak with faint ghost discs"
+      },
+      {
+        "effect": "pleasing bokeh",
+        "place_light": "small background point lights: indicators, distant lamps",
+        "write": "shallow depth of field, background points as soft round discs"
+      },
+      {
+        "effect": "rim light",
+        "place_light": "a low backlight near the horizon",
+        "write": "a warm rim tracing hair and shoulder edges"
+      },
+      {
+        "effect": "giant scale",
+        "place_light": "open daylight exterior with dust in the air",
+        "write": "the far structure greyer, paler, cooler and softer than the foreground, eaten by one layer of air"
+      },
+      {
+        "effect": "night shadow detail",
+        "place_light": "one practical source only, no fill",
+        "write": "large light ratio, shadow detail retained, no skin smoothing"
+      }
+    ],
+    "fill": "no other fill light; anything not listed here does not light the scene",
+    "genre_rigs": {
+      "comedy": {
+        "defects": [
+          "focus",
+          "medium"
+        ],
+        "key": "bright daylight from frame-right, soft and even",
+        "points": [
+          "the window",
+          "one ceiling practical"
+        ],
+        "setting": "bright everyday interior, daylight",
+        "shot": "medium shot, 35mm, locked off, action plays inside the frame",
+        "style": "arri"
+      },
+      "cyberpunk": {
+        "defects": [
+          "light",
+          "lens",
+          "air"
+        ],
+        "key": "magenta neon from frame-right, hard-edged, spilling onto wet surfaces",
+        "points": [
+          "the neon sign",
+          "a cyan practical strip overhead",
+          "distant traffic points"
+        ],
+        "setting": "neon night alley, rain haze in the air",
+        "shot": "medium shot from behind the subject, handheld follow, camera low",
+        "style": "panavision"
+      },
+      "documentary": {
+        "defects": [
+          "medium",
+          "focus",
+          "air"
+        ],
+        "key": "available window light from frame-left, unshaped",
+        "points": [
+          "the window",
+          "one practical lamp in the room"
+        ],
+        "setting": "real location, available light only",
+        "shot": "observational medium shot, 35mm, handheld, unposed",
+        "style": "venice"
+      },
+      "education": {
+        "defects": [
+          "focus",
+          "medium"
+        ],
+        "key": "large soft key from frame-left, neutral white, even",
+        "points": [
+          "the key light",
+          "a monitor's cool screen glow"
+        ],
+        "setting": "bright workspace, clean even light",
+        "shot": "medium shot, 50mm, locked off, subject centred with headroom",
+        "style": "arri"
+      },
+      "epic": {
+        "defects": [
+          "air",
+          "light",
+          "lens"
+        ],
+        "key": "low sun at frame-right near the horizon, warm, hard, backlighting the subject",
+        "points": [
+          "the low sun itself",
+          "one distant practical light on the horizon"
+        ],
+        "setting": "open exterior at dusk, wind moving dust through the air",
+        "shot": "extreme wide shot, telephoto from far, camera low and still",
+        "style": "imax70"
+      },
+      "food": {
+        "defects": [
+          "focus",
+          "air"
+        ],
+        "key": "warm window light from frame-left, soft, raking across the dish",
+        "points": [
+          "the window",
+          "one warm pendant practical above"
+        ],
+        "setting": "warm kitchen, steam rising through the light",
+        "shot": "close shot, 85mm, slight top-down angle, steam crossing the beam",
+        "style": "85mm"
+      },
+      "healing": {
+        "defects": [
+          "focus",
+          "air"
+        ],
+        "key": "soft overcast window light from frame-left, diffuse, even",
+        "points": [
+          "the window",
+          "one warm desk lamp, low"
+        ],
+        "setting": "quiet morning room, window light only",
+        "shot": "medium shot, 50mm, still with breath-like float",
+        "style": "arri"
+      },
+      "horror": {
+        "defects": [
+          "light",
+          "focus",
+          "medium"
+        ],
+        "key": "a flickering fluorescent tube overhead, cold, uneven",
+        "points": [
+          "the tube light",
+          "a flashlight beam held by the subject"
+        ],
+        "setting": "unlit interior at night, one failing tube light",
+        "shot": "close shot, 35mm, handheld with a subtle unsteady float",
+        "style": "16mm"
+      },
+      "kids": {
+        "defects": [
+          "focus",
+          "air"
+        ],
+        "key": "warm afternoon sun from frame-left, soft",
+        "points": [
+          "the sun",
+          "dappled light through leaves"
+        ],
+        "setting": "sunny garden, soft afternoon light",
+        "shot": "medium shot, 50mm, gentle tracking at child height",
+        "style": "cooke"
+      },
+      "noir": {
+        "defects": [
+          "light",
+          "lens",
+          "medium"
+        ],
+        "key": "one cold street lamp from frame-left, hard, raking across the wet ground",
+        "points": [
+          "the street lamp",
+          "a red neon sign far behind, out of focus",
+          "headlights sweeping past once"
+        ],
+        "setting": "rain-slick night street, wet stone reflecting the signs",
+        "shot": "medium shot, 35mm, slightly below eye level, slow push-in",
+        "style": "500t"
+      },
+      "product": {
+        "defects": [
+          "focus",
+          "lens"
+        ],
+        "key": "one hard key from frame-left raking across the surface texture",
+        "points": [
+          "the key light",
+          "a thin rim strip behind the product"
+        ],
+        "setting": "studio table, dark backdrop, one product hero",
+        "shot": "macro close shot, 85mm, slow orbit of a few degrees",
+        "style": "85mm"
+      },
+      "romance": {
+        "defects": [
+          "focus",
+          "light"
+        ],
+        "key": "low warm sun from frame-left, soft, wrapping the faces",
+        "points": [
+          "the low sun",
+          "warm shop-window practicals behind"
+        ],
+        "setting": "golden-hour street, soft evening air",
+        "shot": "medium close shot, 85mm, eye level, gentle push-in",
+        "style": "cooke"
+      },
+      "sports": {
+        "defects": [
+          "air",
+          "focus",
+          "medium"
+        ],
+        "key": "hard midday sun from frame-right, sharp shadows",
+        "points": [
+          "the sun",
+          "bounce off the bright court surface"
+        ],
+        "setting": "outdoor court in hard daylight, dust in the air",
+        "shot": "telephoto from the sideline, tracking the decisive play",
+        "style": "200mm"
+      },
+      "tech": {
+        "defects": [
+          "focus",
+          "lens"
+        ],
+        "key": "cool overhead softbox from frame-left, even",
+        "points": [
+          "the softbox",
+          "small status LEDs on the equipment, out of focus"
+        ],
+        "setting": "clean lab interior, cool practical light",
+        "shot": "medium close shot, 50mm, slow push-in",
+        "style": "red"
+      },
+      "travel": {
+        "defects": [
+          "air",
+          "light",
+          "focus"
+        ],
+        "key": "low golden sun from frame-right, warm, raking",
+        "points": [
+          "the sun",
+          "distant town lights coming on"
+        ],
+        "setting": "open location at golden hour, layered distance",
+        "shot": "wide shot, telephoto compression, slow pan across the layers",
+        "style": "200mm"
+      }
+    },
+    "post_note": "capture clean; add grain (per-frame, stronger in shadows), halation and a whisper of vignette in post, one unified setting for the whole film",
+    "style_anchors": {
+      "16mm": "16mm film: coarse grain, vignette, slight frame flicker",
+      "200mm": "200mm telephoto from far: space compressed, background looming large",
+      "24mm": "24mm close wide: space stretched, near-far scale exaggerated, pressure in the frame",
+      "500t": "Kodak Vision3 500T film: warm tone, fine grain, halation around practicals",
+      "85mm": "85mm at f/1.4: paper-thin focus plane, background melted into large discs",
+      "arri": "ARRI ALEXA skin tones: warm skin, highlights rolling off softly",
+      "cooke": "Cooke prime: soft warm portrait rendering, faces dimensional, never harsh",
+      "helios": "Helios 44-2: swirling bokeh, soft edges, vintage falloff",
+      "imax70": "IMAX 70mm large format: deep space, fine detail held at distance",
+      "panavision": "Panavision anamorphic: horizontal blue flare, oval bokeh, 2.39:1 frame",
+      "red": "RED camera sharpness: crisp, slightly cool and hard",
+      "venice": "Sony VENICE night shadows: clean darks, natural colour at low light"
+    }
+  },
+  "source": {
+    "commit": "373838a",
+    "generated_by": "tools/build_data.py (imports the PromptForge package)",
+    "repo": "lis022892-dot/promptforge-ai",
+    "version": "1.3.1"
+  },
+  "tracks": [
+    {
+      "blurb_en": "Quiet mornings, small kindnesses, soft light.",
+      "blurb_zh": "安静的清晨、小小的温暖、柔和的光。",
+      "camera": "imax",
+      "examples": [
+        "a boy rides a bicycle carrying a girl along the sea, Japanese fresh summer",
+        "a grandmother waters tomato plants on a small balcony at dawn",
+        "a cat sleeps in a sun patch while rain taps the window"
+      ],
+      "genre": "healing",
+      "id": "healing",
+      "members": [
+        "healing",
+        "romance",
+        "travel"
+      ],
+      "name_en": "Healing & Daily Life",
+      "name_zh": "治愈日常",
+      "variant": "none"
+    },
+    {
+      "blurb_en": "One decisive moment, weathered and physical.",
+      "blurb_zh": "一个决定性瞬间，粗粝而真实。",
+      "camera": "imax",
+      "examples": [
+        "a swordsman crosses a flooded battlefield at dusk",
+        "a detective waits under a broken street lamp in the rain",
+        "a courier runs through a neon alley with a sealed package"
+      ],
+      "genre": "epic",
+      "id": "film",
+      "members": [
+        "epic",
+        "noir",
+        "cyberpunk",
+        "horror"
+      ],
+      "name_en": "Film Short",
+      "name_zh": "电影短片",
+      "variant": "none"
+    },
+    {
+      "blurb_en": "One hero object, tactile materials, honest light.",
+      "blurb_zh": "一个主角产品，真实材质，诚实的光。",
+      "camera": "alexa",
+      "examples": [
+        "a perfume bottle turns slowly in morning window light",
+        "wireless earbuds click into their case on a steel desk",
+        "a mechanical watch ticks on a watchmaker's bench"
+      ],
+      "genre": "product",
+      "id": "product",
+      "members": [
+        "product",
+        "tech"
+      ],
+      "name_en": "Product & Ads",
+      "name_zh": "产品广告",
+      "variant": "none"
+    },
+    {
+      "blurb_en": "Face the lens, prove one claim, hold the look.",
+      "blurb_zh": "正对镜头，证明一个观点，眼神不躲。",
+      "camera": "alexa",
+      "examples": [
+        "a reviewer holds up a budget microphone and tests it with one sentence",
+        "a baker explains why her sourdough failed three times",
+        "a cyclist shows the repair kit she carries on every ride"
+      ],
+      "genre": "education",
+      "id": "talking",
+      "members": [
+        "education",
+        "tech",
+        "product"
+      ],
+      "name_en": "Talking Head & Reviews",
+      "name_zh": "口播种草",
+      "variant": "talking-head"
+    },
+    {
+      "blurb_en": "Hands in frame, the camera is your eyes.",
+      "blurb_zh": "手入画，镜头就是你的眼睛。",
+      "camera": "16mm",
+      "examples": [
+        "hands open a train window as the coast appears",
+        "hands knead dough on a flour-dusted counter",
+        "hands untie a small boat at a quiet dock"
+      ],
+      "genre": "travel",
+      "id": "pov",
+      "members": [
+        "travel",
+        "sports",
+        "documentary"
+      ],
+      "name_en": "POV & Vlog",
+      "name_zh": "POV 第一视角",
+      "variant": "pov"
+    },
+    {
+      "blurb_en": "One idea per shot, shown with real objects.",
+      "blurb_zh": "一镜一个知识点，用实物演示。",
+      "camera": "alexa",
+      "examples": [
+        "a teacher shows why the moon changes shape with a lamp and a ball",
+        "an engineer explains how a bridge carries weight with paper clips",
+        "a gardener shows how roots find water in a glass jar"
+      ],
+      "genre": "education",
+      "id": "explainer",
+      "members": [
+        "education",
+        "tech",
+        "documentary"
+      ],
+      "name_en": "Explainer & Tutorials",
+      "name_zh": "知识解说",
+      "variant": "none"
+    },
+    {
+      "blurb_en": "Steam, texture, heat — appetite without gloss.",
+      "blurb_zh": "蒸汽、质感、热气——有食欲，不油腻。",
+      "camera": "alexa",
+      "examples": [
+        "a cook lifts the lid off a clay pot of stew",
+        "hands fold dumplings at a family table",
+        "steam rises from a bowl of noodles in a night market"
+      ],
+      "genre": "food",
+      "id": "food",
+      "members": [
+        "food"
+      ],
+      "name_en": "Food Film",
+      "name_zh": "美食",
+      "variant": "none"
+    },
+    {
+      "blurb_en": "Small heroes, safe wonder, cozy endings.",
+      "blurb_zh": "小小主角，安全的奇妙，温暖的结尾。",
+      "camera": "imax",
+      "examples": [
+        "a small lamb finds a glowing star in the grass",
+        "a child builds a cardboard rocket in the living room",
+        "a puppy learns to carry a tiny umbrella in the rain"
+      ],
+      "genre": "kids",
+      "id": "kids",
+      "members": [
+        "kids",
+        "comedy"
+      ],
+      "name_en": "Kids & Family",
+      "name_zh": "儿童故事",
+      "variant": "none"
+    }
+  ]
+}

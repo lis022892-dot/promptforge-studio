@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PromptForge Studio — Turn one line into a shootable AI video prompt</title>
-<meta name="description" content="Free AI video prompt polisher: five-stage structure, snapshot continuity, 50% action cut points and per-model dialect checks for Seedance, Kling, Veo and Sora. Runs in your browser — no API key, nothing uploaded.">
+<meta name="description" content="Free AI video prompt polisher: five-stage structure, snapshot continuity, 33–50% action cut points and per-model dialect checks for Seedance, Kling, Veo and Sora. Runs in your browser — no API key, nothing uploaded.">
 <link rel="canonical" href="https://lis022892-dot.github.io/promptforge-studio/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="PromptForge Studio — one line in, a shootable AI video prompt out">
@@ -25,7 +25,7 @@
 
   <p class="kicker" data-i18n="kicker">One job, done properly: prompt polishing</p>
   <h1 data-i18n="h1">Turn one line into a shootable AI video prompt</h1>
-  <p class="sub" data-i18n="sub">Pick a track, write a rough direction, and the engine rebuilds it as a five-stage production prompt — named lights before imperfections, a snapshot chain across beats, 50% action cut points, and guardrails — then scores it against a 16-point checklist and checks it against your target model's documented limits.</p>
+  <p class="sub" data-i18n="sub">Pick a track, write a rough direction, and the engine rebuilds it as a five-stage production prompt — named lights before imperfections, a snapshot chain across beats, 33–50% action cut points, and guardrails — then scores it against a 16-point checklist and checks it against your target model's documented limits.</p>
   <div class="proof">
     <div><b>16/16</b><span data-i18n="proof1">checklist score, verified by tests</span></div>
     <div><b>4 models</b><span data-i18n="proof2">Seedance · Kling · Veo · Sora dialects</span></div>
@@ -68,6 +68,7 @@
         <h3 data-i18n="warnTitle">Model-target warnings</h3>
         <ul id="warnings"></ul>
       </div>
+      <div class="segbar hidden" id="segbar"></div>
       <div class="card">
         <h3 data-i18n="outTitle">Polished prompt — paste it into your generator</h3>
         <pre class="out" id="out"></pre>
@@ -75,7 +76,37 @@
           <button class="btn primary" id="copy" type="button" data-i18n="copy">Copy prompt</button>
           <button class="btn" id="dlTxt" type="button" data-i18n="dlTxt">Download .txt</button>
           <button class="btn" id="dlJson" type="button" data-i18n="dlJson">Download storyboard .json</button>
+          <button class="btn hidden" id="dlFilm" type="button" data-i18n="dlFilm">Download full film .json</button>
           <span class="note" id="copied"></span>
+        </div>
+      </div>
+      <div class="card" id="boardCard">
+        <h3 data-i18n="boardTitle">Storyboard — shot grammar</h3>
+        <p class="note" id="boardSituation" style="margin-top:0"></p>
+        <div class="pacing" id="pacingBar" aria-hidden="true"></div>
+        <div id="boardShots"></div>
+        <div class="axiswrap">
+          <svg id="axisSvg" viewBox="0 0 320 170" role="img" aria-label="Axis diagram"></svg>
+          <p class="note" id="axisNote"></p>
+        </div>
+        <p class="grammarline" id="grammarLine"></p>
+      </div>
+      <div class="card" id="continueCard">
+        <h3 data-i18n="contTitle">Continue this film — next segment</h3>
+        <p class="note" data-i18n="contNote" style="margin-top:0">The next segment starts from this segment's final frame: same character, same axis, the cut action resumes and completes. Chain segments into a film of any length.</p>
+        <div class="row" id="contSuggestions"></div>
+        <textarea id="contIdea" rows="2"></textarea>
+        <div class="row" style="margin-top:10px">
+          <span class="note" data-i18n="contDur">Segment length</span>
+          <button class="chip contdur" data-dur="10" type="button">10s</button>
+          <button class="chip contdur on" data-dur="15" type="button">15s</button>
+          <label class="note"><input type="checkbox" id="contSkip"> <span data-i18n="contSkip">Time has passed (dissolve in)</span></label>
+        </div>
+        <div class="row" style="margin-top:12px">
+          <button class="btn primary" id="contGo" type="button" data-i18n="contGo">Generate next segment</button>
+          <button class="btn" id="importBtn" type="button" data-i18n="importBtn">Import a storyboard to continue</button>
+          <input type="file" id="importFile" accept=".json,application/json" class="hidden">
+          <span class="note" id="contStatus"></span>
         </div>
       </div>
       <div class="card negbox hidden" id="negbox">
@@ -130,7 +161,7 @@
       <div class="stage"><div class="n">02</div><h3 data-i18n="st2t">Character, lights, flaws</h3><p data-i18n="st2p">Who is in frame, every light named by position and colour, then the imperfection list. Lights come first because most defects are caused by light.</p></div>
       <div class="stage"><div class="n">03</div><h3 data-i18n="st3t">Camera anchor</h3><p data-i18n="st3p">A real camera body, lens, focal length and aperture — plus the camera's own imperfections: focus breathing, exposure drift, soft highlight roll-off.</p></div>
       <div class="stage"><div class="n">04</div><h3 data-i18n="st4t">Camera rules</h3><p data-i18n="st4p">One continuous shot, breath-like float, one slow move. Movement is a rule, not a vibe.</p></div>
-      <div class="stage"><div class="n">05</div><h3 data-i18n="st5t">Per-second beats</h3><p data-i18n="st5p">Three beats chained by named snapshots (SNAP-00 → SNAP-03). Each action is cut at 50% and completed from the next viewpoint, so stitched segments read as one motion. The last beat ends quiet and held.</p></div>
+      <div class="stage"><div class="n">05</div><h3 data-i18n="st5t">Per-second beats</h3><p data-i18n="st5p">Three beats chained by named snapshots (SNAP-00 → SNAP-03). Each action is cut at 33–50% of its movement and completed from the next viewpoint, so stitched segments read as one motion. The last beat ends quiet and held.</p></div>
     </div>
     <p class="sub" style="margin-top:24px" data-i18n="howCheck">Then the checklist: 16 verifiable items — camera body, lens, focal length, imperfections, beats, movement rule, quiet ending, audio rule, text guardrail, aspect, camera imperfections, style exclusions, cut points, named negatives, end-state chain, and no empty filler words. Your raw line is scored too, so you can see exactly what was missing. Finally, the dialect layer checks your target model's documented limits — duration windows, aspect support, character caps, negative-field rules — and warns instead of silently rewriting.</p>
   </section>

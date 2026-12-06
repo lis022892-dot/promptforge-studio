@@ -43,6 +43,19 @@
       importBtn: "Import a storyboard to continue",
       contPlaceholder: "What happens next? e.g. they stop at a small seaside café",
       segLabel: "Segment {n}",
+      handoffTitle: "Take it to your generator",
+      handoffNote1: "One tap copies this segment's prompt and opens the generator — paste, generate, done.",
+      handoffNoteN: "Generate the segments in order. Each button copies that segment's prompt and opens the generator.",
+      copyOpen: "Copy & open {site}",
+      copySeg: "Copy seg {n}",
+      copyAll: "Copy all {n} prompts",
+      copiedSeg: "Segment {n} prompt copied — paste it in the generator.",
+      copiedAll: "All {n} segment prompts copied, in order.",
+      step_genFirst: "Generate segment 1 from its prompt (text-to-video).",
+      step_saveFrame: "Save segment 1's final frame — it is the reference image that closes the seam.",
+      step_genNext: "For each next segment: paste its prompt and set the previous segment's final frame as the first/reference frame (image-to-video).",
+      step_stitch: "Stitch the segments in order. The cuts land mid-action by design, so the joins read as one motion.",
+      step_genMore: "Want a longer film? Use \u201cContinue this film\u201d below — the next segment picks up from this one's final frame.",
       filmTotal: "film total {n}s",
       continuesFrom: "continues {snap}",
       contDone: "Segment {n} ready — seam contract clean.",
@@ -154,6 +167,19 @@
       importBtn: "导入分镜接着写",
       contPlaceholder: "接下来发生什么？比如：他们在海边小咖啡馆停下",
       segLabel: "第 {n} 段",
+      handoffTitle: "送去生成器出片",
+      handoffNote1: "点一下就复制本段提示词并打开生成器——粘贴、生成，完成。",
+      handoffNoteN: "按顺序逐段生成。每个按钮都会复制对应段落的提示词并打开生成器。",
+      copyOpen: "复制并打开 {site}",
+      copySeg: "复制第 {n} 段",
+      copyAll: "复制全部 {n} 段提示词",
+      copiedSeg: "第 {n} 段提示词已复制——去生成器里粘贴即可。",
+      copiedAll: "全部 {n} 段提示词已按顺序复制。",
+      step_genFirst: "先用第 1 段提示词生成第一段（文生视频）。",
+      step_saveFrame: "保存第 1 段的最后一帧——它是接上接缝的参考图。",
+      step_genNext: "后续每段：粘贴该段提示词，并把上一段最后一帧设为首帧/参考图（图生视频）。",
+      step_stitch: "按顺序拼接各段。切点按设计落在动作中途，接缝会读成一个连续动作。",
+      step_genMore: "想做更长的片子？用下面的「续写这部片子」——下一段会接住本段的最后一帧。",
       filmTotal: "全片共 {n} 秒",
       continuesFrom: "接 {snap}",
       contDone: "第 {n} 段好了——接缝契约全部通过。",
@@ -667,8 +693,54 @@
       });
     }
     $("dlFilm").classList.toggle("hidden", segments.length < 2);
+    renderHandoff();
     renderSeamBanner();
     renderContinuePanel();
+  }
+
+  function renderHandoff() {
+    var card = $("handoffCard");
+    if (!segments.length) { card.classList.add("hidden"); return; }
+    card.classList.remove("hidden");
+    var seg = segments[activeSeg] || segments[0];
+    var plan = PF.handoffPlan((seg.opts && seg.opts.model) || state.model, segments.length);
+    $("handoffNote").textContent = plan.multi ? t("handoffNoteN") : t("handoffNote1");
+    $("handoffBtns").innerHTML = plan.sites.map(function (s, i) {
+      return "<button class=\"btn" + (i === 0 ? " primary" : "") + "\" data-site=\"" + esc(s.id) + "\" type=\"button\">" +
+        esc(t("copyOpen").replace("{site}", s.label)) + "</button>";
+    }).join("") + (plan.multi
+      ? "<button class=\"btn\" id=\"copyAllSegs\" type=\"button\">" + esc(t("copyAll").replace("{n}", segments.length)) + "</button>"
+      : "");
+    $("handoffBtns").querySelectorAll("[data-site]").forEach(function (btn) {
+      btn.onclick = function () {
+        var site = plan.sites.filter(function (s) { return s.id === btn.getAttribute("data-site"); })[0];
+        copyText(seg.text, null);
+        $("handoffCopied").textContent = t("copiedSeg").replace("{n}", activeSeg + 1);
+        if (site) window.open(site.url, "_blank", "noopener");
+      };
+    });
+    var allBtn = $("copyAllSegs");
+    if (allBtn) allBtn.onclick = function () {
+      var all = segments.map(function (s, i) {
+        return "--- Segment " + (i + 1) + " (" + s.board.total_seconds + "s) ---\n" + s.text;
+      }).join("\n\n");
+      copyText(all, null);
+      $("handoffCopied").textContent = t("copiedAll").replace("{n}", segments.length);
+    };
+    $("handoffSegs").innerHTML = plan.multi ? segments.map(function (s, i) {
+      return "<button class=\"chip" + (i === activeSeg ? " on" : "") + "\" data-copyseg=\"" + i + "\" type=\"button\">" +
+        esc(t("copySeg").replace("{n}", i + 1)) + " · " + s.board.total_seconds + "s</button>";
+    }).join("") : "";
+    $("handoffSegs").querySelectorAll("[data-copyseg]").forEach(function (btn) {
+      btn.onclick = function () {
+        var i = parseInt(btn.getAttribute("data-copyseg"), 10);
+        copyText(segments[i].text, null);
+        $("handoffCopied").textContent = t("copiedSeg").replace("{n}", i + 1);
+      };
+    });
+    $("handoffSteps").innerHTML = plan.steps.map(function (k) {
+      return "<li>" + esc(t("step_" + k)) + "</li>";
+    }).join("");
   }
 
   function renderSeamBanner(flash) {

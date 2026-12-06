@@ -1,0 +1,488 @@
+/* PromptForge Studio UI — state, i18n, rendering. Engine logic lives
+ * in engine.js; data in data/engine-data.js (generated). */
+(function () {
+  "use strict";
+  var E = window.PF_ENGINE;
+  var PF = window.PFEngine;
+
+  var I18N = {
+    en: {
+      kicker: "One job, done properly: prompt polishing",
+      h1: "Turn one line into a shootable AI video prompt",
+      sub: "Pick a track, write a rough direction, and the engine rebuilds it as a five-stage production prompt — named lights before imperfections, a snapshot chain across beats, 50% action cut points, and guardrails — then scores it against a 16-point checklist and checks it against your target model's documented limits.",
+      proof1: "checklist score, verified by tests",
+      proof2: "Seedance · Kling · Veo · Sora dialects",
+      proof3: "runs locally, nothing uploaded",
+      step1: "1 · Pick a track",
+      step2: "2 · Fine-tune",
+      step2opt: "(genre pack, model, format)",
+      step3: "3 · Your direction — one line is enough",
+      ideaPh: "e.g. a boy rides a bicycle carrying a girl along the sea, Japanese fresh summer",
+      charLabel: "Character lock (optional) — appearance + outfit, kept identical in every beat",
+      charPh: "e.g. long black ponytail, cream cardigan, silver stud earring",
+      dlgLabel: "Dialogue line (optional) — spoken on camera, lip-synced",
+      dlgPh: "e.g. This mic costs less than lunch.",
+      go: "Polish my prompt",
+      localNote: "local run · nothing uploaded · no API key",
+      warnTitle: "Model-target warnings",
+      outTitle: "Polished prompt — paste it into your generator",
+      copy: "Copy prompt",
+      dlTxt: "Download .txt",
+      dlJson: "Download storyboard .json",
+      copied: "Copied ✓",
+      negTitle: "Negative field",
+      copyNeg: "Copy negative field",
+      negNote: "This model takes exclusions in a separate field, not inside the positive prompt.",
+      shareTitle: "Share card",
+      copyShare: "Copy share text for X",
+      shareNote: "Screenshot the card, paste the text — your prompt advertises itself.",
+      scoreTitle: "16-point checklist",
+      modelTitle: "Model capability card",
+      histTitle: "Recent polishes",
+      histEmpty: "Nothing yet — your last 10 polishes stay in this browser only.",
+      clearHist: "Clear history",
+      howTitle: "How it works",
+      howSub: "The engine rebuilds your line in five stages, then proves the result with a checklist. Same method as the open-source PromptForge CLI — the site data is generated from the Python package, so the two never drift apart.",
+      st1t: "Core theme", st1p: "Three tags fix the world: genre, light, realism level. Every later choice answers to them.",
+      st2t: "Character, lights, flaws", st2p: "Who is in frame, every light named by position and colour, then the imperfection list. Lights come first because most defects are caused by light.",
+      st3t: "Camera anchor", st3p: "A real camera body, lens, focal length and aperture — plus the camera's own imperfections: focus breathing, exposure drift, soft highlight roll-off.",
+      st4t: "Camera rules", st4p: "One continuous shot, breath-like float, one slow move. Movement is a rule, not a vibe.",
+      st5t: "Per-second beats", st5p: "Three beats chained by named snapshots (SNAP-00 → SNAP-03). Each action is cut at 50% and completed from the next viewpoint, so stitched segments read as one motion. The last beat ends quiet and held.",
+      howCheck: "Then the checklist: 16 verifiable items — camera body, lens, focal length, imperfections, beats, movement rule, quiet ending, audio rule, text guardrail, aspect, camera imperfections, style exclusions, cut points, named negatives, end-state chain, and no empty filler words. Your raw line is scored too, so you can see exactly what was missing. Finally, the dialect layer checks your target model's documented limits — duration windows, aspect support, character caps, negative-field rules — and warns instead of silently rewriting.",
+      faqTitle: "Questions",
+      q1: "Is it free? Do I need an API key?", a1: "Free, and no key. The engine is deterministic template logic that runs entirely in your browser. There is no server and no model call — which also means the same input always produces the same prompt.",
+      q2: "Is my idea uploaded anywhere?", a2: "No. Nothing leaves your device. Recent polishes are kept in your browser's local storage only, and you can clear them with one click.",
+      q3: "Which generators does it target?", a3: "Seedance, Kling, Veo and Sora each get a dialect check against their documented input surface (checked 2026-12-06): duration windows, aspect support, prompt caps, and whether negatives belong in a separate field. Generic mode skips model-specific checks.",
+      q4: "Can I use the output commercially?", a4: "The prompts are yours. The generator you paste them into has its own terms — check those for commercial use of the resulting video.",
+      q5: "Why not just ask an LLM to write my prompt?", a5: "An LLM draft is a good start and an unreliable finish: it forgets the audio rule, invents durations the model cannot accept, and scores itself generously. This engine applies the same production checklist every time, verifies its own output item by item, and flags model-limit violations instead of hiding them.",
+      q6: "What is the storyboard .json?", a6: "The same plan in PromptForge's storyboard format: three shots with start/end states, snapshot ids, cut points and restrictions. Feed it to the PromptForge CLI for QC checklists, subtitles and batch work.",
+      footBuilt: "Built on the open-source",
+      before: "Your raw line scored {n} / 16 — every missing item below is now in the prompt.",
+      beforeFull: "Your raw line already scores {n} / 16.",
+      restore: "restore",
+      genericModel: "Generic mode: no model-specific checks. The five-stage prompt pastes into most generators as-is; pick a model above to validate duration, aspect and negative-field rules against its documented limits.",
+      measured: "Limits checked",
+      limits: "Hard limits",
+      failures: "Known failure modes",
+      route: "Routing",
+      notes: "Dialect notes",
+      durRange: "duration",
+      aspects: "aspects",
+      charCap: "prompt cap",
+      negMode: "negatives",
+      negSeparate: "separate field",
+      negInline: "inline",
+      noCap: "no documented cap",
+      examples: "Try:",
+      variantStd: "Standard", variantPov: "POV", variantTalk: "Talking head",
+      seconds: "s",
+      langBtn: "中文"
+    },
+    zh: {
+      kicker: "只专攻一件事：提示词润色",
+      h1: "把一句话想法，润色成能直接拍的 AI 视频提示词",
+      sub: "选一条赛道，写一句大致方向，引擎把它重建成五段式生产提示词——先点名光源再写缺陷、逐秒分镜用快照链衔接、动作在 50% 处切点、护栏齐全——然后用 16 项清单打分，并按目标模型的官方限制逐项核查。",
+      proof1: "清单满分，经测试验证",
+      proof2: "Seedance · Kling · Veo · Sora 方言核查",
+      proof3: "本地运行，不上传任何内容",
+      step1: "1 · 选赛道",
+      step2: "2 · 微调",
+      step2opt: "（题材包、模型、规格）",
+      step3: "3 · 写下你的大致方向（一句话就够）",
+      ideaPh: "例：小男孩骑自行车带着小女孩，背景海，日系，清爽感",
+      charLabel: "角色锁定（可选）——外貌+服装，每个节拍保持一致",
+      charPh: "例：黑色长马尾，奶油色针织开衫，银色耳钉",
+      dlgLabel: "对白（可选）——出镜说出，自动对口型",
+      dlgPh: "例：这支麦克风比一顿午饭还便宜。",
+      go: "润色成专业提示词",
+      localNote: "本地运行 · 不上传 · 不需要 API key",
+      warnTitle: "模型目标警告",
+      outTitle: "润色结果——直接粘贴到生成工具",
+      copy: "复制提示词",
+      dlTxt: "下载 .txt",
+      dlJson: "下载分镜 .json",
+      copied: "已复制 ✓",
+      negTitle: "负面词字段",
+      copyNeg: "复制负面词字段",
+      negNote: "这个模型把排除项放在单独字段里，不要写进正向提示词。",
+      shareTitle: "分享卡",
+      copyShare: "复制 X 分享文案",
+      shareNote: "截图这张卡、粘贴文案——你的作品自己给自己打广告。",
+      scoreTitle: "16 项清单打分",
+      modelTitle: "模型能力卡",
+      histTitle: "最近润色",
+      histEmpty: "还没有——最近 10 条只保存在这个浏览器里。",
+      clearHist: "清空历史",
+      howTitle: "它怎么工作",
+      howSub: "引擎用五段式重建你的一句话，再用清单证明结果。和开源 PromptForge CLI 同一套方法——网站数据由 Python 包生成，两边永不漂移。",
+      st1t: "核心主题", st1p: "三个标签定死世界：题材、光线、真实程度。后面每个选择都为它们服务。",
+      st2t: "人物、光源、缺陷", st2p: "谁在画面里、每盏灯按位置和颜色点名、然后才是缺陷清单。光源在前，因为多数缺陷都由光造成。",
+      st3t: "相机锚定", st3p: "真实相机机身、镜头、焦距、光圈——加上相机自身的缺陷：焦点呼吸、曝光漂移、高光柔和滚降。",
+      st4t: "运镜规则", st4p: "一个连续镜头、呼吸感浮动、只做一次缓慢移动。运镜是规则，不是感觉。",
+      st5t: "逐秒分镜", st5p: "三个节拍用命名快照衔接（SNAP-00 → SNAP-03）。每个动作在 50% 处切开、由下一个视角完成，拼接后读作一个连续动作。最后一拍安静收尾、定格保持。",
+      howCheck: "然后过清单：16 项可验证条目——相机机身、镜头、焦距、缺陷细节、分镜节拍、运镜规则、留白结尾、音频规则、文字护栏、画幅、相机缺陷、风格排除、动作切点、具名负面词、状态链、无空洞填充词。你的原稿也会被打分，缺什么一眼看清。最后方言层按目标模型的官方限制核查——时长窗口、画幅支持、字数上限、负面词字段规则——只警告，不偷偷改写。",
+      faqTitle: "常见问题",
+      q1: "免费吗？需要 API key 吗？", a1: "免费，也不需要 key。引擎是确定性的模板逻辑，完全在你的浏览器里运行。没有服务器、没有模型调用——所以同样的输入永远得到同样的提示词。",
+      q2: "我的想法会被上传吗？", a2: "不会。任何内容都不离开你的设备。最近润色只存在浏览器本地存储里，一键可清空。",
+      q3: "针对哪些生成工具？", a3: "Seedance、Kling、Veo、Sora 各有一套方言核查，按其官方文档的输入面校验（2026-12-06 核对）：时长窗口、画幅支持、字数上限、负面词该放哪个字段。通用模式跳过模型专属核查。",
+      q4: "产出可以商用吗？", a4: "提示词归你。你粘贴进去的生成工具另有自己的条款——成片商用请以那边的条款为准。",
+      q5: "为什么不直接让大模型帮我写？", a5: "大模型起草快、收尾不可靠：会忘音频规则、编模型不支持的时长、给自己打分还宽松。这个引擎每次都执行同一套生产清单、逐项自检产出、把模型限制违规摆到台面上，而不是藏起来。",
+      q6: "分镜 .json 是什么？", a6: "同一份计划的 PromptForge 分镜格式：三个镜头，带首尾状态、快照编号、切点和限制清单。可以喂给 PromptForge CLI 做质检清单、字幕和批量处理。",
+      footBuilt: "基于开源项目",
+      before: "你的原稿 {n} / 16——下面缺的每一项，现在都补进提示词了。",
+      beforeFull: "你的原稿已经 {n} / 16。",
+      restore: "恢复",
+      genericModel: "通用模式：不做模型专属核查。五段式提示词可直接粘贴到多数生成工具；在上方选一个模型，可按其官方限制核查时长、画幅和负面词字段。",
+      measured: "限制核对日期",
+      limits: "硬限制",
+      failures: "已知失败模式",
+      route: "路由建议",
+      notes: "方言要点",
+      durRange: "时长",
+      aspects: "画幅",
+      charCap: "字数上限",
+      negMode: "负面词",
+      negSeparate: "单独字段",
+      negInline: "写在提示词内",
+      noCap: "无公开上限",
+      examples: "试试：",
+      variantStd: "标准", variantPov: "POV 第一视角", variantTalk: "口播",
+      seconds: "秒",
+      langBtn: "EN"
+    }
+  };
+
+  var CHECK_ZH = {
+    "real camera body named": "相机机身已锚定",
+    "lens named": "镜头已命名",
+    "focal length + aperture": "焦距与光圈",
+    "imperfections described": "瑕疵细节已描述",
+    "per-second / per-shot beats": "逐秒分镜节拍",
+    "camera movement rule": "运镜规则",
+    "empty / quiet ending": "留白结尾",
+    "audio rule": "音频规则",
+    "no-readable-text guardrail": "无可读文字护栏",
+    "aspect ratio declared": "画幅已声明",
+    "camera imperfections kept (focus/exposure/grain)": "相机缺陷保留（焦点/曝光/颗粒）",
+    "style exclusions listed": "风格排除清单",
+    "action cut points stated (non-final beats)": "动作切点已声明",
+    "negatives named as elements, not instructions": "负面词具名而非命令句",
+    "explicit end state + chained start state": "结束状态 + 起始状态链",
+    "no empty aesthetic filler words": "无空洞审美填充词"
+  };
+
+  var MODELS = ["seedance", "kling", "veo", "sora", "generic"];
+  var ASPECTS = ["16:9", "9:16", "1:1"];
+  var DURATIONS = [5, 10, 15];
+  var VARIANTS = ["none", "pov", "talking-head"];
+
+  var state = {
+    lang: "en", trackId: "healing", genre: "healing", model: "seedance",
+    aspect: "16:9", duration: 10, variant: "none",
+    idea: "", character: "", dialogue: ""
+  };
+  var lastResult = null;
+
+  function t(k) { return (I18N[state.lang] && I18N[state.lang][k]) || I18N.en[k] || k; }
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  // ---- hash state ---------------------------------------------------------
+  function readHash() {
+    var h = location.hash.replace(/^#/, "");
+    if (!h) return;
+    var p = new URLSearchParams(h);
+    if (p.get("lang")) state.lang = p.get("lang") === "zh" ? "zh" : "en";
+    if (p.get("t") && E.tracks.some(function (x) { return x.id === p.get("t"); })) state.trackId = p.get("t");
+    var trk = E.tracks.find(function (x) { return x.id === state.trackId; });
+    state.genre = trk.genre; state.variant = trk.variant;
+    if (p.get("g") && E.genres[p.get("g")]) state.genre = p.get("g");
+    if (p.get("m") && MODELS.indexOf(p.get("m")) >= 0) state.model = p.get("m");
+    if (p.get("a") && ASPECTS.indexOf(p.get("a")) >= 0) state.aspect = p.get("a");
+    if (p.get("d") && DURATIONS.indexOf(+p.get("d")) >= 0) state.duration = +p.get("d");
+    if (p.get("v") && VARIANTS.indexOf(p.get("v")) >= 0) state.variant = p.get("v");
+    if (p.get("q")) state.idea = p.get("q").slice(0, 300);
+  }
+  function writeHash() {
+    var p = new URLSearchParams();
+    p.set("t", state.trackId); p.set("g", state.genre); p.set("m", state.model);
+    p.set("a", state.aspect); p.set("d", state.duration); p.set("v", state.variant);
+    p.set("lang", state.lang);
+    if (state.idea && state.idea.length <= 200) p.set("q", state.idea);
+    history.replaceState(null, "", "#" + p.toString());
+  }
+
+  // ---- history -------------------------------------------------------------
+  var HKEY = "pf-studio-history-v1";
+  function loadHistory() {
+    try { return JSON.parse(localStorage.getItem(HKEY) || "[]"); } catch (e) { return []; }
+  }
+  function saveHistory(item) {
+    try {
+      var h = loadHistory().filter(function (x) {
+        return !(x.idea === item.idea && x.trackId === item.trackId && x.model === item.model);
+      });
+      h.unshift(item);
+      localStorage.setItem(HKEY, JSON.stringify(h.slice(0, 10)));
+    } catch (e) { /* localStorage unavailable (some file:// contexts) */ }
+  }
+  function renderHistory() {
+    var h = loadHistory();
+    var ul = $("history");
+    ul.innerHTML = "";
+    $("histEmpty").classList.toggle("hidden", h.length > 0);
+    $("clearHist").classList.toggle("hidden", h.length === 0);
+    h.forEach(function (item) {
+      var li = document.createElement("li");
+      var b = document.createElement("button");
+      b.type = "button";
+      b.textContent = PF.truncateWords(item.idea, 44);
+      b.title = t("restore");
+      b.onclick = function () {
+        state.trackId = item.trackId; state.genre = item.genre; state.model = item.model;
+        state.aspect = item.aspect; state.duration = item.duration; state.variant = item.variant;
+        state.idea = item.idea; state.character = item.character || ""; state.dialogue = item.dialogue || "";
+        syncInputs(); render(); polish(false);
+      };
+      var meta = document.createElement("span");
+      meta.className = "meta";
+      meta.textContent = item.score + "/16";
+      li.appendChild(b); li.appendChild(meta);
+      ul.appendChild(li);
+    });
+  }
+
+  // ---- rendering -------------------------------------------------------------
+  function chip(label, on, onclick, extraClass) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "chip" + (on ? " on" : "") + (extraClass ? " " + extraClass : "");
+    b.textContent = label;
+    b.onclick = onclick;
+    return b;
+  }
+
+  function render() {
+    document.documentElement.lang = state.lang === "zh" ? "zh-CN" : "en";
+    document.querySelectorAll("[data-i18n]").forEach(function (el) {
+      el.textContent = t(el.getAttribute("data-i18n"));
+    });
+    document.querySelectorAll("[data-i18n-ph]").forEach(function (el) {
+      el.setAttribute("placeholder", t(el.getAttribute("data-i18n-ph")));
+    });
+    $("langBtn").textContent = t("langBtn");
+    $("footVer").textContent = "engine data: PromptForge v" + E.source.version +
+      " (" + E.source.commit + ")";
+
+    var track = E.tracks.find(function (x) { return x.id === state.trackId; });
+    var tracksEl = $("tracks");
+    tracksEl.innerHTML = "";
+    E.tracks.forEach(function (tr) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "track" + (state.trackId === tr.id ? " on" : "");
+      b.innerHTML = "<b>" + esc(state.lang === "zh" ? tr.name_zh : tr.name_en) + "</b><span>" +
+        esc(state.lang === "zh" ? tr.blurb_zh : tr.blurb_en) + "</span>";
+      b.onclick = function () {
+        state.trackId = tr.id; state.genre = tr.genre; state.variant = tr.variant;
+        render(); writeHash();
+      };
+      tracksEl.appendChild(b);
+    });
+
+    var genresEl = $("genres");
+    genresEl.innerHTML = "";
+    E.genre_order.forEach(function (gname) {
+      var member = track.members.indexOf(gname) >= 0;
+      var label = state.lang === "zh" ? E.genres[gname].label_zh : gname;
+      genresEl.appendChild(chip(label, state.genre === gname, function () {
+        state.genre = gname; render(); writeHash();
+      }, member ? "member" : ""));
+    });
+
+    var modelsEl = $("models");
+    modelsEl.innerHTML = "";
+    MODELS.forEach(function (m) {
+      var label = m === "generic" ? (state.lang === "zh" ? "通用" : "Generic")
+        : E.dialects[m].display.split(" (")[0];
+      modelsEl.appendChild(chip(label, state.model === m, function () {
+        state.model = m; render(); writeHash();
+        if (lastResult) polish(false);
+      }));
+    });
+
+    var specsEl = $("specs");
+    specsEl.innerHTML = "";
+    ASPECTS.forEach(function (a) {
+      specsEl.appendChild(chip(a, state.aspect === a, function () {
+        state.aspect = a; render(); writeHash();
+      }));
+    });
+    DURATIONS.forEach(function (d) {
+      specsEl.appendChild(chip(d + t("seconds"), state.duration === d, function () {
+        state.duration = d; render(); writeHash();
+      }));
+    });
+    VARIANTS.forEach(function (v) {
+      var label = v === "none" ? t("variantStd") : v === "pov" ? t("variantPov") : t("variantTalk");
+      specsEl.appendChild(chip(label, state.variant === v, function () {
+        state.variant = v; render(); writeHash();
+      }));
+    });
+
+    var exEl = $("examples");
+    exEl.innerHTML = "";
+    var lab = document.createElement("span");
+    lab.className = "note"; lab.style.marginTop = "0"; lab.textContent = t("examples");
+    exEl.appendChild(lab);
+    track.examples.forEach(function (ex) {
+      exEl.appendChild(chip(PF.truncateWords(ex, 38), false, function () {
+        state.idea = ex; syncInputs(); polish(true);
+      }));
+    });
+
+    renderHistory();
+    if (lastResult) renderResult();
+  }
+
+  function syncInputs() {
+    $("idea").value = state.idea;
+    $("character").value = state.character;
+    $("dialogue").value = state.dialogue;
+  }
+
+  function modelCardHtml() {
+    if (state.model === "generic") return "<p>" + esc(t("genericModel")) + "</p>";
+    var d = E.dialects[state.model];
+    var c = d.capability;
+    var dur = d.allowed_durations ? d.allowed_durations.map(function (s) { return s + "s"; }).join(" / ")
+      : d.min_seconds + "–" + d.max_seconds + "s";
+    var html = "<p><b>" + esc(d.display) + "</b> · " + esc(t("measured")) + " " + esc(c.measured) + "</p>";
+    html += "<p><b>" + esc(t("limits")) + ":</b> " + esc(t("durRange")) + " " + esc(dur) +
+      " · " + esc(t("aspects")) + " " + esc(d.aspects.join(", ")) +
+      " · " + esc(t("charCap")) + " " + (d.max_prompt_chars ? d.max_prompt_chars : esc(t("noCap"))) +
+      " · " + esc(t("negMode")) + " " + (d.negative_mode === "separate_field"
+        ? esc(t("negSeparate")) + " (" + esc(d.negative_field) + ")" : esc(t("negInline"))) + "</p>";
+    html += "<p><b>" + esc(t("notes")) + ":</b></p><ul>" +
+      d.notes.map(function (n) { return "<li>" + esc(n) + "</li>"; }).join("") + "</ul>";
+    html += "<p><b>" + esc(t("failures")) + ":</b></p><ul>" +
+      c.failure_modes.map(function (n) { return "<li>" + esc(n) + "</li>"; }).join("") + "</ul>";
+    html += "<p><b>" + esc(t("route")) + ":</b> " + esc(c.upgrade_to) + "</p>";
+    return html;
+  }
+
+  function renderResult() {
+    var r = lastResult;
+    $("result").classList.remove("hidden");
+    $("out").textContent = r.text;
+    $("afterScore").textContent = r.lintAfter.score;
+    $("beforeScore").textContent = (r.lintBefore.score >= 16 ? t("beforeFull") : t("before"))
+      .replace("{n}", r.lintBefore.score);
+    $("checks").innerHTML = r.lintAfter.checks.map(function (c) {
+      var name = state.lang === "zh" ? (CHECK_ZH[c.name] || c.name) : c.name;
+      return "<li><span>" + esc(name) + "</span><span class=\"" + (c.ok ? "ok" : "no") + "\">" +
+        (c.ok ? "✓" : "✗") + "</span></li>";
+    }).join("");
+    var wb = $("warnbox");
+    if (r.warnings.length) {
+      wb.classList.remove("hidden");
+      $("warnings").innerHTML = r.warnings.map(function (w) { return "<li>" + esc(w) + "</li>"; }).join("");
+    } else {
+      wb.classList.add("hidden");
+    }
+    var nb = $("negbox");
+    if (r.negativeField) {
+      nb.classList.remove("hidden");
+      $("negFieldName").textContent = E.dialects[state.model].negative_field;
+      $("negText").textContent = r.negativeField;
+    } else {
+      nb.classList.add("hidden");
+    }
+    $("modelBody").innerHTML = modelCardHtml();
+    var track = E.tracks.find(function (x) { return x.id === state.trackId; });
+    var modelName = state.model === "generic" ? "Generic" : E.dialects[state.model].display.split(" (")[0];
+    $("shareTitle").textContent = PF.truncateWords(state.idea, 60);
+    $("shareDesc").textContent = (state.lang === "zh" ? track.name_zh : track.name_en) +
+      " · " + modelName + " · " + state.aspect + " · " + state.duration + "s";
+    $("shareScore").innerHTML = esc(state.lang === "zh" ? "提示词清单" : "Prompt checklist") +
+      " <b>" + r.lintBefore.score + " → " + r.lintAfter.score + "/16</b>";
+    $("copied").textContent = "";
+  }
+
+  function polish(scroll) {
+    state.idea = $("idea").value;
+    state.character = $("character").value;
+    state.dialogue = $("dialogue").value;
+    lastResult = PF.build(E, {
+      idea: state.idea, trackId: state.trackId, genre: state.genre,
+      model: state.model, aspect: state.aspect, duration: state.duration,
+      variant: state.variant, dialogue: state.dialogue, character: state.character
+    });
+    state.idea = lastResult.opts.idea;
+    renderResult();
+    saveHistory({
+      idea: state.idea, trackId: state.trackId, genre: state.genre, model: state.model,
+      aspect: state.aspect, duration: state.duration, variant: state.variant,
+      character: state.character, dialogue: state.dialogue,
+      score: lastResult.lintAfter.score, ts: Date.now()
+    });
+    renderHistory();
+    writeHash();
+    if (scroll) $("result").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function copyText(text, doneEl) {
+    function done() { if (doneEl) doneEl.textContent = t("copied"); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { fallback(); });
+    } else fallback();
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) { /* user can copy manually */ }
+      document.body.removeChild(ta);
+    }
+  }
+
+  function download(name, text, type) {
+    var blob = new Blob([text], { type: type || "text/plain;charset=utf-8" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 400);
+  }
+
+  // ---- wiring ---------------------------------------------------------------
+  $("langBtn").onclick = function () {
+    state.lang = state.lang === "zh" ? "en" : "zh";
+    render(); writeHash();
+  };
+  $("go").onclick = function () { polish(true); };
+  $("idea").addEventListener("keydown", function (e) {
+    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") polish(true);
+  });
+  $("copy").onclick = function () { if (lastResult) copyText(lastResult.text, $("copied")); };
+  $("copyNeg").onclick = function () { if (lastResult) copyText(lastResult.negativeField || "", $("copied")); };
+  $("copyShare").onclick = function () {
+    if (!lastResult) return;
+    copyText(PF.shareText(E, lastResult.opts, lastResult.lintBefore.score, lastResult.lintAfter.score), $("copied"));
+  };
+  $("dlTxt").onclick = function () { if (lastResult) download("promptforge-prompt.txt", lastResult.text); };
+  $("dlJson").onclick = function () {
+    if (lastResult) download("promptforge-storyboard.json", JSON.stringify(lastResult.board, null, 2), "application/json");
+  };
+  $("clearHist").onclick = function () {
+    try { localStorage.removeItem(HKEY); } catch (e) {}
+    renderHistory();
+  };
+
+  readHash();
+  if (!state.idea) state.idea = E.tracks.find(function (x) { return x.id === state.trackId; }).examples[0];
+  syncInputs();
+  render();
+  polish(false);
+})();

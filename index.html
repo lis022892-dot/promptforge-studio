@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PromptForge Studio — Turn one line into a shootable AI video prompt</title>
+<meta name="description" content="Free AI video prompt polisher: five-stage structure, snapshot continuity, 50% action cut points and per-model dialect checks for Seedance, Kling, Veo and Sora. Runs in your browser — no API key, nothing uploaded.">
+<link rel="canonical" href="https://lis022892-dot.github.io/promptforge-studio/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="PromptForge Studio — one line in, a shootable AI video prompt out">
+<meta property="og:description" content="Five-stage prompts with snapshot continuity and a 16-point quality checklist. Dialect-checked for Seedance, Kling, Veo and Sora. Free, local, no API key.">
+<meta property="og:url" content="https://lis022892-dot.github.io/promptforge-studio/">
+<meta property="og:image" content="https://lis022892-dot.github.io/promptforge-studio/assets/og-card.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand">PromptForge <span>Studio</span></div>
+    <button class="langbtn" id="langBtn" type="button">中文</button>
+  </div>
+
+  <p class="kicker" data-i18n="kicker">One job, done properly: prompt polishing</p>
+  <h1 data-i18n="h1">Turn one line into a shootable AI video prompt</h1>
+  <p class="sub" data-i18n="sub">Pick a track, write a rough direction, and the engine rebuilds it as a five-stage production prompt — named lights before imperfections, a snapshot chain across beats, 50% action cut points, and guardrails — then scores it against a 16-point checklist and checks it against your target model's documented limits.</p>
+  <div class="proof">
+    <div><b>16/16</b><span data-i18n="proof1">checklist score, verified by tests</span></div>
+    <div><b>4 models</b><span data-i18n="proof2">Seedance · Kling · Veo · Sora dialects</span></div>
+    <div><b>0 keys</b><span data-i18n="proof3">runs locally, nothing uploaded</span></div>
+  </div>
+
+  <p class="step" data-i18n="step1">1 · Pick a track</p>
+  <div class="tracks" id="tracks"></div>
+
+  <p class="step"><span data-i18n="step2">2 · Fine-tune</span> <span class="opt" data-i18n="step2opt">(genre pack, model, format)</span></p>
+  <div class="row" id="genres" style="margin-bottom:8px"></div>
+  <div class="row" id="models" style="margin-bottom:8px"></div>
+  <div class="row" id="specs"></div>
+
+  <p class="step" data-i18n="step3">3 · Your direction — one line is enough</p>
+  <div class="row" id="examples" style="margin-bottom:8px"></div>
+  <textarea id="idea" data-i18n-ph="ideaPh" placeholder="e.g. a boy rides a bicycle carrying a girl along the sea, Japanese fresh summer"></textarea>
+  <div class="cols" style="margin-top:12px">
+    <div class="field">
+      <label for="character" data-i18n="charLabel">Character lock (optional) — appearance + outfit, kept identical in every beat</label>
+      <input type="text" id="character" data-i18n-ph="charPh" placeholder="e.g. long black ponytail, cream cardigan, silver stud earring">
+    </div>
+    <div class="field">
+      <label for="dialogue" data-i18n="dlgLabel">Dialogue line (optional) — spoken on camera, lip-synced</label>
+      <input type="text" id="dialogue" data-i18n-ph="dlgPh" placeholder="e.g. This mic costs less than lunch.">
+    </div>
+  </div>
+  <div class="row" style="margin-top:16px">
+    <button class="go" id="go" type="button" data-i18n="go">Polish my prompt</button>
+    <span class="note"><kbd>Ctrl</kbd>+<kbd>Enter</kbd> · <span data-i18n="localNote">local run · nothing uploaded · no API key</span></span>
+  </div>
+
+  <div class="grid hidden" id="result">
+    <div>
+      <div class="warnbox hidden" id="warnbox">
+        <h3 data-i18n="warnTitle">Model-target warnings</h3>
+        <ul id="warnings"></ul>
+      </div>
+      <div class="card">
+        <h3 data-i18n="outTitle">Polished prompt — paste it into your generator</h3>
+        <pre class="out" id="out"></pre>
+        <div class="row" style="margin-top:16px">
+          <button class="btn primary" id="copy" type="button" data-i18n="copy">Copy prompt</button>
+          <button class="btn" id="dlTxt" type="button" data-i18n="dlTxt">Download .txt</button>
+          <button class="btn" id="dlJson" type="button" data-i18n="dlJson">Download storyboard .json</button>
+          <span class="note" id="copied"></span>
+        </div>
+      </div>
+      <div class="card negbox hidden" id="negbox">
+        <h3><span data-i18n="negTitle">Negative field</span> — <code id="negFieldName"></code></h3>
+        <pre id="negText"></pre>
+        <button class="btn" id="copyNeg" type="button" data-i18n="copyNeg">Copy negative field</button>
+        <span class="note" data-i18n="negNote">This model takes exclusions in a separate field, not inside the positive prompt.</span>
+      </div>
+      <div class="card">
+        <h3 data-i18n="shareTitle">Share card</h3>
+        <div class="sharewrap"><div class="sharecard">
+          <div class="k">PROMPTFORGE STUDIO</div>
+          <div class="t" id="shareTitle"></div>
+          <div class="d" id="shareDesc"></div>
+          <div class="s" id="shareScore"></div>
+        </div></div>
+        <div class="row" style="margin-top:14px">
+          <button class="btn" id="copyShare" type="button" data-i18n="copyShare">Copy share text for X</button>
+          <span class="note" data-i18n="shareNote">Screenshot the card, paste the text — your prompt advertises itself.</span>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <h3 data-i18n="scoreTitle">16-point checklist</h3>
+        <div class="score"><span class="big" id="afterScore">–</span><span class="of">/ 16</span></div>
+        <p class="vs" id="beforeScore"></p>
+        <ul class="check" id="checks"></ul>
+      </div>
+      <div class="card" id="modelCard">
+        <h3 data-i18n="modelTitle">Model capability card</h3>
+        <div class="kv" id="modelBody"></div>
+      </div>
+      <div class="card">
+        <h3 data-i18n="histTitle">Recent polishes</h3>
+        <ul class="hist" id="history"></ul>
+        <p class="note" id="histEmpty" data-i18n="histEmpty">Nothing yet — your last 10 polishes stay in this browser only.</p>
+        <div class="row" style="margin-top:10px">
+          <button class="btn hidden" id="clearHist" type="button" data-i18n="clearHist">Clear history</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="info" id="how">
+    <h2 data-i18n="howTitle">How it works</h2>
+    <p class="sub" data-i18n="howSub">The engine rebuilds your line in five stages, then proves the result with a checklist. Same method as the open-source PromptForge CLI — the site data is generated from the Python package, so the two never drift apart.</p>
+    <div class="stages">
+      <div class="stage"><div class="n">01</div><h3 data-i18n="st1t">Core theme</h3><p data-i18n="st1p">Three tags fix the world: genre, light, realism level. Every later choice answers to them.</p></div>
+      <div class="stage"><div class="n">02</div><h3 data-i18n="st2t">Character, lights, flaws</h3><p data-i18n="st2p">Who is in frame, every light named by position and colour, then the imperfection list. Lights come first because most defects are caused by light.</p></div>
+      <div class="stage"><div class="n">03</div><h3 data-i18n="st3t">Camera anchor</h3><p data-i18n="st3p">A real camera body, lens, focal length and aperture — plus the camera's own imperfections: focus breathing, exposure drift, soft highlight roll-off.</p></div>
+      <div class="stage"><div class="n">04</div><h3 data-i18n="st4t">Camera rules</h3><p data-i18n="st4p">One continuous shot, breath-like float, one slow move. Movement is a rule, not a vibe.</p></div>
+      <div class="stage"><div class="n">05</div><h3 data-i18n="st5t">Per-second beats</h3><p data-i18n="st5p">Three beats chained by named snapshots (SNAP-00 → SNAP-03). Each action is cut at 50% and completed from the next viewpoint, so stitched segments read as one motion. The last beat ends quiet and held.</p></div>
+    </div>
+    <p class="sub" style="margin-top:24px" data-i18n="howCheck">Then the checklist: 16 verifiable items — camera body, lens, focal length, imperfections, beats, movement rule, quiet ending, audio rule, text guardrail, aspect, camera imperfections, style exclusions, cut points, named negatives, end-state chain, and no empty filler words. Your raw line is scored too, so you can see exactly what was missing. Finally, the dialect layer checks your target model's documented limits — duration windows, aspect support, character caps, negative-field rules — and warns instead of silently rewriting.</p>
+  </section>
+
+  <section class="info faq" id="faq">
+    <h2 data-i18n="faqTitle">Questions</h2>
+    <details><summary data-i18n="q1">Is it free? Do I need an API key?</summary><p data-i18n="a1">Free, and no key. The engine is deterministic template logic that runs entirely in your browser. There is no server and no model call — which also means the same input always produces the same prompt.</p></details>
+    <details><summary data-i18n="q2">Is my idea uploaded anywhere?</summary><p data-i18n="a2">No. Nothing leaves your device. Recent polishes are kept in your browser's local storage only, and you can clear them with one click.</p></details>
+    <details><summary data-i18n="q3">Which generators does it target?</summary><p data-i18n="a3">Seedance, Kling, Veo and Sora each get a dialect check against their documented input surface (checked 2026-12-06): duration windows, aspect support, prompt caps, and whether negatives belong in a separate field. Generic mode skips model-specific checks.</p></details>
+    <details><summary data-i18n="q4">Can I use the output commercially?</summary><p data-i18n="a4">The prompts are yours. The generator you paste them into has its own terms — check those for commercial use of the resulting video.</p></details>
+    <details><summary data-i18n="q5">Why not just ask an LLM to write my prompt?</summary><p data-i18n="a5">An LLM draft is a good start and an unreliable finish: it forgets the audio rule, invents durations the model cannot accept, and scores itself generously. This engine applies the same production checklist every time, verifies its own output item by item, and flags model-limit violations instead of hiding them.</p></details>
+    <details><summary data-i18n="q6">What is the storyboard .json?</summary><p data-i18n="a6">The same plan in PromptForge's storyboard format: three shots with start/end states, snapshot ids, cut points and restrictions. Feed it to the PromptForge CLI for QC checklists, subtitles and batch work.</p></details>
+  </section>
+
+  <footer>
+    <div><span data-i18n="footBuilt">Built on the open-source</span> <a href="https://github.com/lis022892-dot/promptforge-ai">PromptForge AI</a> · <span id="footVer"></span> · MIT</div>
+    <nav>
+      <a href="https://github.com/lis022892-dot/promptforge-ai">GitHub</a>
+      <a href="https://pypi.org/project/promptforge-video/">PyPI: promptforge-video</a>
+      <a href="https://github.com/lis022892-dot/promptforge-ai/blob/main/docs/MCP.md">MCP server</a>
+    </nav>
+  </footer>
+</div>
+
+<script src="data/engine-data.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

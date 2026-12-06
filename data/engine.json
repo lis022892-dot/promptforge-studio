@@ -659,6 +659,761 @@
       "tags": "wanderlust realism | lived-in places | golden travel light"
     }
   },
+  "grammar": {
+    "action_verbs": [
+      [
+        "ride",
+        "the pedalling motion, wheels turning"
+      ],
+      [
+        "bicycle",
+        "the pedalling motion, wheels turning"
+      ],
+      [
+        "cycle",
+        "the pedalling motion, wheels turning"
+      ],
+      [
+        "骑",
+        "the pedalling motion, wheels turning"
+      ],
+      [
+        "walk",
+        "the stride, weight rolling heel to toe"
+      ],
+      [
+        "散步",
+        "the stride, weight rolling heel to toe"
+      ],
+      [
+        "run",
+        "the stride at full stretch"
+      ],
+      [
+        "跑",
+        "the stride at full stretch"
+      ],
+      [
+        "carry",
+        "the carrying sway, balance shifting"
+      ],
+      [
+        "载",
+        "the carrying sway, balance shifting"
+      ],
+      [
+        "pour",
+        "the pour, liquid arcing"
+      ],
+      [
+        "倒",
+        "the pour, liquid arcing"
+      ],
+      [
+        "open",
+        "the opening swing"
+      ],
+      [
+        "打开",
+        "the opening swing"
+      ],
+      [
+        "touch",
+        "the reaching hand, fingers extending"
+      ],
+      [
+        "碰",
+        "the reaching hand, fingers extending"
+      ],
+      [
+        "look",
+        "the turning head, gaze sweeping"
+      ],
+      [
+        "看",
+        "the turning head, gaze sweeping"
+      ],
+      [
+        "smile",
+        "the smile arriving"
+      ],
+      [
+        "笑",
+        "the smile arriving"
+      ],
+      [
+        "wave",
+        "the waving hand"
+      ],
+      [
+        "挥",
+        "the waving hand"
+      ],
+      [
+        "dance",
+        "the turn, fabric flaring"
+      ],
+      [
+        "跳舞",
+        "the turn, fabric flaring"
+      ],
+      [
+        "剑",
+        "the sword swing, blade arcing"
+      ],
+      [
+        "sword",
+        "the sword swing, blade arcing"
+      ],
+      [
+        "punch",
+        "the punch travelling forward"
+      ],
+      [
+        "拳",
+        "the punch travelling forward"
+      ],
+      [
+        "cook",
+        "the stirring motion"
+      ],
+      [
+        "做饭",
+        "the stirring motion"
+      ],
+      [
+        "drive",
+        "the steering motion, road flowing past"
+      ],
+      [
+        "开车",
+        "the steering motion, road flowing past"
+      ],
+      [
+        "swim",
+        "the stroke, arm cutting the water"
+      ],
+      [
+        "游泳",
+        "the stroke, arm cutting the water"
+      ],
+      [
+        "fly",
+        "the banking glide"
+      ],
+      [
+        "飞",
+        "the banking glide"
+      ]
+    ],
+    "azimuth_candidates": [
+      0,
+      -35,
+      35,
+      -50,
+      50,
+      -20,
+      20
+    ],
+    "beat_actions": {
+      "Button": "the held stillness after the gesture, fabric settling",
+      "Detail": "the hand closing on the signature prop, fingers settling",
+      "Payoff": "the defining gesture completing — this one is allowed to finish",
+      "Reaction": "the breath catching, eyes shifting as it lands"
+    },
+    "beat_cut_reasons": {
+      "Build": "rhythm",
+      "Button": "thought_completion",
+      "Callback": "thought_completion",
+      "Detail": "new_information",
+      "Escalation": "action_phase",
+      "Hook": "new_information",
+      "Payoff": "thought_completion",
+      "Reaction": "reaction",
+      "Setup": "new_information",
+      "Turn": "action_phase"
+    },
+    "beat_move_specs": {
+      "Build": {
+        "end": "closer, intent rising",
+        "invariant": "no angle change during the move",
+        "move": "dolly-in",
+        "speed": "slow, constant",
+        "start": "medium framing"
+      },
+      "Button": {
+        "end": "held final frame",
+        "invariant": "geography matches the opening shot",
+        "move": "static",
+        "speed": "zero",
+        "start": "re-established wide"
+      },
+      "Callback": {
+        "end": "the opening framing, re-read with new meaning",
+        "invariant": "same side of the axis as shot 1",
+        "move": "dolly-out",
+        "speed": "slow",
+        "start": "close on the echo of the hook image"
+      },
+      "Detail": {
+        "end": "same frame",
+        "invariant": "the detail never leaves the centre third",
+        "move": "static",
+        "speed": "micro drift only",
+        "start": "macro frame locked on the detail"
+      },
+      "Escalation": {
+        "end": "slight forward pressure at the cut",
+        "invariant": "no whip, no roll",
+        "move": "handheld",
+        "speed": "alive, small amplitude",
+        "start": "breathing frame"
+      },
+      "Hook": {
+        "end": "one size tighter by the cut",
+        "invariant": "subject centred on its screen side; no pan",
+        "move": "dolly-in",
+        "speed": "slow, constant",
+        "start": "already in motion on frame one"
+      },
+      "Payoff": {
+        "end": "beauty framing, then hold",
+        "invariant": "face holds the centre third; nothing crosses the frame",
+        "move": "dolly-in",
+        "speed": "very slow, easing to still",
+        "start": "close"
+      },
+      "Reaction": {
+        "end": "same frame",
+        "invariant": "eyeline stays opposed to the previous shot",
+        "move": "static",
+        "speed": "zero — the face does the moving",
+        "start": "locked on the face"
+      },
+      "Setup": {
+        "end": "settled on the subject's position",
+        "invariant": "travel direction stays left to right",
+        "move": "tracking",
+        "speed": "gentle, decelerating",
+        "start": "wide, geography readable"
+      },
+      "Turn": {
+        "end": "stops dead on the turn beat",
+        "invariant": "the stop lands on the action's peak",
+        "move": "dolly-in",
+        "speed": "quick, then zero",
+        "start": "approaching"
+      }
+    },
+    "beat_moves": {
+      "Build": "slow dolly-in",
+      "Button": "locked wide, held",
+      "Callback": "slow pull-back to the opening framing",
+      "Detail": "locked macro frame, micro drift only",
+      "Escalation": "handheld breathing, slight forward pressure",
+      "Hook": "slow push-in, already moving on frame one",
+      "Payoff": "very slow push-in, then hold",
+      "Reaction": "locked frame — the face does the moving",
+      "Setup": "gentle tracking drift that settles",
+      "Turn": "quick push-in that stops dead on the turn"
+    },
+    "beat_plans": {
+      "1": [
+        [
+          "Hook",
+          4,
+          0.95,
+          1.0
+        ]
+      ],
+      "10": [
+        [
+          "Hook",
+          1,
+          0.9,
+          0.85
+        ],
+        [
+          "Setup",
+          2,
+          0.55,
+          1.15
+        ],
+        [
+          "Build",
+          3,
+          0.7,
+          1.0
+        ],
+        [
+          "Detail",
+          5,
+          0.8,
+          0.55
+        ],
+        [
+          "Escalation",
+          4,
+          0.85,
+          0.85
+        ],
+        [
+          "Turn",
+          5,
+          0.95,
+          0.9
+        ],
+        [
+          "Reaction",
+          4,
+          0.85,
+          0.7
+        ],
+        [
+          "Callback",
+          3,
+          0.75,
+          1.0
+        ],
+        [
+          "Payoff",
+          5,
+          1.0,
+          1.5
+        ],
+        [
+          "Button",
+          2,
+          0.6,
+          1.3
+        ]
+      ],
+      "2": [
+        [
+          "Hook",
+          2,
+          0.9,
+          0.9
+        ],
+        [
+          "Payoff",
+          5,
+          1.0,
+          1.5
+        ]
+      ],
+      "3": [
+        [
+          "Hook",
+          1,
+          0.9,
+          0.85
+        ],
+        [
+          "Turn",
+          4,
+          0.95,
+          0.9
+        ],
+        [
+          "Payoff",
+          5,
+          1.0,
+          1.5
+        ]
+      ],
+      "4": [
+        [
+          "Hook",
+          1,
+          0.9,
+          0.85
+        ],
+        [
+          "Build",
+          3,
+          0.7,
+          1.0
+        ],
+        [
+          "Turn",
+          4,
+          0.95,
+          0.9
+        ],
+        [
+          "Payoff",
+          5,
+          1.0,
+          1.5
+        ]
+      ],
+      "5": [
+        [
+          "Hook",
+          1,
+          0.9,
+          0.85
+        ],
+        [
+          "Build",
+          3,
+          0.65,
+          1.05
+        ],
+        [
+          "Detail",
+          5,
+          0.8,
+          0.55
+        ],
+        [
+          "Turn",
+          4,
+          0.95,
+          0.9
+        ],
+        [
+          "Payoff",
+          5,
+          1.0,
+          1.5
+        ]
+      ],
+      "6": [
+        [
+          "Hook",
+          1,
+          0.9,
+          0.85
+        ],
+        [
+          "Setup",
+          2,
+          0.55,
+          1.15
+        ],
+        [
+          "Build",
+          3,
+          0.7,
+          1.0
+        ],
+        [
+          "Detail",
+          5,
+          0.8,
+          0.55
+        ],
+        [
+          "Turn",
+          4,
+          0.95,
+          0.9
+        ],
+        [
+          "Payoff",
+          5,
+          1.0,
+          1.5
+        ]
+      ],
+      "7": [
+        [
+          "Hook",
+          1,
+          0.9,
+          0.85
+        ],
+        [
+          "Setup",
+          3,
+          0.55,
+          1.15
+        ],
+        [
+          "Build",
+          4,
+          0.7,
+          1.0
+        ],
+        [
+          "Detail",
+          6,
+          0.8,
+          0.5
+        ],
+        [
+          "Turn",
+          5,
+          0.95,
+          0.9
+        ],
+        [
+          "Reaction",
+          4,
+          0.85,
+          0.7
+        ],
+        [
+          "Payoff",
+          5,
+          1.0,
+          1.5
+        ]
+      ],
+      "8": [
+        [
+          "Hook",
+          1,
+          0.9,
+          0.85
+        ],
+        [
+          "Setup",
+          2,
+          0.55,
+          1.15
+        ],
+        [
+          "Build",
+          3,
+          0.7,
+          1.0
+        ],
+        [
+          "Detail",
+          5,
+          0.8,
+          0.55
+        ],
+        [
+          "Escalation",
+          4,
+          0.85,
+          0.85
+        ],
+        [
+          "Turn",
+          5,
+          0.95,
+          0.9
+        ],
+        [
+          "Reaction",
+          4,
+          0.85,
+          0.7
+        ],
+        [
+          "Payoff",
+          5,
+          1.0,
+          1.5
+        ]
+      ],
+      "9": [
+        [
+          "Hook",
+          1,
+          0.9,
+          0.85
+        ],
+        [
+          "Setup",
+          2,
+          0.55,
+          1.15
+        ],
+        [
+          "Build",
+          3,
+          0.7,
+          1.0
+        ],
+        [
+          "Detail",
+          5,
+          0.8,
+          0.55
+        ],
+        [
+          "Escalation",
+          4,
+          0.85,
+          0.85
+        ],
+        [
+          "Turn",
+          5,
+          0.95,
+          0.9
+        ],
+        [
+          "Reaction",
+          4,
+          0.85,
+          0.7
+        ],
+        [
+          "Callback",
+          3,
+          0.75,
+          1.0
+        ],
+        [
+          "Payoff",
+          5,
+          1.0,
+          1.5
+        ]
+      ]
+    },
+    "beat_rhythm": {
+      "Build": "gather",
+      "Button": "release",
+      "Callback": "echo",
+      "Detail": "punctuate",
+      "Escalation": "press",
+      "Hook": "strike",
+      "Payoff": "hold",
+      "Reaction": "breathe",
+      "Setup": "settle",
+      "Turn": "snap"
+    },
+    "cut_pcts": [
+      40,
+      35,
+      45
+    ],
+    "situations": {
+      "comedy": "escalation — a small absurdity snowballs past the point of dignity",
+      "cyberpunk": "overload — a character navigates a city of signals",
+      "documentary": "witness — the camera stays while reality unfolds",
+      "education": "demonstration — a process becomes visible step by step",
+      "epic": "confrontation — a lone figure commits to the decisive action",
+      "food": "craft — hands make something worth tasting",
+      "general": "one clear dramatic situation — a subject, an action, a turn",
+      "healing": "quiet companionship — two people, one small kindness",
+      "horror": "dread — something in the frame is wrong and getting closer",
+      "kids": "wonder — a small character discovers the world",
+      "noir": "suspicion — a figure moves through a city that is watching",
+      "product": "reveal — an object earns its close-up",
+      "romance": "approach — two people close a distance that matters",
+      "sports": "contest — effort meets resistance at full speed",
+      "tech": "capability — a tool does the thing it promises, visibly",
+      "travel": "arrival — a traveller meets a place for the first time"
+    },
+    "size_bands": [
+      "EWS",
+      "WS",
+      "MWS",
+      "MS",
+      "MCU",
+      "CU",
+      "ECU"
+    ],
+    "size_labels": {
+      "CU": "close-up",
+      "ECU": "extreme close-up",
+      "EWS": "extreme wide shot",
+      "MCU": "medium close-up",
+      "MS": "medium shot",
+      "MWS": "medium wide shot",
+      "WS": "wide shot"
+    },
+    "size_lens": {
+      "CU": "85mm",
+      "ECU": "100mm macro",
+      "EWS": "24mm",
+      "MCU": "50mm",
+      "MS": "40mm",
+      "MWS": "35mm",
+      "WS": "28mm"
+    },
+    "suggestions": {
+      "comedy": [
+        "the small absurdity escapes into the street",
+        "a bystander joins in and makes it worse",
+        "the original plan finally works — backwards"
+      ],
+      "cyberpunk": [
+        "the signal resolves into a face",
+        "the city answers back",
+        "one quiet human moment inside the noise"
+      ],
+      "documentary": [
+        "the work continues into its next hour",
+        "weather changes the terms",
+        "the subject notices the camera, briefly"
+      ],
+      "education": [
+        "the step where most people go wrong",
+        "the result appears and gets checked",
+        "the same method applied to a harder case"
+      ],
+      "epic": [
+        "the opponent answers with a move of their own",
+        "the ground itself becomes part of the fight",
+        "a held breath before the decisive exchange"
+      ],
+      "food": [
+        "the first taste, judged honestly",
+        "the dish meets the table it was made for",
+        "the cook's own small reward"
+      ],
+      "general": [
+        "the action finds its consequence",
+        "a second character changes the stakes",
+        "the quiet moment after the effort"
+      ],
+      "healing": [
+        "they stop at a small café and share something warm",
+        "the light turns golden as they reach the pier",
+        "a small kindness passes between them without words"
+      ],
+      "horror": [
+        "the wrong detail moves closer",
+        "the safe place stops being safe",
+        "silence, then the smallest possible sound"
+      ],
+      "kids": [
+        "the discovery gets a friend",
+        "a tiny problem only small hands can fix",
+        "the world turns out bigger and kinder"
+      ],
+      "noir": [
+        "a figure watches from the far side of the street",
+        "the clue points somewhere worse",
+        "rain, a doorway, a decision"
+      ],
+      "product": [
+        "hands put the product to its real test",
+        "the detail nobody notices until it matters",
+        "the finished result in its natural place"
+      ],
+      "romance": [
+        "their hands almost touch, then do",
+        "they walk the last stretch side by side",
+        "one of them says the small true thing"
+      ],
+      "sports": [
+        "the resistance finds its rhythm",
+        "the turning point nobody saw coming",
+        "the final effort, everything spent"
+      ],
+      "tech": [
+        "the tool handles the messy real case",
+        "the before/after side by side",
+        "the feature nobody expected to need"
+      ],
+      "travel": [
+        "the place reveals its quiet corner",
+        "a local detail changes the plan",
+        "the view that makes the trip make sense"
+      ]
+    }
+  },
   "lint": {
     "checks": [
       {
@@ -1046,10 +1801,10 @@
     }
   },
   "source": {
-    "commit": "373838a",
+    "commit": "b63d679",
     "generated_by": "tools/build_data.py (imports the PromptForge package)",
     "repo": "lis022892-dot/promptforge-ai",
-    "version": "1.3.1"
+    "version": "1.4.1"
   },
   "tracks": [
     {

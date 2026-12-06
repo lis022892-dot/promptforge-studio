@@ -13,6 +13,11 @@
       proof1: "checklist score, verified by tests",
       proof2: "Seedance · Kling · Veo · Sora dialects",
       proof3: "runs locally, nothing uploaded",
+      scJump: "See real films made with these prompts",
+      scTitle: "Made with PromptForge",
+      scSub: "Real films generated from prompts built with this engine, then stitched and finished under the Forge workflow. Every number below was measured on the delivered file — seam deviation by scene detection, loudness by two-pass measurement. Pick one and run its exact one-line idea through the polisher above.",
+      scIdeaLab: "One-line idea",
+      scTry: "Try this prompt",
       step1: "1 · Pick a track",
       step2: "2 · Fine-tune",
       step2opt: "(genre pack, model, format)",
@@ -119,6 +124,11 @@
       proof1: "清单满分，经测试验证",
       proof2: "Seedance · Kling · Veo · Sora 方言核查",
       proof3: "本地运行，不上传任何内容",
+      scJump: "看看用这些提示词拍出的真片子",
+      scTitle: "用 PromptForge 做出的成片",
+      scSub: "下面都是用这个引擎的提示词生成、再按 Forge 工作流拼接精修的真实成片。每个数字都实测过——接缝偏差用场景检测反查，响度用两遍测量。点任意一条，就能把它的原话一句话放进上面的润色器亲自跑一遍。",
+      scIdeaLab: "一句话选题",
+      scTry: "试试这条提示词",
       step1: "1 · 选赛道",
       step2: "2 · 微调",
       step2opt: "（题材包、模型、规格）",
@@ -423,7 +433,89 @@
     });
 
     renderHistory();
+    renderShowcase();
     if (lastResult) renderResult();
+  }
+
+  // ---- showcase gallery: real films, measured QC, one-click retry --------
+  var SHOWCASE = [
+    {
+      id: "golden", vert: false,
+      video: "assets/showcase/golden-hour-seaside.mp4",
+      poster: "assets/showcase/golden-hour-seaside.jpg",
+      title_en: "Golden-Hour Seaside — a 20s two-segment film",
+      title_zh: "黄昏海边 — 20 秒双段成片",
+      idea: "a boy rides a bicycle carrying a girl along the sea at golden hour, then at a cafe table their hands almost touch",
+      idea_zh: "男孩骑车载着女孩沿海边走，黄昏时分；后来在咖啡桌边，两人的手差一点碰到",
+      trackId: "healing", genre: "romance", aspect: "16:9", duration: 15,
+      chips_en: ["20.000s", "seam deviation 0 frames", "−14.24 LUFS · TP −1.48", "50% action cut + J-cut sound bridge"],
+      chips_zh: ["20.000 秒", "接缝偏差 0 帧", "−14.24 LUFS · 真峰 −1.48", "50% 动作切点 + J-cut 声桥"]
+    },
+    {
+      id: "tibetan", vert: true,
+      video: "assets/showcase/tibetan-girl.mp4",
+      poster: "assets/showcase/tibetan-girl.jpg",
+      title_en: "Tibetan Field Recordist — @C01 identity lock",
+      title_zh: "西藏田野录音师 — @C01 身份锁",
+      idea: "observational documentary: a Tibetan girl field recordist writes in a worn notebook inside a stone house, turns a recorder dial, then leaves the empty desk with its red light glowing",
+      idea_zh: "观察式纪录片：西藏女孩田野录音师在石屋里写一本旧笔记本，拧录音机旋钮，最后离场，只剩空桌和一盏红灯",
+      trackId: "film", genre: "documentary", aspect: "9:16", duration: 15,
+      chips_en: ["15.000s · 720×1280", "seam deviation 0 frames", "−13.92 LUFS", "identity held: head turns, hand past face"],
+      chips_zh: ["15.000 秒 · 720×1280", "接缝偏差 0 帧", "−13.92 LUFS", "转头、手过脸都不崩脸"]
+    },
+    {
+      id: "anime", vert: false,
+      video: "assets/showcase/seaside-anime.mp4",
+      poster: "assets/showcase/seaside-anime.jpg",
+      title_en: "Seaside Bike — anime, beauty close-up finale",
+      title_zh: "海边骑行 — 动漫版，特写收尾",
+      idea: "anime: a boy rides a bicycle carrying a girl along the sea in Japan in summer, a glass wind chime on the handlebar, seagulls overhead, ending on her face in close-up",
+      idea_zh: "动漫：男孩骑车载着女孩沿日本海边走，夏日，车把挂着玻璃风铃，海鸥在头顶，最后推到她的脸部特写",
+      trackId: "healing", genre: "healing", aspect: "16:9", duration: 15,
+      chips_en: ["17.9s · 1920×1080", "bicycle mechanics frame-checked", "85mm beauty close-up", "two segments, one motion"],
+      chips_zh: ["17.9 秒 · 1920×1080", "骑行机械逐帧核过", "85mm 精美特写", "双段拼成一个动作"]
+    }
+  ];
+
+  var showcaseLang = null;
+  function renderShowcase() {
+    var grid = $("showcaseGrid");
+    if (!grid) return;
+    if (showcaseLang === state.lang && grid.children.length) return; // keep playing videos intact
+    showcaseLang = state.lang;
+    var zh = state.lang === "zh";
+    grid.innerHTML = SHOWCASE.map(function (c, i) {
+      var chips = (zh ? c.chips_zh : c.chips_en).map(function (x) {
+        return "<span class=\"scchip\">" + esc(x) + "</span>";
+      }).join("");
+      return "<article class=\"sccard" + (c.vert ? " vert" : "") + "\">" +
+        "<video controls preload=\"none\" playsinline poster=\"" + c.poster + "\" src=\"" + c.video + "\"></video>" +
+        "<h3>" + esc(zh ? c.title_zh : c.title_en) + "</h3>" +
+        "<p class=\"scidea\"><span class=\"lab\">" + esc(t("scIdeaLab")) + "</span>" +
+          esc(zh ? c.idea_zh : c.idea) + "</p>" +
+        "<div class=\"scchips\">" + chips + "</div>" +
+        "<button class=\"btn primary sctry\" type=\"button\" data-case=\"" + i + "\">" +
+          esc(t("scTry")) + " →</button>" +
+        "</article>";
+    }).join("");
+    grid.querySelectorAll(".sctry").forEach(function (btn) {
+      btn.onclick = function () { tryCase(SHOWCASE[+btn.getAttribute("data-case")]); };
+    });
+  }
+
+  function tryCase(c) {
+    var trk = E.tracks.find(function (x) { return x.id === c.trackId; });
+    state.trackId = c.trackId;
+    state.genre = c.genre;
+    state.variant = trk ? trk.variant : "none";
+    state.aspect = c.aspect;
+    state.duration = c.duration;
+    state.idea = c.idea;
+    state.character = "";
+    state.dialogue = "";
+    syncInputs();
+    render();
+    polish(true);
   }
 
   function syncInputs() {

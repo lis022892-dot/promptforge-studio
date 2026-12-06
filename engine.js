@@ -89,12 +89,51 @@
           .map(function (s) { return s.trim(); }).filter(Boolean)
       : [];
 
+    var cont = opts._cont || null;
+    // Character lock: concrete identity carried verbatim across segments.
+    // Segment 1 locks the filled character, or the idea itself (it names
+    // the character); continuations inherit that lock word for word.
+    var characterLock = character ||
+      (cont && cont.characterLock) || String(opts.idea || "").trim();
     var who;
-    if (character) who = C.who.character.replace("{character}", character);
+    if (cont) {
+      who = "@C01 identity lock — the same character as the previous segment's final frame (" +
+        characterLock + "): identical face, hair, outfit and age in every shot, the character design fixed and unchanged" +
+        (g.beauty ? ", with clean smooth clear skin, even skin tone and a natural healthy glow, well-groomed and photogenic" : "");
+    }
+    else if (character) who = C.who.character.replace("{character}", character);
     else if (variant === "pov") who = C.who.pov;
     else if (variant === "talking-head") who = C.who.talking_head;
     else if (g.beauty) who = C.who.beauty;
     else who = C.who.plain;
+
+    // Light inheritance: a continuation shoots in the previous segment's
+    // light, verbatim. A declared time skip may move the setting, but the
+    // key direction and fill stay — same world, later hour.
+    var lights = {
+      setting: rig.setting,
+      key: rig.key,
+      points: rig.points.slice(),
+      fill: E.shotcard.fill
+    };
+    if (cont && cont.lights) {
+      if (!opts.timeSkip) {
+        lights = {
+          setting: cont.lights.setting, key: cont.lights.key,
+          points: (cont.lights.points || []).slice(), fill: cont.lights.fill
+        };
+      } else {
+        lights = {
+          setting: rig.setting + " — the same world as the previous segment, time has passed",
+          key: cont.lights.key,
+          points: (cont.lights.points || []).slice(), fill: cont.lights.fill
+        };
+      }
+    }
+    var referenceFrame = cont
+      ? "Reference frame: generate this segment image-to-video, using the previous segment's final frame (" +
+        cont.fromSnapshotId + ") as the input image; match its faces, outfits, light direction and colour exactly — the action extends from that frame, the scene continuous and unrestarted"
+      : null;
 
     var defects = rig.defects.map(function (fam) {
       var cat = E.shotcard.defect_categories[fam];
@@ -112,12 +151,9 @@
       who: who,
       flaws: g.flaws,
       scene: C.scene,
-      lights: {
-        setting: rig.setting,
-        key: rig.key,
-        points: rig.points.slice(),
-        fill: E.shotcard.fill
-      },
+      lights: lights,
+      character_lock: characterLock,
+      reference_frame: referenceFrame,
       defects: defects,
       camera_anchor: E.cameras[cameraName],
       camera_name: cameraName,
@@ -153,6 +189,7 @@
 
   function extraLines(p) {
     var extra = [];
+    if (p.reference_frame) extra.push(p.reference_frame + ".");
     if (p.reference_scope) extra.push(p.reference_scope + ".");
     if (p.dialogue_lines.length) {
       extra.push("Dialogue (lip-sync, natural delivery): " +
@@ -509,7 +546,11 @@
       segmentIndex: ((prev.continuity && prev.continuity.segment_index) || 1) + 1,
       assets: prev.assets || null,
       axis: prev.axis || null,
-      genre: prev.genre || null
+      genre: prev.genre || null,
+      characterLock: (prev.studio && (prev.studio.character_lock || prev.studio.character)) ||
+        ((prev.assets || []).filter(function (a) { return a.id === "C01"; })[0] || {}).label ||
+        (prev.studio && prev.studio.idea) || "",
+      lights: prev.lights || null
     };
   }
 
@@ -534,6 +575,19 @@
     var assets = (board.assets || []).map(function (a) { return a.id; });
     if (prevAssets.length && JSON.stringify(assets) !== JSON.stringify(prevAssets)) {
       problems.push("segment seam: assets changed " + prevAssets + " -> " + assets);
+    }
+    var prevLock = (prev.studio && (prev.studio.character_lock || prev.studio.character)) || "";
+    var lock = (board.studio && board.studio.character_lock) || "";
+    if (prevLock && lock !== prevLock) {
+      problems.push("segment seam: character lock changed — the continuation would redesign the character");
+    }
+    var timeSkip = !!(board.continuity && board.continuity.time_skip);
+    if (prev.lights && board.lights && !timeSkip &&
+        JSON.stringify(board.lights) !== JSON.stringify(prev.lights)) {
+      problems.push("segment seam: light list changed without a declared time skip");
+    }
+    if (prev.lights && board.lights && timeSkip && board.lights.key !== prev.lights.key) {
+      problems.push("segment seam: time skip moved the key light — same world must keep its light direction");
     }
     return problems;
   }
@@ -723,12 +777,14 @@
       },
       shots: shots
     };
+    board.lights = p.lights;
     board.studio = {
       track: p.track.id,
       model: opts.model || "generic",
       variant: p.variant,
       idea: opts.idea,
       character: p.character,
+      character_lock: p.character_lock,
       prompt_text: buildPromptText(p)
     };
     if (cont) {
@@ -741,7 +797,9 @@
         resume_pct: cont.resumePct,
         time_skip: !!opts.timeSkip,
         inherited: ["assets C01/S01/P01", "axis + travel direction",
-          "end state of the previous segment (verbatim)", "genre + style"]
+          "end state of the previous segment (verbatim)", "genre + style",
+          "character lock @C01 (verbatim)", "light list (verbatim, key direction kept across time skips)",
+          "reference frame: previous segment's final frame as image input"]
       };
     }
     board.grammar = { version: "storyboard-grammar v2", problems: validateGrammar(board) };

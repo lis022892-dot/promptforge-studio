@@ -175,6 +175,18 @@ ok(st.includes("1 → 16/16") && st.includes("promptforge-studio"), "share text 
   ok(seg3.board.shots[0].start_snapshot_id === "SNAP-06" && seg3.board.shots[2].end_snapshot_id === "SNAP-09", "continuation: third segment SNAP-06->09");
   ok(seg3.board.shots[0].transition_in.type === "dissolve", "continuation: time-skip enters on dissolve");
   ok(PF.continuationSuggestions(E, seg1.board).length === 3, "continuation: suggestions exist");
+  // No character field filled: the lock must still carry segment 1's identity
+  const bare1 = PF.build(E, { idea: "a boy rides a bicycle carrying a girl along the sea in Japan", trackId: "healing", model: "generic", aspect: "16:9", duration: 15 });
+  const bare2 = PF.build(E, { idea: "they stop at a seaside cafe and share a drink", trackId: "healing", model: "generic", aspect: "16:9", duration: 15, prevBoard: bare1.board });
+  ok(bare2.board.studio.character_lock === bare1.board.studio.character_lock && bare2.board.studio.character_lock.length > 0, "continuation: bare character lock inherited verbatim");
+  ok(bare2.text.includes("@C01 identity lock") && bare2.text.includes("bicycle"), "continuation: prompt names the inherited character, not a new one");
+  ok(bare2.text.includes("Reference frame:") && bare2.text.includes("SNAP-03"), "continuation: prompt demands tail-frame image input");
+  ok(JSON.stringify(bare2.board.lights) === JSON.stringify(bare1.board.lights), "continuation: light list inherited verbatim");
+  ok((bare2.board.grammar.continuation_problems || []).length === 0, "continuation: bare seam contract clean");
+  ok(bare2.lintAfter.score === 16, "continuation: bare prompt still 16/16");
+  const bareSkip = PF.build(E, { idea: "evening, the same two at the pier", trackId: "healing", model: "generic", aspect: "16:9", duration: 15, prevBoard: bare2.board, timeSkip: true });
+  ok(bareSkip.board.lights.key === bare2.board.lights.key, "continuation: time skip keeps key light direction");
+  ok((bareSkip.board.grammar.continuation_problems || []).length === 0, "continuation: time-skip seam contract clean");
   ok(seg1.board.total_seconds + seg2.board.total_seconds + seg3.board.total_seconds === 40, "continuation: film total 40s across segments");
 }
 

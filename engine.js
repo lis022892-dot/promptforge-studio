@@ -34,26 +34,38 @@
     return cut.replace(/\s+$/, "") + "…";
   }
 
-  function beats(E, genre, duration, idea) {
+  function snap(offset, n) {
+    return "SNAP-" + String(offset + n).padStart(2, "0");
+  }
+
+  function beats(E, genre, duration, idea, cont) {
     var g = E.genres[genre];
     var r = beatRanges(duration);
-    return [
-      r[0][0] + "-" + r[0][1] + "s: Start snapshot SNAP-00 (alive at rest, already breathing). " +
+    var o = cont ? cont.snapOffset : 0;
+    var opening = cont
+      ? "Start snapshot " + snap(o, 0) + " — the exact final frame of the previous segment. " +
+        "Opens mid-action: " + cont.resumeAction + " resumes at " + cont.resumePct + "% " +
+        "from this viewpoint and completes here — same posture, same momentum, same breath. " +
+        idea + " — the same character, the same world, the story moving forward; " +
+        "small true details visible: " + g.flaws + ". "
+      : "Start snapshot SNAP-00 (alive at rest, already breathing). " +
         idea + " — establish the scene and the character in one clear image; " +
-        "small true details visible: " + g.flaws + ". " +
-        "Cut point: the establishing action is cut at 50%, mid-movement — " +
-        "end snapshot SNAP-01 holds this exact state; the next beat opens " +
-        "from SNAP-01 at a different viewpoint and completes the action.",
-      r[1][0] + "-" + r[1][1] + "s: Start state: continuous from SNAP-01 — the establishing action resumes at 50% " +
+        "small true details visible: " + g.flaws + ". ";
+    return [
+      r[0][0] + "-" + r[0][1] + "s: " + opening +
+        "Cut point: the establishing action is cut at 40% of the movement, inside the 33-50% window — " +
+        "end snapshot " + snap(o, 1) + " holds this exact state; the next beat opens " +
+        "from " + snap(o, 1) + " at a different viewpoint and completes the action.",
+      r[1][0] + "-" + r[1][1] + "s: Start state: continuous from " + snap(o, 1) + " — the establishing action resumes at 40% " +
         "from a closer viewpoint, same posture, same momentum, same breath. " +
         g.mid + "; the physical world reacts (fabric, water, dust, light) in believable ways. " +
-        "Cut point: the action is cut at 50%, mid-gesture — " +
-        "end snapshot SNAP-02 holds this exact state; the next beat opens " +
-        "from SNAP-02 at the answering viewpoint and completes it.",
-      r[2][0] + "-" + r[2][1] + "s: Start state: continuous from SNAP-02 — the action completes from the answering viewpoint, " +
+        "Cut point: the action is cut at 35% of the movement, mid-gesture — " +
+        "end snapshot " + snap(o, 2) + " holds this exact state; the next beat opens " +
+        "from " + snap(o, 2) + " at the answering viewpoint and completes it.",
+      r[2][0] + "-" + r[2][1] + "s: Start state: continuous from " + snap(o, 2) + " — the action completes from the answering viewpoint, " +
         "then resolves and settles into its end state. Ending: no dialogue, " +
         "no explosion, no light burst — " + g.ending + "; the camera holds on the final frame, " +
-        "end snapshot SNAP-03."
+        "end snapshot " + snap(o, 3) + "."
     ];
   }
 
@@ -118,7 +130,7 @@
       reference_scope: character ? C.reference_scope : null,
       camera_motion: variant === "pov" ? C.camera_motion_pov : C.camera_motion,
       camera_imperfections: C.camera_imperfections,
-      beats: beats(E, genre, opts.duration, opts.idea),
+      beats: beats(E, genre, opts.duration, opts.idea, opts._cont || null),
       beat_ranges: beatRanges(opts.duration).map(function (r) { return r[0] + "-" + r[1] + "s"; }),
       audio: C.audio,
       exclusions: g.style_exclusions.slice(),
@@ -312,8 +324,151 @@
     return warnings;
   }
 
-  // ---- storyboard board (port of core.make_storyboard shape) --------------
-  function endState(E, beatName, i) {
+  // ---- storyboard board: grammar v2 (port of core.make_storyboard) --------
+  // Professional shot sequencing, parameterised: tightening size arc,
+  // energy-curve pacing, a locked axis with opposed eyelines, a motivated
+  // cut and a typed transition at every seam, concrete seam actions, and
+  // a machine validation pass. Tables come from E.grammar (generated from
+  // core.py) so the site cannot drift from the CLI.
+  function seamAction(G, idea, beat, i) {
+    if (G.beat_actions[beat]) return G.beat_actions[beat];
+    var low = String(idea || "").toLowerCase();
+    for (var k = 0; k < G.action_verbs.length; k++) {
+      if (low.indexOf(G.action_verbs[k][0]) >= 0) return G.action_verbs[k][1];
+    }
+    var fb = [
+      "the leading gesture, hand and shoulder committing",
+      "the weight shift into the next movement",
+      "the turn of the head toward the new focus",
+      "the reaching motion toward the signature prop",
+      "the breath-led rise of the chest and shoulders"
+    ];
+    return fb[i % fb.length];
+  }
+
+  function pickAzimuth(G, prevBand, prevAz, band) {
+    if (prevBand === null) return 0;
+    var legal = G.azimuth_candidates.filter(function (az) {
+      return Math.abs(band - prevBand) >= 2 || Math.abs(az - prevAz) >= 30;
+    });
+    if (!legal.length) return 35;
+    legal.sort(function (a, b) {
+      var sa = -Math.abs(Math.abs(a - prevAz) - 45), sb = -Math.abs(Math.abs(b - prevAz) - 45);
+      if (sa !== sb) return sb - sa;
+      return Math.abs(a) - Math.abs(b);
+    });
+    return legal[0];
+  }
+
+  function transitionFor(beat, i, prevBeat) {
+    if (i === 0) return { type: "cut_in", audio_offset_s: 0,
+      note: "opens mid-action; no fade-in, frame one already reads" };
+    if (beat === "Reaction") return { type: "l_cut", audio_offset_s: 0.5,
+      note: "previous shot's sound continues over the reaction — we watch the beat land" };
+    if (beat === "Detail" && (prevBeat === "Hook" || prevBeat === "Build"))
+      return { type: "match_cut", audio_offset_s: 0,
+        note: "graphic match: the signature prop fills the same screen position it held in the wider shot" };
+    if (beat === "Callback" || beat === "Button")
+      return { type: "dissolve", audio_offset_s: 0, duration_s: 0.8,
+        note: "time has passed — the dissolve says so; never used inside continuous time" };
+    return { type: "j_cut", audio_offset_s: 0.5,
+      note: "next shot's sound arrives 0.5s before its picture; the unbroken audio bed hides the seam" };
+  }
+
+  function allocateDurations(plan, total) {
+    var weights = plan.map(function (p) { return p[3]; });
+    var tw = weights.reduce(function (a, b) { return a + b; }, 0);
+    var d = weights.map(function (w) { return Math.round(total * w / tw * 10) / 10; });
+    var drift = Math.round((total - d.reduce(function (a, b) { return a + b; }, 0)) * 10) / 10;
+    if (drift) {
+      var mi = 0;
+      d.forEach(function (v, k) { if (v > d[mi]) mi = k; });
+      d[mi] = Math.round((d[mi] + drift) * 10) / 10;
+    }
+    var floor = Math.min(1.5, total * 0.18);
+    var peak = 0;
+    plan.forEach(function (p, k) { if (p[2] > plan[peak][2]) peak = k; });
+    if (d[peak] < floor) {
+      var need = Math.round((floor - d[peak]) * 10) / 10;
+      var donor = -1;
+      d.forEach(function (v, k) { if (k !== peak && (donor < 0 || v > d[donor])) donor = k; });
+      var take = Math.min(need, Math.round((d[donor] - 0.8) * 10) / 10);
+      if (take > 0) {
+        d[donor] = Math.round((d[donor] - take) * 10) / 10;
+        d[peak] = Math.round((d[peak] + take) * 10) / 10;
+      }
+    }
+    for (var r = 0; r < 6; r++) {
+      var broke = false;
+      for (var i = 0; i + 2 < d.length; i++) {
+        var a = d[i], b = d[i + 1], c = d[i + 2];
+        if (Math.max(a, b, c) <= Math.min(a, b, c) * 1.15) {
+          var shift = Math.round(b * 0.2 * 10) / 10;
+          d[i + 1] = Math.round((b - shift) * 10) / 10;
+          d[i + 2] = Math.round((c + shift) * 10) / 10;
+          broke = true;
+          break;
+        }
+      }
+      if (!broke) break;
+    }
+    return d;
+  }
+
+  function validateGrammar(board) {
+    var problems = [];
+    var shots = board.shots;
+    var bands = shots.map(function (s) { return s.size_band; });
+    if (shots.length >= 3 && new Set(bands).size < 3)
+      problems.push("only " + new Set(bands).size + " shot-size bands — a scene needs at least 3 (wide, medium, close) or it reads flat");
+    var beauty = shots.filter(function (s) { return s.is_beauty_closeup; });
+    if (!beauty.length) {
+      problems.push("no beauty close-up — every film owes the audience one held close shot of its subject at the peak");
+    } else {
+      var peakE = Math.max.apply(null, shots.map(function (s) { return s.energy; }));
+      if (beauty[0].energy < peakE) problems.push("beauty close-up is not on the peak beat");
+      var floor = Math.min(1.5, board.total_seconds * 0.18);
+      if (beauty[0].seconds < floor - 0.05)
+        problems.push("beauty close-up held only " + beauty[0].seconds + "s (needs >= " + floor.toFixed(1) + "s to read the face)");
+    }
+    var travel = board.axis && board.axis.travel_direction;
+    shots.forEach(function (s, i) {
+      if (!s.cut_reason)
+        problems.push("shot " + (i + 1) + ": no cut motivation — every cut must cite new information, reaction, action phase, thought completion, rhythm, or eyeline demand");
+      if (s.transition_in.type === "dissolve" && s.beat !== "Callback" && s.beat !== "Button")
+        problems.push("shot " + (i + 1) + ": dissolve inside continuous time — dissolves signal elapsed time only");
+      if (travel && s.screen_direction !== travel && s.screen_direction !== "neutral (on-axis reset)")
+        problems.push("shot " + (i + 1) + ": screen direction '" + s.screen_direction + "' breaks the locked travel direction '" + travel + "' without a neutral reset");
+      var pct = s.cut_point.progress_pct;
+      if (!(pct >= 33 && pct <= 50))
+        problems.push("shot " + (i + 1) + ": cut at " + pct + "% of the movement — match on action lands at 33-50%, before the velocity peak");
+      var ov = s.cut_point.action_overlap_pct;
+      if (ov !== undefined && !(ov >= 60 && ov <= 80))
+        problems.push("shot " + (i + 1) + ": action overlap " + ov + "% — shared phase between segments must be 60-80%");
+      if (i > 0) {
+        var prev = shots[i - 1];
+        var dband = Math.abs(s.size_band - prev.size_band);
+        var daz = Math.abs(s.camera_angle_deg - prev.camera_angle_deg);
+        if (dband < 2 && daz < 30)
+          problems.push("seam " + i + "->" + (i + 1) + ": only " + daz + " degrees and " + dband + " size band(s) apart — reads as a jump cut (needs >=30 degrees or >=2 bands)");
+        if (dband >= 4 && s.transition_in.type !== "match_cut" && s.transition_in.type !== "dissolve")
+          problems.push("seam " + i + "->" + (i + 1) + ": " + dband + "-band size jump without a match-cut motivation");
+      }
+    });
+    for (var j = 0; j + 2 < bands.length; j++) {
+      if (bands[j] === bands[j + 1] && bands[j + 1] === bands[j + 2])
+        problems.push("shots " + (j + 1) + "-" + (j + 3) + ": three consecutive same-size shots — vary the size or the scene stalls");
+    }
+    var durations = shots.map(function (s) { return s.seconds; });
+    for (var m = 0; m + 2 < durations.length; m++) {
+      var a = durations[m], b = durations[m + 1], c = durations[m + 2];
+      if (Math.max(a, b, c) <= Math.min(a, b, c) * 1.15)
+        problems.push("shots " + (m + 1) + "-" + (m + 3) + ": near-equal durations (" + a + "s/" + b + "s/" + c + "s) — metronome pacing");
+    }
+    return problems;
+  }
+
+  function endState(E, beatName, i, pct) {
     var es = E.board.end_state;
     return {
       posture: es.posture_template.replace("{beat}", beatName.toLowerCase()),
@@ -322,7 +477,7 @@
         .replace("{speed}", es.speeds[i % es.speeds.length]),
       gaze: es.gaze,
       breath_fabric: es.breath_fabric,
-      cut_progress_pct: 50
+      cut_progress_pct: pct
     };
   }
 
@@ -338,96 +493,262 @@
     return r;
   }
 
+  function continuationContext(prev) {
+    if (!prev || !prev.shots || !prev.shots.length) return null;
+    var tail = prev.tail_frame || {};
+    var last = prev.shots[prev.shots.length - 1];
+    var tailSnap = tail.snapshot_id || last.end_snapshot_id || "SNAP-00";
+    var offset = /^SNAP-\d+$/.test(tailSnap) ? parseInt(tailSnap.slice(5), 10) : prev.shots.length;
+    return {
+      snapOffset: offset,
+      fromSnapshotId: tailSnap,
+      startState: last.end_state,
+      resumeAction: tail.action || (last.cut_point && last.cut_point.action) || "",
+      resumePct: tail.progress_pct || (last.cut_point && last.cut_point.progress_pct) || 40,
+      fromTailFrame: tail.description || "",
+      segmentIndex: ((prev.continuity && prev.continuity.segment_index) || 1) + 1,
+      assets: prev.assets || null,
+      axis: prev.axis || null,
+      genre: prev.genre || null
+    };
+  }
+
+  function validateContinuation(prev, board) {
+    var problems = [];
+    if (!prev || !prev.shots || !board.shots || !prev.shots.length || !board.shots.length) {
+      return ["continuation needs shots on both sides of the seam"];
+    }
+    var prevLast = prev.shots[prev.shots.length - 1];
+    if (JSON.stringify(board.shots[0].start_state) !== JSON.stringify(prevLast.end_state)) {
+      problems.push("segment seam: first start_state does not equal the previous segment's final end_state");
+    }
+    var tailSnap = (prev.tail_frame && prev.tail_frame.snapshot_id) || prevLast.end_snapshot_id;
+    if (board.shots[0].start_snapshot_id !== tailSnap) {
+      problems.push("segment seam: first shot starts at " + board.shots[0].start_snapshot_id +
+        ", previous segment ended at " + tailSnap);
+    }
+    if (prev.axis && JSON.stringify(board.axis) !== JSON.stringify(prev.axis)) {
+      problems.push("segment seam: axis changed between segments");
+    }
+    var prevAssets = (prev.assets || []).map(function (a) { return a.id; });
+    var assets = (board.assets || []).map(function (a) { return a.id; });
+    if (prevAssets.length && JSON.stringify(assets) !== JSON.stringify(prevAssets)) {
+      problems.push("segment seam: assets changed " + prevAssets + " -> " + assets);
+    }
+    return problems;
+  }
+
   function buildBoard(E, opts, p) {
+    var G = E.grammar;
+    var cont = opts._cont || null;
+    var snapOffset = cont ? cont.snapOffset : 0;
     var g = E.genres[p.genre];
     var platform = p.aspect === "9:16" ? "tiktok" : p.aspect === "1:1" ? "square" : "youtube";
     var plat = E.board.platforms[platform];
     var subject = p.idea;
     var title = truncateWords(subject, 60);
-    var beatIdx = [0, 2, 9]; // Hook, Build, Button
-    var ranges = beatRanges(p.duration);
-    var shots = [], prevEnd = null;
-    for (var i = 0; i < 3; i++) {
-      var beat = E.board.beats[beatIdx[i]];
-      var camera = g.camera_moves[i % g.camera_moves.length];
-      var action = "the " + beat.name.toLowerCase() + " action";
+    var plan = G.beat_plans["3"];
+    var durations = allocateDurations(plan, p.duration);
+    var notes = {};
+    E.board.beats.forEach(function (b) { notes[b.name] = b.note; });
+    var axis = (cont && cont.axis) || {
+      camera_side: "one side of the action axis for the whole scene (180-degree rule)",
+      screen_positions: { C01: "frame-left, moving toward frame-right" },
+      travel_direction: "left to right",
+      eyeline_rule: "C01 looks frame-right toward where the action leads; any answering subject looks frame-left (opposed glances)",
+      note: "a shot may only break this with a neutral on-axis reset (frontal close-up or detail insert)"
+    };
+    var peakIndex = 0;
+    plan.forEach(function (pl, k) { if (pl[2] > plan[peakIndex][2]) peakIndex = k; });
+    var shots = [], prevEnd = null, prevBand = null, prevAz = null, prevBeat = null;
+    var cursor = 0, flavorIdx = 0;
+    for (var i = 0; i < plan.length; i++) {
+      var beatName = plan[i][0], band = plan[i][1], energy = plan[i][2];
+      var size = G.size_bands[band];
+      var az = pickAzimuth(G, prevBand, prevAz, band);
+      var move = G.beat_moves[beatName];
+      var camera = G.size_labels[size] + " (" + G.size_lens[size] + "), " + move;
+      if ((beatName === "Hook" || beatName === "Turn" || beatName === "Escalation") && g.camera_moves.length) {
+        camera += "; genre signature: " + g.camera_moves[flavorIdx % g.camera_moves.length];
+        flavorIdx++;
+      }
+      var seconds = durations[i];
+      var end = i === plan.length - 1 ? p.duration : Math.round((cursor + seconds) * 10) / 10;
+      seconds = Math.round((end - cursor) * 10) / 10;
+      var action = seamAction(G, p.idea, beatName, i);
+      var pct = G.cut_pcts[i % G.cut_pcts.length];
       var cut;
-      if (i < 2) {
-        var nextCamera = g.camera_moves[(i + 1) % g.camera_moves.length];
+      if (i < plan.length - 1) {
+        var nextBand = plan[i + 1][1];
+        var nextAz = pickAzimuth(G, band, az, nextBand);
+        var jump = nextBand - band;
         cut = {
-          action: action, progress_pct: 50,
-          next_viewpoint: nextCamera + " — the answering viewpoint",
-          resume_point: action + " resumes at 50% from the new viewpoint and completes there"
+          action: action, progress_pct: pct,
+          cut_before_velocity_peak_frames: 2,
+          overlap_frames: 3,
+          action_overlap_pct: 70,
+          overlap_rule: "both segments contain the full action (60-80% shared phase); the cut takes the shared phase, no frame repeated or skipped",
+          size_jump: jump >= 3 ? "impact" : jump === 2 ? "burst" : jump < 0 ? "settle" : "default",
+          prop_state: { prop: "P01", holder: "C01",
+            orientation: "unchanged across the cut — same hand, same facing; only an insert may show a handoff" },
+          next_viewpoint: G.size_labels[G.size_bands[nextBand]] + " from " + (nextAz >= 0 ? "+" : "") + nextAz + " degrees — the answering viewpoint, same side of the axis",
+          resume_point: action + " resumes at " + pct + "% from the new viewpoint and completes there"
         };
       } else {
         cut = {
-          action: action, progress_pct: 50,
+          action: action, progress_pct: pct,
+          cut_before_velocity_peak_frames: 2,
+          overlap_frames: 3,
+          action_overlap_pct: 70,
+          overlap_rule: "both segments contain the full action (60-80% shared phase); the cut takes the shared phase, no frame repeated or skipped",
+          size_jump: "segment_bridge",
+          prop_state: { prop: "P01", holder: "C01",
+            orientation: "unchanged across the cut — same hand, same facing; only an insert may show a handoff" },
           next_viewpoint: "the opening viewpoint of the next segment — a different angle on the same action",
           resume_point: "the next segment opens mid-action and completes " + action + " from its opening viewpoint"
         };
       }
-      var end = endState(E, beat.name, i);
-      var start = i === 0 ? JSON.parse(JSON.stringify(E.board.opening_state)) : JSON.parse(JSON.stringify(prevEnd));
+      var endSt = endState(E, beatName, i, pct);
+      var startSt = i === 0
+        ? JSON.parse(JSON.stringify((cont && cont.startState) || E.board.opening_state))
+        : JSON.parse(JSON.stringify(prevEnd));
+      var isBeauty = i === peakIndex;
+      var isInsert = beatName === "Detail";
+      var isReaction = beatName === "Reaction";
+      var screenDirection, eyeline;
+      if (isBeauty) {
+        screenDirection = "neutral (on-axis reset)";
+        eyeline = "gaze lifts to just off lens, frame-right — the face holds the frame";
+      } else if (isInsert) {
+        screenDirection = "neutral (on-axis reset)";
+        eyeline = "no face in frame — the detail carries the story beat";
+      } else if (isReaction) {
+        screenDirection = axis.travel_direction;
+        eyeline = "looks frame-left, back toward what just happened (opposed glance)";
+      } else {
+        screenDirection = axis.travel_direction;
+        eyeline = "looks frame-right, toward where the action leads; eyes lead the body";
+      }
+      var seamClause = "";
+      if (i === 0 && cont && cont.resumeAction) {
+        seamClause += " Opens mid-action: " + cont.resumeAction + " resumes at " + cont.resumePct +
+          "% from this viewpoint and completes here — same posture, same momentum, same breath as the previous segment's final frame.";
+      } else if (i > 0) {
+        seamClause += " Opens with " + action + " already in progress — no restart, no neutral pose.";
+      }
+      if (i < plan.length - 1) seamClause += " The shot ends mid-action: " + action + " continues past the cut, unfinished.";
       shots.push({
         index: i + 1,
-        beat: beat.name,
-        seconds: Math.round((ranges[i][1] - ranges[i][0]) * 10) / 10,
-        start: ranges[i][0],
-        end: ranges[i][1],
-        visual_prompt: buildShotText(p, i),
+        beat: beatName,
+        seconds: seconds,
+        start: cursor,
+        end: end,
+        visual_prompt: buildShotText(p, i) + "\nStoryboard grammar: " + camera +
+          ", camera at " + (az >= 0 ? "+" : "") + az + " degrees on the declared side of the axis, travels " +
+          axis.travel_direction + ", " + eyeline + "." + seamClause,
         negative_prompt: E.board.negative,
         camera: camera,
         voiceover_en: (i === 1 && p.dialogue_lines.length)
           ? p.dialogue_lines.join(" ")
-          : "[" + beat.name + "] Narration for: " + title,
-        note: beat.note,
-        asset_refs: ["C01", "S01"].concat(beat.name === "Hook" ? ["P01"] : []),
-        start_state: start,
-        end_state: end,
+          : "[" + beatName + "] Narration for: " + title,
+        note: notes[beatName] || "",
+        asset_refs: ["C01", "S01"].concat(["Hook", "Detail", "Payoff"].indexOf(beatName) >= 0 ? ["P01"] : []),
+        start_state: startSt,
+        end_state: endSt,
         cut_point: cut,
-        start_snapshot_id: "SNAP-" + String(i).padStart(2, "0"),
-        end_snapshot_id: "SNAP-" + String(i + 1).padStart(2, "0"),
-        restrictions: shotRestrictions(E, beat.name, camera)
+        start_snapshot_id: snap(snapOffset, i),
+        end_snapshot_id: snap(snapOffset, i + 1),
+        restrictions: shotRestrictions(E, beatName, camera),
+        shot_size: size,
+        size_band: band,
+        camera_angle_deg: az,
+        camera_move: move,
+        screen_direction: screenDirection,
+        eyeline: eyeline,
+        cut_reason: G.beat_cut_reasons[beatName],
+        transition_in: (i === 0 && cont)
+          ? (opts.timeSkip
+              ? { type: "dissolve", audio_offset_s: 0, duration_s: 0.8,
+                  note: "time has passed since the previous segment — the dissolve says so; geography re-established in this shot" }
+              : { type: "j_cut", audio_offset_s: 0.5,
+                  note: "the previous segment's action resumes at its cut point; sound arrives 0.5s before picture so the segment seam hides inside the motion" })
+          : transitionFor(beatName, i, prevBeat),
+        energy: energy,
+        verb_task: (i === 0 && cont && cont.resumeAction) ? cont.resumeAction : action,
+        rhythm: G.beat_rhythm[beatName],
+        move_spec: G.beat_move_specs[beatName],
+        is_beauty_closeup: isBeauty,
+        is_insert: isInsert,
+        is_reaction: isReaction
       });
-      prevEnd = end;
+      prevEnd = endSt;
+      prevBand = band; prevAz = az; prevBeat = beatName;
+      cursor = end;
     }
-    var lastCut = shots[2].cut_point;
-    return {
+    var lastCut = shots[shots.length - 1].cut_point;
+    var board = {
       title: title,
       genre: p.genre,
+      situation: G.situations[p.genre] || (p.genre + " scene — one clear dramatic situation, served by the beat plan"),
       platform: platform,
       total_seconds: p.duration,
       aspect_ratio: p.aspect,
       platform_note: plat.note,
       music_direction: g.music,
       consistency_lock: "Lock @C01 (character), @S01 (scene) and @P01 (prop) in shot 1 and reuse the same asset ids verbatim in every later prompt.",
-      assets: [
+      assets: (cont && cont.assets) || [
         { id: "C01", type: "character", label: subject },
         { id: "S01", type: "scene", label: p.genre + " setting — " + g.style },
         { id: "P01", type: "prop", label: "signature prop introduced in the hook beat, tied to: " + title }
       ],
+      axis: axis,
+      spare_insert: {
+        description: "1.5s detail of @P01 in @C01's hands, same light as the master — render only if a seam fails QC; an insert legally absorbs a mismatch",
+        seconds: 1.5,
+        use: "seam insurance (grammar T7): place between two shots that refuse to match"
+      },
       tail_frame: {
-        after_shot: 3,
-        snapshot_id: shots[2].end_snapshot_id,
+        after_shot: shots.length,
+        snapshot_id: shots[shots.length - 1].end_snapshot_id,
         action: lastCut.action,
         progress_pct: lastCut.progress_pct,
         next_viewpoint: lastCut.next_viewpoint,
         resume_point: lastCut.resume_point,
-        description: "Tail frame (action cut point): the final frame of shot 3 cuts " +
+        description: "Tail frame (action cut point): the final frame of shot " + shots.length + " cuts " +
           lastCut.action + " at " + lastCut.progress_pct + "% — " + subject +
           " mid-action in the " + p.genre + " setting (" + g.style +
           "); pose frozen mid-movement, light steady. Next segment: open from " +
           lastCut.next_viewpoint + "; " + lastCut.resume_point +
           ". Extend from this frame, do not restart the scene."
       },
-      shots: shots,
-      studio: {
-        track: p.track.id,
-        model: opts.model || "generic",
-        variant: p.variant,
-        prompt_text: buildPromptText(p)
-      }
+      shots: shots
     };
+    board.studio = {
+      track: p.track.id,
+      model: opts.model || "generic",
+      variant: p.variant,
+      idea: opts.idea,
+      character: p.character,
+      prompt_text: buildPromptText(p)
+    };
+    if (cont) {
+      board.continuity = {
+        continued_from_tail_frame: true,
+        from_tail_frame: cont.fromTailFrame,
+        from_snapshot_id: cont.fromSnapshotId,
+        segment_index: cont.segmentIndex,
+        resume_action: cont.resumeAction,
+        resume_pct: cont.resumePct,
+        time_skip: !!opts.timeSkip,
+        inherited: ["assets C01/S01/P01", "axis + travel direction",
+          "end state of the previous segment (verbatim)", "genre + style"]
+      };
+    }
+    board.grammar = { version: "storyboard-grammar v2", problems: validateGrammar(board) };
+    if (cont && opts.prevBoard) {
+      board.grammar.continuation_problems = validateContinuation(opts.prevBoard, board);
+    }
+    return board;
   }
 
   function shareText(E, opts, before, after) {
@@ -450,6 +771,13 @@
       aspect: "16:9", duration: 10, variant: null, dialogue: "", character: ""
     }, opts);
     opts.idea = String(opts.idea || "").replace(/\s+/g, " ").trim() || "a quiet moment by the sea";
+    if (opts.prevBoard) {
+      opts._cont = continuationContext(opts.prevBoard);
+      if (opts._cont && opts._cont.genre) opts.genre = opts._cont.genre;
+      if (opts._cont && !opts.character && opts.prevBoard.studio) {
+        opts.character = opts.prevBoard.studio.character || "";
+      }
+    }
     var track = E.tracks.find(function (t) { return t.id === opts.trackId; }) || E.tracks[0];
     if (!opts.genre) opts.genre = track.genre;
     if (!opts.variant) opts.variant = track.variant;
@@ -475,6 +803,12 @@
     buildPromptText: buildPromptText,
     buildShotText: buildShotText,
     buildBoard: buildBoard,
+    continuationContext: continuationContext,
+    validateContinuation: validateContinuation,
+    continuationSuggestions: function (E, board) {
+      var s = E.grammar.suggestions || {};
+      return (s[(board && board.genre) || "general"] || s.general || []).slice();
+    },
     lintPrompt: lintPrompt,
     validateModel: validateModel,
     negativeFieldText: negativeFieldText,

@@ -190,5 +190,25 @@ ok(st.includes("1 → 16/16") && st.includes("promptforge-studio"), "share text 
   ok(seg1.board.total_seconds + seg2.board.total_seconds + seg3.board.total_seconds === 40, "continuation: film total 40s across segments");
 }
 
+
+// ---- generator handoff plan ----
+{
+  const one = PF.handoffPlan("seedance", 1);
+  ok(one.sites.length === 1 && one.sites[0].id === "jimeng", "seedance hands off to Jimeng");
+  ok(one.steps.join(",") === "genFirst,genMore", "single segment steps");
+  ok(one.multi === false, "single segment not multi");
+  const three = PF.handoffPlan("kling", 3);
+  ok(three.sites[0].id === "kling", "kling hands off to Kling");
+  ok(three.steps.join(",") === "genFirst,saveFrame,genNext,stitch", "multi segment steps");
+  ok(three.multi === true, "multi flag");
+  const gen = PF.handoffPlan("generic", 2);
+  ok(gen.sites.length === 4, "generic offers all four sites");
+  const unk = PF.handoffPlan("nope", 1);
+  ok(unk.sites.length === 4, "unknown model falls back to generic sites");
+  for (const m of ["seedance", "kling", "veo", "sora", "generic"]) {
+    for (const s of PF.handoffPlan(m, 1).sites) ok(/^https:\/\//.test(s.url), m + " site url is https: " + s.id);
+  }
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 if (fail) { console.error("Failures:\n" + failures.slice(0, 20).join("\n")); process.exit(1); }

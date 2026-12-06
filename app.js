@@ -9,7 +9,7 @@
     en: {
       kicker: "One job, done properly: prompt polishing",
       h1: "Turn one line into a shootable AI video prompt",
-      sub: "Pick a track, write a rough direction, and the engine rebuilds it as a five-stage production prompt — named lights before imperfections, a snapshot chain across beats, 50% action cut points, and guardrails — then scores it against a 16-point checklist and checks it against your target model's documented limits.",
+      sub: "Pick a track, write a rough direction, and the engine rebuilds it as a five-stage production prompt — named lights before imperfections, a snapshot chain across beats, 33–33–50% action cut points, and guardrails — then scores it against a 16-point checklist and checks it against your target model's documented limits.",
       proof1: "checklist score, verified by tests",
       proof2: "Seedance · Kling · Veo · Sora dialects",
       proof3: "runs locally, nothing uploaded",
@@ -29,6 +29,20 @@
       copy: "Copy prompt",
       dlTxt: "Download .txt",
       dlJson: "Download storyboard .json",
+      dlFilm: "Download full film .json",
+      contTitle: "Continue this film — next segment",
+      contNote: "The next segment starts from this segment's final frame: same character, same axis, the cut action resumes and completes. Chain segments into a film of any length.",
+      contDur: "Segment length",
+      contSkip: "Time has passed (dissolve in)",
+      contGo: "Generate next segment",
+      importBtn: "Import a storyboard to continue",
+      contPlaceholder: "What happens next? e.g. they stop at a small seaside café",
+      segLabel: "Segment {n}",
+      filmTotal: "film total {n}s",
+      continuesFrom: "continues {snap}",
+      contDone: "Segment {n} ready — seam contract clean.",
+      contImported: "Imported {n} segment(s) — continue from the last one below.",
+      contBadFile: "That file is not a PromptForge storyboard or film JSON.",
       copied: "Copied ✓",
       negTitle: "Negative field",
       copyNeg: "Copy negative field",
@@ -37,6 +51,18 @@
       copyShare: "Copy share text for X",
       shareNote: "Screenshot the card, paste the text — your prompt advertises itself.",
       scoreTitle: "16-point checklist",
+      boardTitle: "Storyboard — shot grammar",
+      grammarClean: "Storyboard grammar v2: clean — axis locked, every cut motivated, pacing follows the energy curve.",
+      axisNote: "Top-down axis diagram: cameras stay on one side of the action axis (180° rule), so left/right never flips between generated segments. C01 travels left → right in every shot.",
+      seamCut: "cut at {pct}% of the movement",
+      overlap: "{n}% shared phase",
+      beautyTag: "beauty close-up",
+      insertTag: "insert",
+      reactionTag: "reaction",
+      reasonLabel: "why this cut",
+      moveLabel: "camera move",
+      eyelineLabel: "eyeline",
+      transLabel: "transition in",
       modelTitle: "Model capability card",
       histTitle: "Recent polishes",
       histEmpty: "Nothing yet — your last 10 polishes stay in this browser only.",
@@ -47,7 +73,7 @@
       st2t: "Character, lights, flaws", st2p: "Who is in frame, every light named by position and colour, then the imperfection list. Lights come first because most defects are caused by light.",
       st3t: "Camera anchor", st3p: "A real camera body, lens, focal length and aperture — plus the camera's own imperfections: focus breathing, exposure drift, soft highlight roll-off.",
       st4t: "Camera rules", st4p: "One continuous shot, breath-like float, one slow move. Movement is a rule, not a vibe.",
-      st5t: "Per-second beats", st5p: "Three beats chained by named snapshots (SNAP-00 → SNAP-03). Each action is cut at 50% and completed from the next viewpoint, so stitched segments read as one motion. The last beat ends quiet and held.",
+      st5t: "Per-second beats", st5p: "Three beats chained by named snapshots (SNAP-00 → SNAP-03). Each action is cut at 33–50% of its movement and completed from the next viewpoint, so stitched segments read as one motion. The last beat ends quiet and held.",
       howCheck: "Then the checklist: 16 verifiable items — camera body, lens, focal length, imperfections, beats, movement rule, quiet ending, audio rule, text guardrail, aspect, camera imperfections, style exclusions, cut points, named negatives, end-state chain, and no empty filler words. Your raw line is scored too, so you can see exactly what was missing. Finally, the dialect layer checks your target model's documented limits — duration windows, aspect support, character caps, negative-field rules — and warns instead of silently rewriting.",
       faqTitle: "Questions",
       q1: "Is it free? Do I need an API key?", a1: "Free, and no key. The engine is deterministic template logic that runs entirely in your browser. There is no server and no model call — which also means the same input always produces the same prompt.",
@@ -81,7 +107,7 @@
     zh: {
       kicker: "只专攻一件事：提示词润色",
       h1: "把一句话想法，润色成能直接拍的 AI 视频提示词",
-      sub: "选一条赛道，写一句大致方向，引擎把它重建成五段式生产提示词——先点名光源再写缺陷、逐秒分镜用快照链衔接、动作在 50% 处切点、护栏齐全——然后用 16 项清单打分，并按目标模型的官方限制逐项核查。",
+      sub: "选一条赛道，写一句大致方向，引擎把它重建成五段式生产提示词——先点名光源再写缺陷、逐秒分镜用快照链衔接、动作在 33–50% 处切点、护栏齐全——然后用 16 项清单打分，并按目标模型的官方限制逐项核查。",
       proof1: "清单满分，经测试验证",
       proof2: "Seedance · Kling · Veo · Sora 方言核查",
       proof3: "本地运行，不上传任何内容",
@@ -101,6 +127,20 @@
       copy: "复制提示词",
       dlTxt: "下载 .txt",
       dlJson: "下载分镜 .json",
+      dlFilm: "下载整片 .json",
+      contTitle: "续写这部片子 — 下一段",
+      contNote: "下一段从这一段的最后一帧接着拍：同一人物、同一轴线，被切开的动作接着完成。一段一段连起来，片子想多长就多长。",
+      contDur: "本段时长",
+      contSkip: "时间跳过了（叠化进入）",
+      contGo: "生成下一段",
+      importBtn: "导入分镜接着写",
+      contPlaceholder: "接下来发生什么？比如：他们在海边小咖啡馆停下",
+      segLabel: "第 {n} 段",
+      filmTotal: "全片共 {n} 秒",
+      continuesFrom: "接 {snap}",
+      contDone: "第 {n} 段好了——接缝契约全部通过。",
+      contImported: "已导入 {n} 段——在下面接着写最后一段。",
+      contBadFile: "这个文件不是 PromptForge 的分镜或整片 JSON。",
       copied: "已复制 ✓",
       negTitle: "负面词字段",
       copyNeg: "复制负面词字段",
@@ -109,6 +149,18 @@
       copyShare: "复制 X 分享文案",
       shareNote: "截图这张卡、粘贴文案——你的作品自己给自己打广告。",
       scoreTitle: "16 项清单打分",
+      boardTitle: "分镜 — 镜头语法",
+      grammarClean: "分镜语法 v2：全部通过——轴线锁定、每个切点都有动机、节奏按能量曲线走。",
+      axisNote: "俯视轴线图：所有机位都在动作轴线同一侧（180° 规则），独立生成的片段之间左右永远不翻。C01 每镜都从左向右行进。",
+      seamCut: "在动作 {pct}% 处切",
+      overlap: "{n}% 共享相位",
+      beautyTag: "精美特写",
+      insertTag: "插入镜头",
+      reactionTag: "反应镜头",
+      reasonLabel: "切的理由",
+      moveLabel: "运镜",
+      eyelineLabel: "视线",
+      transLabel: "转场",
       modelTitle: "模型能力卡",
       histTitle: "最近润色",
       histEmpty: "还没有——最近 10 条只保存在这个浏览器里。",
@@ -119,7 +171,7 @@
       st2t: "人物、光源、缺陷", st2p: "谁在画面里、每盏灯按位置和颜色点名、然后才是缺陷清单。光源在前，因为多数缺陷都由光造成。",
       st3t: "相机锚定", st3p: "真实相机机身、镜头、焦距、光圈——加上相机自身的缺陷：焦点呼吸、曝光漂移、高光柔和滚降。",
       st4t: "运镜规则", st4p: "一个连续镜头、呼吸感浮动、只做一次缓慢移动。运镜是规则，不是感觉。",
-      st5t: "逐秒分镜", st5p: "三个节拍用命名快照衔接（SNAP-00 → SNAP-03）。每个动作在 50% 处切开、由下一个视角完成，拼接后读作一个连续动作。最后一拍安静收尾、定格保持。",
+      st5t: "逐秒分镜", st5p: "三个节拍用命名快照衔接（SNAP-00 → SNAP-03）。每个动作在动作进程的 33–50% 处切开、由下一个视角完成，拼接后读作一个连续动作。最后一拍安静收尾、定格保持。",
       howCheck: "然后过清单：16 项可验证条目——相机机身、镜头、焦距、缺陷细节、分镜节拍、运镜规则、留白结尾、音频规则、文字护栏、画幅、相机缺陷、风格排除、动作切点、具名负面词、状态链、无空洞填充词。你的原稿也会被打分，缺什么一眼看清。最后方言层按目标模型的官方限制核查——时长窗口、画幅支持、字数上限、负面词字段规则——只警告，不偷偷改写。",
       faqTitle: "常见问题",
       q1: "免费吗？需要 API key 吗？", a1: "免费，也不需要 key。引擎是确定性的模板逻辑，完全在你的浏览器里运行。没有服务器、没有模型调用——所以同样的输入永远得到同样的提示词。",
@@ -384,6 +436,217 @@
     return html;
   }
 
+  // ---- storyboard visualization (grammar v2) -------------------------------
+  var REASON_ZH = {
+    new_information: "新信息进入", reaction: "需要反应", action_phase: "动作相位变化",
+    thought_completion: "念头完成（眨眼点）", rhythm: "节奏拍点", eyeline: "视线需求"
+  };
+  var TRANS_ZH = {
+    cut_in: "开场切入", j_cut: "J 切（声音先行）", l_cut: "L 切（声音延续）",
+    match_cut: "匹配切", dissolve: "叠化", hard_cut: "硬切"
+  };
+  var BEAT_ZH = {
+    Hook: "钩子", Setup: "交代", Build: "推进", Detail: "细节", Escalation: "升级",
+    Turn: "转折", Reaction: "反应", Callback: "回环", Payoff: "兑现", Button: "收尾"
+  };
+
+  function renderBoard() {
+    var b = lastResult.board;
+    var zh = state.lang === "zh";
+    $("boardSituation").textContent = b.situation;
+    // Pacing bar: segment widths proportional to seconds.
+    $("pacingBar").innerHTML = b.shots.map(function (s) {
+      var w = (s.seconds / b.total_seconds * 100).toFixed(1);
+      return "<div class=\"pseg" + (s.is_beauty_closeup ? " beauty" : "") + "\" style=\"width:" + w + "%\">" +
+        "<span>" + esc(zh ? (BEAT_ZH[s.beat] || s.beat) : s.beat) + " · " + s.seconds + "s</span></div>";
+    }).join("");
+    // Shot cards with seam connectors between them.
+    var html = "";
+    b.shots.forEach(function (s, i) {
+      if (i > 0) {
+        var prev = b.shots[i - 1], cp = prev.cut_point;
+        html += "<div class=\"seam\"><span class=\"seamline\"></span><span class=\"seamtxt\">" +
+          esc(t("seamCut").replace("{pct}", cp.progress_pct)) + " · " +
+          esc(t("overlap").replace("{n}", cp.action_overlap_pct)) + " · " +
+          esc(cp.size_jump) + " · " + esc(prev.end_snapshot_id) +
+          "</span><span class=\"seamline\"></span></div>";
+      }
+      var tags = "";
+      if (s.is_beauty_closeup) tags += "<span class=\"tag beauty\">" + esc(t("beautyTag")) + "</span>";
+      if (s.is_insert) tags += "<span class=\"tag\">" + esc(t("insertTag")) + "</span>";
+      if (s.is_reaction) tags += "<span class=\"tag\">" + esc(t("reactionTag")) + "</span>";
+      var reason = zh ? (REASON_ZH[s.cut_reason] || s.cut_reason) : s.cut_reason.replace(/_/g, " ");
+      var trans = zh ? (TRANS_ZH[s.transition_in.type] || s.transition_in.type) : s.transition_in.type.replace(/_/g, " ");
+      html += "<div class=\"shotcard" + (s.is_beauty_closeup ? " beauty" : "") + "\">" +
+        "<div class=\"shothead\"><span class=\"sizebadge\">" + esc(s.shot_size) + "</span>" +
+        "<b>" + esc(zh ? (BEAT_ZH[s.beat] || s.beat) : s.beat) + "</b>" +
+        "<span class=\"shottime\">" + s.start + "–" + s.end + "s</span>" + tags + "</div>" +
+        "<p class=\"verb\">" + esc(s.verb_task) + "</p>" +
+        "<dl class=\"shotkv\">" +
+        "<dt>" + esc(t("moveLabel")) + "</dt><dd>" + esc(s.move_spec.move) + " — " + esc(s.move_spec.start) + " → " + esc(s.move_spec.end) + " (" + esc(s.move_spec.speed) + ")</dd>" +
+        "<dt>" + esc(t("eyelineLabel")) + "</dt><dd>" + esc(s.eyeline) + "</dd>" +
+        "<dt>" + esc(t("transLabel")) + "</dt><dd>" + esc(trans) + (s.transition_in.audio_offset_s ? " +" + s.transition_in.audio_offset_s + "s" : "") + "</dd>" +
+        "<dt>" + esc(t("reasonLabel")) + "</dt><dd>" + esc(reason) + "</dd>" +
+        "</dl></div>";
+    });
+    $("boardShots").innerHTML = html;
+    // Axis diagram (top-down): subject on the axis, cameras on one side.
+    var cx = 160, cy = 62, R = 78;
+    var svg = "";
+    svg += "<path d=\"M " + (cx - R) + " " + cy + " A " + R + " " + R + " 0 0 0 " + (cx + R) + " " + cy +
+      "\" fill=\"rgba(255,138,61,.08)\" stroke=\"none\"/>";
+    svg += "<line x1=\"16\" y1=\"" + cy + "\" x2=\"304\" y2=\"" + cy + "\" stroke=\"var(--mut)\" stroke-dasharray=\"5 4\" stroke-width=\"1\"/>";
+    svg += "<text x=\"300\" y=\"" + (cy - 6) + "\" text-anchor=\"end\" class=\"axlbl\">axis</text>";
+    svg += "<line x1=\"" + (cx - 52) + "\" y1=\"" + (cy - 16) + "\" x2=\"" + (cx + 52) + "\" y2=\"" + (cy - 16) +
+      "\" stroke=\"var(--ember)\" stroke-width=\"2\" marker-end=\"url(#axarrow)\"/>";
+    svg += "<defs><marker id=\"axarrow\" markerWidth=\"7\" markerHeight=\"7\" refX=\"5\" refY=\"2.5\" orient=\"auto\"><path d=\"M0,0 L6,2.5 L0,5 z\" fill=\"var(--ember)\"/></marker></defs>";
+    svg += "<circle cx=\"" + cx + "\" cy=\"" + cy + "\" r=\"7\" fill=\"var(--ember)\"/>";
+    svg += "<text x=\"" + cx + "\" y=\"" + (cy - 24) + "\" text-anchor=\"middle\" class=\"axlbl\">C01</text>";
+    b.shots.forEach(function (s, i) {
+      var th = s.camera_angle_deg * Math.PI / 180;
+      var r = R - i * 16; // concentric radii so same-angle cameras stay visible
+      var x = cx + r * Math.sin(th), y = cy + r * Math.cos(th);
+      svg += "<line x1=\"" + x.toFixed(1) + "\" y1=\"" + y.toFixed(1) + "\" x2=\"" + cx + "\" y2=\"" + cy +
+        "\" stroke=\"var(--line)\" stroke-width=\"1\"/>";
+      svg += "<circle cx=\"" + x.toFixed(1) + "\" cy=\"" + y.toFixed(1) + "\" r=\"10\" class=\"camdot\"/>";
+      svg += "<text x=\"" + x.toFixed(1) + "\" y=\"" + (y + 3.5).toFixed(1) + "\" text-anchor=\"middle\" class=\"camnum\">" + (i + 1) + "</text>";
+      svg += "<text x=\"" + x.toFixed(1) + "\" y=\"" + (y + 24).toFixed(1) + "\" text-anchor=\"middle\" class=\"axlbl\">" +
+        esc(s.shot_size) + " " + (s.camera_angle_deg >= 0 ? "+" : "") + s.camera_angle_deg + "°</text>";
+    });
+    $("axisSvg").innerHTML = svg;
+    $("axisNote").textContent = t("axisNote");
+    var gl = $("grammarLine");
+    if (!b.grammar.problems.length) {
+      gl.textContent = "✓ " + t("grammarClean");
+      gl.className = "grammarline ok";
+    } else {
+      gl.textContent = "✗ " + b.grammar.problems.join("; ");
+      gl.className = "grammarline no";
+    }
+  }
+
+  // ---- film segments: continuation chain -----------------------------------
+  var segments = [];
+  var activeSeg = 0;
+  var contDuration = 15;
+
+  function filmTotal() {
+    return segments.reduce(function (a, s) { return a + s.board.total_seconds; }, 0);
+  }
+
+  function renderSegbar() {
+    var bar = $("segbar");
+    if (segments.length < 2) { bar.classList.add("hidden"); bar.innerHTML = ""; }
+    else {
+      bar.classList.remove("hidden");
+      bar.innerHTML = segments.map(function (s, i) {
+        var cont = s.board.continuity;
+        return "<button class=\"chip segchip" + (i === activeSeg ? " on" : "") + "\" data-seg=\"" + i + "\" type=\"button\">" +
+          esc(t("segLabel").replace("{n}", i + 1)) + " · " + s.board.total_seconds + "s" +
+          (cont ? " · " + esc(t("continuesFrom").replace("{snap}", cont.from_snapshot_id)) : "") +
+          "</button>";
+      }).join("") + "<span class=\"note\">" + esc(t("filmTotal").replace("{n}", filmTotal())) + "</span>";
+      bar.querySelectorAll(".segchip").forEach(function (btn) {
+        btn.onclick = function () {
+          activeSeg = parseInt(btn.getAttribute("data-seg"), 10);
+          lastResult = segments[activeSeg];
+          renderResult();
+        };
+      });
+    }
+    $("dlFilm").classList.toggle("hidden", segments.length < 2);
+    renderContinuePanel();
+  }
+
+  function renderContinuePanel() {
+    var last = segments[segments.length - 1];
+    if (!last) return;
+    var sugg = PF.continuationSuggestions(E, last.board);
+    $("contSuggestions").innerHTML = sugg.map(function (s) {
+      return "<button class=\"chip sugg\" type=\"button\">" + esc(s) + "</button>";
+    }).join("");
+    $("contSuggestions").querySelectorAll(".sugg").forEach(function (btn) {
+      btn.onclick = function () { $("contIdea").value = btn.textContent; $("contIdea").focus(); };
+    });
+    $("contIdea").placeholder = t("contPlaceholder");
+  }
+
+  function continueFilm() {
+    var last = segments[segments.length - 1];
+    if (!last) return;
+    var idea = $("contIdea").value.trim();
+    if (!idea) { $("contIdea").focus(); return; }
+    var prevOpts = last.opts || {};
+    var result = PF.build(E, {
+      idea: idea,
+      trackId: prevOpts.trackId || state.trackId,
+      genre: null,
+      model: prevOpts.model || state.model,
+      aspect: prevOpts.aspect || state.aspect,
+      duration: contDuration,
+      variant: prevOpts.variant || state.variant,
+      dialogue: "",
+      character: (last.board.studio && last.board.studio.character) || state.character || "",
+      prevBoard: last.board,
+      timeSkip: $("contSkip").checked
+    });
+    segments.push(result);
+    activeSeg = segments.length - 1;
+    lastResult = result;
+    $("contIdea").value = "";
+    $("contSkip").checked = false;
+    var problems = (result.board.grammar.continuation_problems || []).concat(result.board.grammar.problems);
+    $("contStatus").textContent = problems.length
+      ? problems.join("; ")
+      : t("contDone").replace("{n}", segments.length);
+    renderResult();
+    $("boardCard").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function resultFromBoard(board) {
+    var text = (board.studio && board.studio.prompt_text) ||
+      board.shots.map(function (s) { return s.visual_prompt; }).join("\n\n");
+    var lint = PF.lintPrompt(E, text);
+    return {
+      opts: {
+        idea: (board.studio && board.studio.idea) || board.title || "",
+        trackId: (board.studio && board.studio.track) || state.trackId,
+        model: (board.studio && board.studio.model) || state.model,
+        aspect: board.aspect_ratio || state.aspect,
+        duration: board.total_seconds,
+        variant: (board.studio && board.studio.variant) || state.variant,
+        character: (board.studio && board.studio.character) || ""
+      },
+      text: text,
+      lintAfter: lint,
+      lintBefore: lint,
+      warnings: [],
+      negativeField: null,
+      board: board
+    };
+  }
+
+  function importFilm(file) {
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var data = JSON.parse(String(reader.result));
+        var boards = Array.isArray(data.segments) ? data.segments
+          : (data.shots ? [data] : null);
+        if (!boards || !boards.length || !boards[0].shots) throw new Error("bad");
+        segments = boards.map(resultFromBoard);
+        activeSeg = segments.length - 1;
+        lastResult = segments[activeSeg];
+        $("contStatus").textContent = t("contImported").replace("{n}", segments.length);
+        renderResult();
+        $("result").scrollIntoView({ behavior: "smooth", block: "start" });
+      } catch (e) {
+        $("contStatus").textContent = t("contBadFile");
+      }
+    };
+    reader.readAsText(file);
+  }
+
   function renderResult() {
     var r = lastResult;
     $("result").classList.remove("hidden");
@@ -437,6 +700,8 @@
     $("shareScore").innerHTML = esc(state.lang === "zh" ? "提示词清单" : "Prompt checklist") +
       " <b>" + r.lintBefore.score + " → " + r.lintAfter.score + "/16</b>";
     $("copied").textContent = "";
+    renderBoard();
+    renderSegbar();
   }
 
   function polish(scroll) {
@@ -449,6 +714,8 @@
       variant: state.variant, dialogue: state.dialogue, character: state.character
     });
     state.idea = lastResult.opts.idea;
+    segments = [lastResult];
+    activeSeg = 0;
     renderResult();
     saveHistory({
       idea: state.idea, trackId: state.trackId, genre: state.genre, model: state.model,
@@ -500,6 +767,29 @@
     copyText(PF.shareText(E, lastResult.opts, lastResult.lintBefore.score, lastResult.lintAfter.score), $("copied"));
   };
   $("dlTxt").onclick = function () { if (lastResult) download("promptforge-prompt.txt", lastResult.text); };
+  $("contGo").onclick = continueFilm;
+  $("contIdea").addEventListener("keydown", function (e) {
+    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") continueFilm();
+  });
+  document.querySelectorAll(".contdur").forEach(function (btn) {
+    btn.onclick = function () {
+      contDuration = parseInt(btn.getAttribute("data-dur"), 10);
+      document.querySelectorAll(".contdur").forEach(function (b) { b.classList.toggle("on", b === btn); });
+    };
+  });
+  $("importBtn").onclick = function () { $("importFile").click(); };
+  $("importFile").addEventListener("change", function () {
+    if (this.files && this.files[0]) importFilm(this.files[0]);
+    this.value = "";
+  });
+  $("dlFilm").onclick = function () {
+    if (segments.length < 2) return;
+    download("promptforge-film.json", JSON.stringify({
+      title: segments[0].board.title,
+      total_seconds: filmTotal(),
+      segments: segments.map(function (s) { return s.board; })
+    }, null, 2), "application/json");
+  };
   $("dlJson").onclick = function () {
     if (lastResult) download("promptforge-storyboard.json", JSON.stringify(lastResult.board, null, 2), "application/json");
   };

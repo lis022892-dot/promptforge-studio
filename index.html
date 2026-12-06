@@ -12,12 +12,14 @@
 <meta property="og:url" content="https://lis022892-dot.github.io/promptforge-studio/">
 <meta property="og:image" content="https://lis022892-dot.github.io/promptforge-studio/assets/og-card.png">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23e8823a'/%3E%3Cpath d='M9 21.5 20.5 10l2.5 2.5L11.5 24H9v-2.5zM17 6l9 9-2.6 2.6-9-9z' fill='%23241a0e'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div class="bgfx" aria-hidden="true"></div>
 <div class="wrap">
   <div class="top">
-    <div class="brand">PromptForge <span>Studio</span></div>
+    <div class="brand"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="#241a0e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4.5 19.5 9.5"/><path d="M12 7l5 5"/><path d="M13.5 5.5 18.5 10.5 8 21H4v-4L13.5 5.5z" fill="#241a0e" stroke="none"/></svg></span>PromptForge <span>Studio</span></div>
     <button class="langbtn" id="langBtn" type="button">中文</button>
   </div>
 
@@ -34,12 +36,15 @@
   <div class="tracks" id="tracks"></div>
 
   <p class="step"><span data-i18n="step2">2 · Fine-tune</span> <span class="opt" data-i18n="step2opt">(genre pack, model, format)</span></p>
-  <div class="row" id="genres" style="margin-bottom:8px"></div>
-  <div class="row" id="models" style="margin-bottom:8px"></div>
-  <div class="row" id="specs"></div>
+  <div class="panel">
+    <div class="row" id="genres" style="margin-bottom:12px"></div>
+    <div class="row" id="models" style="margin-bottom:12px"></div>
+    <div class="row" id="specs"></div>
+  </div>
 
   <p class="step" data-i18n="step3">3 · Your direction — one line is enough</p>
-  <div class="row" id="examples" style="margin-bottom:8px"></div>
+  <div class="panel">
+  <div class="row" id="examples" style="margin-bottom:12px"></div>
   <textarea id="idea" data-i18n-ph="ideaPh" placeholder="e.g. a boy rides a bicycle carrying a girl along the sea, Japanese fresh summer"></textarea>
   <div class="cols" style="margin-top:12px">
     <div class="field">
@@ -51,9 +56,10 @@
       <input type="text" id="dialogue" data-i18n-ph="dlgPh" placeholder="e.g. This mic costs less than lunch.">
     </div>
   </div>
-  <div class="row" style="margin-top:16px">
+  <div class="row" style="margin-top:20px">
     <button class="go" id="go" type="button" data-i18n="go">Polish my prompt</button>
-    <span class="note"><kbd>Ctrl</kbd>+<kbd>Enter</kbd> · <span data-i18n="localNote">local run · nothing uploaded · no API key</span></span>
+    <span class="note" style="margin-top:0"><kbd>Ctrl</kbd>+<kbd>Enter</kbd> · <span data-i18n="localNote">local run · nothing uploaded · no API key</span></span>
+  </div>
   </div>
 
   <div class="grid hidden" id="result">
@@ -95,8 +101,10 @@
     <div>
       <div class="card">
         <h3 data-i18n="scoreTitle">16-point checklist</h3>
-        <div class="score"><span class="big" id="afterScore">–</span><span class="of">/ 16</span></div>
-        <p class="vs" id="beforeScore"></p>
+        <div class="scorewrap">
+          <div class="ring" id="scoreRing"><div><span class="big" id="afterScore">–</span><div class="of">/ 16</div></div></div>
+          <p class="vs" id="beforeScore" style="margin:0"></p>
+        </div>
         <ul class="check" id="checks"></ul>
       </div>
       <div class="card" id="modelCard">
@@ -114,7 +122,7 @@
     </div>
   </div>
 
-  <section class="info" id="how">
+  <section class="info reveal" id="how">
     <h2 data-i18n="howTitle">How it works</h2>
     <p class="sub" data-i18n="howSub">The engine rebuilds your line in five stages, then proves the result with a checklist. Same method as the open-source PromptForge CLI — the site data is generated from the Python package, so the two never drift apart.</p>
     <div class="stages">
@@ -127,7 +135,7 @@
     <p class="sub" style="margin-top:24px" data-i18n="howCheck">Then the checklist: 16 verifiable items — camera body, lens, focal length, imperfections, beats, movement rule, quiet ending, audio rule, text guardrail, aspect, camera imperfections, style exclusions, cut points, named negatives, end-state chain, and no empty filler words. Your raw line is scored too, so you can see exactly what was missing. Finally, the dialect layer checks your target model's documented limits — duration windows, aspect support, character caps, negative-field rules — and warns instead of silently rewriting.</p>
   </section>
 
-  <section class="info faq" id="faq">
+  <section class="info faq reveal" id="faq">
     <h2 data-i18n="faqTitle">Questions</h2>
     <details><summary data-i18n="q1">Is it free? Do I need an API key?</summary><p data-i18n="a1">Free, and no key. The engine is deterministic template logic that runs entirely in your browser. There is no server and no model call — which also means the same input always produces the same prompt.</p></details>
     <details><summary data-i18n="q2">Is my idea uploaded anywhere?</summary><p data-i18n="a2">No. Nothing leaves your device. Recent polishes are kept in your browser's local storage only, and you can clear them with one click.</p></details>

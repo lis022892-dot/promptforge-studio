@@ -863,6 +863,25 @@
     buildBoard: buildBoard,
     continuationContext: continuationContext,
     validateContinuation: validateContinuation,
+    modelSites: {
+      seedance: [{ id: "jimeng", label: "Jimeng", url: "https://jimeng.jianying.com/ai-tool/generate?type=video" }],
+      kling: [{ id: "kling", label: "Kling", url: "https://klingai.com/app" }],
+      veo: [{ id: "flow", label: "Flow (Veo)", url: "https://labs.google/fx/tools/flow" }],
+      sora: [{ id: "sora", label: "Sora", url: "https://sora.com" }],
+      generic: [
+        { id: "jimeng", label: "Jimeng", url: "https://jimeng.jianying.com/ai-tool/generate?type=video" },
+        { id: "kling", label: "Kling", url: "https://klingai.com/app" },
+        { id: "flow", label: "Flow (Veo)", url: "https://labs.google/fx/tools/flow" },
+        { id: "sora", label: "Sora", url: "https://sora.com" }
+      ]
+    },
+    handoffPlan: function (modelId, segmentCount) {
+      var sites = (this.modelSites[modelId] || this.modelSites.generic).slice();
+      var steps = ["genFirst"];
+      if (segmentCount > 1) steps.push("saveFrame", "genNext", "stitch");
+      else steps.push("genMore");
+      return { sites: sites, steps: steps, multi: segmentCount > 1 };
+    },
     continuationSuggestions: function (E, board) {
       var s = E.grammar.suggestions || {};
       return (s[(board && board.genre) || "general"] || s.general || []).slice();

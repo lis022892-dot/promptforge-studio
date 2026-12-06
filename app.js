@@ -279,11 +279,22 @@
     var track = E.tracks.find(function (x) { return x.id === state.trackId; });
     var tracksEl = $("tracks");
     tracksEl.innerHTML = "";
+    var TRACK_ICONS = {
+      healing: '<path d="M12 20.5s-7.5-4.6-9.3-9.2C1.3 7.6 3.6 4.5 7 4.5c2 0 3.9 1.1 5 2.8 1.1-1.7 3-2.8 5-2.8 3.4 0 5.7 3.1 4.3 6.8C19.5 15.9 12 20.5 12 20.5z"/>',
+      film: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 9.5h4M3 14.5h4M17 9.5h4M17 14.5h4"/>',
+      product: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>',
+      talking: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>',
+      pov: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3.2"/>',
+      explainer: '<path d="M4 20V10M10 20V4M16 20v-8M22 20H2" transform="translate(-1 0)"/>',
+      food: '<path d="M4 17h16M5 17a7 7 0 0 1 14 0M12 10V8M10 8h4M3 20h18"/>',
+      kids: '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9L12 3.5z"/>'
+    };
     E.tracks.forEach(function (tr) {
       var b = document.createElement("button");
       b.type = "button";
       b.className = "track" + (state.trackId === tr.id ? " on" : "");
-      b.innerHTML = "<b>" + esc(state.lang === "zh" ? tr.name_zh : tr.name_en) + "</b><span>" +
+      var icon = TRACK_ICONS[tr.id] || TRACK_ICONS.film;
+      b.innerHTML = '<span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + icon + '</svg></span><span class="tick">✓</span><b>' + esc(state.lang === "zh" ? tr.name_zh : tr.name_en) + "</b><span>" +
         esc(state.lang === "zh" ? tr.blurb_zh : tr.blurb_en) + "</span>";
       b.onclick = function () {
         state.trackId = tr.id; state.genre = tr.genre; state.variant = tr.variant;
@@ -377,12 +388,29 @@
     var r = lastResult;
     $("result").classList.remove("hidden");
     $("out").textContent = r.text;
-    $("afterScore").textContent = r.lintAfter.score;
+    // Score ring + count-up (visual only; the number is the engine's).
+    var ring = $("scoreRing"), target = r.lintAfter.score;
+    var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) {
+      $("afterScore").textContent = target;
+      ring.style.setProperty("--p", (target / 16 * 100).toFixed(1));
+    } else {
+      var t0 = null;
+      var tick = function (ts) {
+        if (!t0) t0 = ts;
+        var k = Math.min(1, (ts - t0) / 650);
+        var eased = 1 - Math.pow(1 - k, 3);
+        $("afterScore").textContent = Math.round(target * eased);
+        ring.style.setProperty("--p", (target / 16 * 100 * eased).toFixed(1));
+        if (k < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }
     $("beforeScore").textContent = (r.lintBefore.score >= 16 ? t("beforeFull") : t("before"))
       .replace("{n}", r.lintBefore.score);
-    $("checks").innerHTML = r.lintAfter.checks.map(function (c) {
+    $("checks").innerHTML = r.lintAfter.checks.map(function (c, i) {
       var name = state.lang === "zh" ? (CHECK_ZH[c.name] || c.name) : c.name;
-      return "<li><span>" + esc(name) + "</span><span class=\"" + (c.ok ? "ok" : "no") + "\">" +
+      return "<li style=\"animation-delay:" + (i * 35) + "ms\"><span>" + esc(name) + "</span><span class=\"" + (c.ok ? "ok" : "no") + "\">" +
         (c.ok ? "✓" : "✗") + "</span></li>";
     }).join("");
     var wb = $("warnbox");
@@ -485,4 +513,19 @@
   syncInputs();
   render();
   polish(false);
+
+  // Scroll reveal for below-the-fold sections (visual only).
+  var revealEls = document.querySelectorAll(".reveal");
+  if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); }
+      });
+    }, { threshold: 0.08 });
+    revealEls.forEach(function (el) { io.observe(el); });
+    // Safety: never leave content hidden if the observer never fires.
+    setTimeout(function () { revealEls.forEach(function (el) { el.classList.add("in"); }); }, 1600);
+  } else {
+    revealEls.forEach(function (el) { el.classList.add("in"); });
+  }
 })();

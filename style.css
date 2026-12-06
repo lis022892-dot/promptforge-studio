@@ -273,3 +273,8 @@ kbd{background:var(--panel-3);border:1px solid var(--line);border-bottom-width:2
 @media(max-width:600px){.scgrid{grid-template-columns:1fr}.sccard.vert video{max-height:480px}}
 @media (prefers-reduced-motion: reduce){.scjump{transition:none}}
 section.info{scroll-margin-top:84px}
+
+/* generator handoff */
+.handoff .steps { margin: 14px 0 4px; padding-left: 20px; color: var(--muted); font-size: 13.5px; line-height: 1.65; }
+.handoff .steps li { margin: 3px 0; }
+.handoff #handoffCopied { display: block; margin-top: 8px; min-height: 18px; }

@@ -500,6 +500,18 @@
       trackId: "healing", genre: "healing", aspect: "16:9", duration: 15,
       chips_en: ["17.9s · 1920×1080", "bicycle mechanics frame-checked", "85mm beauty close-up", "two segments, one motion"],
       chips_zh: ["17.9 秒 · 1920×1080", "骑行机械逐帧核过", "85mm 精美特写", "双段拼成一个动作"]
+    },
+    {
+      id: "mug", vert: false,
+      video: "assets/showcase/mug-table.mp4",
+      poster: "assets/showcase/mug-table.jpg",
+      title_en: "The Fixed Mug — eyelines & props across 3 shots",
+      title_zh: "固定杯子 — 三镜眼线与道具连续性",
+      idea: "two people sit across a small cafe table talking in morning window light, a red mug fixed on the table corner between them and never touched",
+      idea_zh: "两个人坐在小咖啡桌两侧聊天，晨光从窗边进来，一只红杯子固定在两人之间的桌角，全程没人碰它",
+      trackId: "healing", genre: "romance", aspect: "16:9", duration: 15,
+      chips_en: ["13.6s · 3 shots", "seam deviation ≤2 frames", "mug never moves, handle always to her", "180° axis held, eyelines carry"],
+      chips_zh: ["13.6 秒 · 三镜", "接缝偏差 ≤2 帧", "杯子从未移动，把手始终朝她", "180° 轴线未破，眼线接得住"]
     }
   ];
 

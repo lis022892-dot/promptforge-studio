@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PromptForge Studio — Turn one line into a shootable AI video prompt</title>
-<meta name="description" content="Free AI video prompt polisher: five-stage structure, snapshot continuity, 33–50% action cut points, prop state chains, a beat-synced dance track and per-model dialect checks for Seedance, Kling, Veo and Sora. Polishing runs in your browser with no API key; optional in-page generation uses your own fal.ai key, stored only on your device.">
+<meta name="description" content="Free AI video prompt polisher: five-stage structure, snapshot continuity, 33–50% action cut points, prop state chains, a beat-synced dance track and per-model dialect checks for Seedance, Kling, Veo and Sora. Polishing runs in your browser with no API key; optional in-page generation uses your own fal.ai, Volcengine Ark, Alibaba Bailian or MiniMax key, stored only on your device.">
 <link rel="canonical" href="https://lis022892-dot.github.io/promptforge-studio/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="PromptForge Studio — one line in, a shootable AI video prompt out">
-<meta property="og:description" content="Five-stage prompts with snapshot continuity, prop locks, beat-synced dance choreography and a 16-point quality checklist. Dialect-checked for Seedance, Kling, Veo and Sora. Free and local; generate in-page with your own fal.ai key if you want.">
+<meta property="og:description" content="Five-stage prompts with snapshot continuity, prop locks, beat-synced dance choreography and a 16-point quality checklist. Dialect-checked for Seedance, Kling, Veo and Sora. Free and local; generate in-page with your own API key if you want.">
 <meta property="og:url" content="https://lis022892-dot.github.io/promptforge-studio/">
 <meta property="og:image" content="https://lis022892-dot.github.io/promptforge-studio/assets/og-card.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -127,17 +127,19 @@
         <span class="note" id="handoffCopied"></span>
       </div>
       <div class="card gencard" id="genCard">
-        <h3 data-i18n="genTitle">Generate here — with your own fal.ai key</h3>
-        <p class="note" style="margin-top:0" data-i18n="genNote">Optional. Paste your own fal.ai API key and this page generates each segment for you — continuations automatically start from the previous segment's last frame. Your key is stored only in this browser (localStorage) and sent only to fal.ai when you press Generate. PromptForge has no server and never sees it. Generation is billed by fal to your account.</p>
+        <h3 data-i18n="genTitle">Generate here — with your own API key</h3>
+        <p class="note" style="margin-top:0" data-i18n="genNote">Optional. Pick a provider, paste your own API key, and this page generates each segment for you — continuations automatically start from the previous segment's last frame. Your key is stored only in this browser (localStorage), separately per provider, and sent only to that provider when you press Generate. PromptForge has no server and never sees it. Generation is billed by the provider to your account.</p>
+        <div class="row" id="genProviders" style="margin-bottom:12px"></div>
         <div class="row" id="genModels" style="margin-bottom:12px"></div>
         <div class="genkeyrow">
-          <input type="password" id="genKey" autocomplete="off" data-i18n-ph="genKeyPh" placeholder="fal API key (kept on this device only)">
+          <input type="password" id="genKey" autocomplete="off" placeholder="API key (kept on this device only)">
           <button class="btn primary" id="genSaveKey" type="button" data-i18n="genSaveKey">Save key</button>
           <button class="btn hidden" id="genClearKey" type="button" data-i18n="genClearKey">Remove</button>
         </div>
         <p class="note" id="genKeyStatus"></p>
-        <p class="note"><a href="https://fal.ai/dashboard/keys" target="_blank" rel="noopener" data-i18n="genGetKey">Get a fal API key →</a> <span data-i18n="genCost">Seedance 2.5 Flash ≈ $0.30/s at 720p · Kling 2.5 Turbo Pro $0.35 per 5s + $0.07/s. You pay fal directly; nothing is charged by PromptForge.</span></p>
+        <p class="note"><a id="genGetKeyLink" href="https://fal.ai/dashboard/keys" target="_blank" rel="noopener">Get an API key →</a> <span id="genCostText"></span></p>
         <div id="genSegs"></div>
+        <div id="genBlocked" class="genblocked"></div>
       </div>
       <div class="card" id="boardCard">
         <h3 data-i18n="boardTitle">Storyboard — shot grammar</h3>

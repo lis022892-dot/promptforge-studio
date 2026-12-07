@@ -113,21 +113,20 @@
       transLabel: "transition in",
       propStateLabel: "prop @P01",
       choreoLabel: "choreography",
-      genTitle: "Generate here — with your own fal.ai key",
-      genNote: "Optional. Paste your own fal.ai API key and this page generates each segment for you — continuations automatically start from the previous segment's last frame. Your key is stored only in this browser (localStorage) and sent only to fal.ai when you press Generate. PromptForge has no server and never sees it. Generation is billed by fal to your account.",
-      genKeyPh: "fal API key (kept on this device only)",
+      genTitle: "Generate here — with your own API key",
+      genNote: "Optional. Pick a provider, paste your own API key, and this page generates each segment for you — continuations automatically start from the previous segment's last frame. Your key is stored only in this browser (localStorage), separately per provider, and sent only to that provider when you press Generate. PromptForge has no server and never sees it. Generation is billed by the provider to your account.",
+      genKeyPh: "{hint} (kept on this device only)",
       genSaveKey: "Save key",
       genClearKey: "Remove",
-      genKeySaved: "Key saved on this device (…{last4}). It is sent only to fal.ai when you generate.",
+      genKeySaved: "Key saved on this device (…{last4}). It is sent only to {provider} when you generate.",
       genKeyNone: "No key saved yet — generation buttons stay off until you add one.",
-      genKeyBad: "That key looks too short — paste the full fal API key.",
-      genGetKey: "Get a fal API key →",
-      genCost: "Seedance 2.5 Flash ≈ $0.30/s at 720p · Kling 2.5 Turbo Pro $0.35 per 5s + $0.07/s. You pay fal directly; nothing is charged by PromptForge.",
+      genKeyBad: "That key looks too short — paste the full API key.",
+      genGetKey: "Get a {provider} API key →",
       genBtn: "Generate segment {n}",
       genBtnAgain: "Generate again",
-      genNeedKey: "Add your fal key above to generate",
-      genQueued: "Queued on fal…",
-      genQueuedPos: "Queued on fal — position {n}…",
+      genNeedKey: "Add your {provider} key above to generate",
+      genQueued: "Queued on {provider}…",
+      genQueuedPos: "Queued on {provider} — position {n}…",
       genRunning: "Generating… {time}",
       genDone: "Done — {model}, {dur}s{ref}",
       genRefUsed: ", started from the previous segment's last frame",
@@ -137,9 +136,11 @@
       genDownload: "Download video",
       genRefFallback: "Previous segment has no usable last frame yet, so this ran text-to-video. Generate in order for frame-chained seams.",
       genFirstHint: "Tip: generate segments in order — each continuation starts from the previous segment's last frame.",
-      genErrAuth: "fal rejected the key. Check it at fal.ai/dashboard/keys, then save it again.",
-      genErrNet: "Network problem reaching fal.ai. Check the connection and try again.",
-      genErrTimeout: "Still running on fal after 10 minutes — check your fal dashboard for request {id}.",
+      genErrNet: "Network problem reaching {provider}. Check the connection and try again.",
+      genErrTimeout: "Still running on {provider} after 10 minutes — check your provider console for request {id}.",
+      genBlockedTitle: "Vidu and Kling's official API can't run from a browser page",
+      genBlockedNote: "Checked 2026-12-07: Vidu's API sends no CORS allow-origin header, so browsers block page calls; Kling's official API needs AK/SK secret-key signing (the secret would sit in page storage) and also blocks cross-origin calls. Use the copy-and-open route instead — it works exactly the same, just in their own web studio:",
+      genBlockedCopy: "Copy segment {n} + open {site}",
       genSegMeta: "Segment {n} · {dur}s · {aspect}",
       modelTitle: "Model capability card",
       histTitle: "Recent polishes",
@@ -154,8 +155,8 @@
       st5t: "Per-second beats", st5p: "Three beats chained by named snapshots (SNAP-00 → SNAP-03). Each action is cut at 33–50% of its movement and completed from the next viewpoint, so stitched segments read as one motion. The last beat ends quiet and held.",
       howCheck: "Then the checklist: 16 verifiable items — camera body, lens, focal length, imperfections, beats, movement rule, quiet ending, audio rule, text guardrail, aspect, camera imperfections, style exclusions, cut points, named negatives, end-state chain, and no empty filler words. Your raw line is scored too, so you can see exactly what was missing. Finally, the dialect layer checks your target model's documented limits — duration windows, aspect support, character caps, negative-field rules — and warns instead of silently rewriting.",
       faqTitle: "Questions",
-      q1: "Is it free? Do I need an API key?", a1: "Polishing is free and needs no key — the engine is deterministic template logic that runs entirely in your browser, so the same input always produces the same prompt. The optional Generate panel is the one exception: it uses your own fal.ai API key, stored only in this browser and sent only to fal.ai when you press Generate. fal bills your account per generation; PromptForge has no server and never sees your key.",
-      q2: "Is my idea uploaded anywhere?", a2: "Polishing uploads nothing — your idea, recent polishes and settings stay in this browser's local storage, clearable in one click. Only if you use the Generate panel does the prompt (and your fal key, as an authorization header) go to fal.ai, the provider you chose, to run the generation you asked for.",
+      q1: "Is it free? Do I need an API key?", a1: "Polishing is free and needs no key — the engine is deterministic template logic that runs entirely in your browser, so the same input always produces the same prompt. The optional Generate panel is the one exception: it uses your own API key (fal.ai, Volcengine Ark, Alibaba Bailian or MiniMax), stored only in this browser and sent only to the provider you picked when you press Generate. The provider bills your account per generation; PromptForge has no server and never sees your key.",
+      q2: "Is my idea uploaded anywhere?", a2: "Polishing uploads nothing — your idea, recent polishes and settings stay in this browser's local storage, clearable in one click. Only if you use the Generate panel does the prompt (and your API key, as an authorization header) go to the provider you chose, to run the generation you asked for.",
       q3: "Which generators does it target?", a3: "Seedance, Kling, Veo and Sora each get a dialect check against their documented input surface (checked 2026-12-06): duration windows, aspect support, prompt caps, and whether negatives belong in a separate field. Generic mode skips model-specific checks.",
       q4: "Can I use the output commercially?", a4: "The prompts are yours. The generator you paste them into has its own terms — check those for commercial use of the resulting video.",
       q5: "Why not just ask an LLM to write my prompt?", a5: "An LLM draft is a good start and an unreliable finish: it forgets the audio rule, invents durations the model cannot accept, and scores itself generously. This engine applies the same production checklist every time, verifies its own output item by item, and flags model-limit violations instead of hiding them.",
@@ -287,21 +288,20 @@
       transLabel: "转场",
       propStateLabel: "道具 @P01",
       choreoLabel: "编舞",
-      genTitle: "在这里生成——用你自己的 fal.ai key",
-      genNote: "可选。粘贴你自己的 fal.ai API key，这一页就能逐段帮你生成——续写段会自动从上一段的尾帧开始。你的 key 只存在这个浏览器里（localStorage），只在你点「生成」时发给 fal.ai。PromptForge 没有服务器，永远看不到它。生成费用由 fal 直接从你的账号扣。",
-      genKeyPh: "fal API key（只存在这台设备上）",
+      genTitle: "在这里生成——用你自己的 API key",
+      genNote: "可选。选一家服务商、粘贴你自己的 API key，这一页就能逐段帮你生成——续写段会自动从上一段的尾帧开始。key 按服务商分别存在这个浏览器里（localStorage），只在你点「生成」时发给对应的服务商。PromptForge 没有服务器，永远看不到它。生成费用由服务商直接从你的账号扣。",
+      genKeyPh: "{hint}（只存在这台设备上）",
       genSaveKey: "保存 key",
       genClearKey: "移除",
-      genKeySaved: "key 已存在这台设备上（…{last4}）。只有生成时才会发给 fal.ai。",
+      genKeySaved: "key 已存在这台设备上（…{last4}）。只有生成时才会发给 {provider}。",
       genKeyNone: "还没存 key——存好之前生成按钮不可用。",
-      genKeyBad: "这个 key 看起来太短——请粘贴完整的 fal API key。",
-      genGetKey: "去 fal 拿一个 API key →",
-      genCost: "Seedance 2.5 Flash 720p 约 $0.30/秒 · Kling 2.5 Turbo Pro 每 5 秒 $0.35 + 每秒 $0.07。费用直接付给 fal，PromptForge 不收任何钱。",
+      genKeyBad: "这个 key 看起来太短——请粘贴完整的 API key。",
+      genGetKey: "去 {provider} 拿一个 API key →",
       genBtn: "生成第 {n} 段",
       genBtnAgain: "重新生成",
-      genNeedKey: "先在上面存好 fal key 才能生成",
-      genQueued: "已在 fal 排队…",
-      genQueuedPos: "已在 fal 排队——前面还有 {n} 个…",
+      genNeedKey: "先在上面存好 {provider} key 才能生成",
+      genQueued: "已在 {provider} 排队…",
+      genQueuedPos: "已在 {provider} 排队——前面还有 {n} 个…",
       genRunning: "生成中… {time}",
       genDone: "完成——{model}，{dur} 秒{ref}",
       genRefUsed: "，从上一段尾帧开始",
@@ -311,9 +311,11 @@
       genDownload: "下载视频",
       genRefFallback: "上一段还没有可用的尾帧，这一段按文生视频跑了。按顺序生成，接缝才能用尾帧衔接。",
       genFirstHint: "提示：按顺序生成——每段续写都从上一段的尾帧开始。",
-      genErrAuth: "fal 拒绝了这个 key。去 fal.ai/dashboard/keys 检查后重新保存。",
-      genErrNet: "连不上 fal.ai。检查网络后重试。",
-      genErrTimeout: "在 fal 上跑了 10 分钟还没完——去 fal 控制台看请求 {id}。",
+      genErrNet: "连不上 {provider}。检查网络后重试。",
+      genErrTimeout: "在 {provider} 上跑了 10 分钟还没完——去服务商控制台看请求 {id}。",
+      genBlockedTitle: "Vidu 和可灵官方 API 无法在网页里直连",
+      genBlockedNote: "2026-12-07 实测：Vidu 的 API 不返回跨域许可头，浏览器会拦下网页调用；可灵官方 API 需要 AK/SK 密钥签名（密钥会暴露在页面存储里），且同样拦截跨域调用。改用「复制+打开」路线——效果一样，只是去它们自己的网页工作室生成：",
+      genBlockedCopy: "复制第 {n} 段并打开 {site}",
       genSegMeta: "第 {n} 段 · {dur} 秒 · {aspect}",
       modelTitle: "模型能力卡",
       histTitle: "最近润色",
@@ -328,8 +330,8 @@
       st5t: "逐秒分镜", st5p: "三个节拍用命名快照衔接（SNAP-00 → SNAP-03）。每个动作在动作进程的 33–50% 处切开、由下一个视角完成，拼接后读作一个连续动作。最后一拍安静收尾、定格保持。",
       howCheck: "然后过清单：16 项可验证条目——相机机身、镜头、焦距、缺陷细节、分镜节拍、运镜规则、留白结尾、音频规则、文字护栏、画幅、相机缺陷、风格排除、动作切点、具名负面词、状态链、无空洞填充词。你的原稿也会被打分，缺什么一眼看清。最后方言层按目标模型的官方限制核查——时长窗口、画幅支持、字数上限、负面词字段规则——只警告，不偷偷改写。",
       faqTitle: "常见问题",
-      q1: "免费吗？需要 API key 吗？", a1: "润色免费，也不需要 key——引擎是确定性的模板逻辑，完全在你的浏览器里运行，同样的输入永远得到同样的提示词。唯一的例外是可选的「在这里生成」面板：它用你自己的 fal.ai API key，key 只存在这个浏览器里，只在你点生成时发给 fal.ai。费用由 fal 从你的账号扣；PromptForge 没有服务器，永远看不到你的 key。",
-      q2: "我的想法会被上传吗？", a2: "润色不上传任何内容——你的想法、最近润色和设置都只存在这个浏览器的本地存储里，一键可清。只有当你用「在这里生成」面板时，提示词（和作为授权头的 fal key）才会发给你选的服务商 fal.ai，去跑你要求的那次生成。",
+      q1: "免费吗？需要 API key 吗？", a1: "润色免费，也不需要 key——引擎是确定性的模板逻辑，完全在你的浏览器里运行，同样的输入永远得到同样的提示词。唯一的例外是可选的「在这里生成」面板：它用你自己的 API key（fal.ai、火山方舟、阿里百炼或 MiniMax），key 只存在这个浏览器里，只在你点生成时发给你选的服务商。费用由服务商从你的账号扣；PromptForge 没有服务器，永远看不到你的 key。",
+      q2: "我的想法会被上传吗？", a2: "润色不上传任何内容——你的想法、最近润色和设置都只存在这个浏览器的本地存储里，一键可清。只有当你用「在这里生成」面板时，提示词（和作为授权头的 API key）才会发给你选的服务商，去跑你要求的那次生成。",
       q3: "针对哪些生成工具？", a3: "Seedance、Kling、Veo、Sora 各有一套方言核查，按其官方文档的输入面校验（2026-12-06 核对）：时长窗口、画幅支持、字数上限、负面词该放哪个字段。通用模式跳过模型专属核查。",
       q4: "产出可以商用吗？", a4: "提示词归你。你粘贴进去的生成工具另有自己的条款——成片商用请以那边的条款为准。",
       q5: "为什么不直接让大模型帮我写？", a5: "大模型起草快、收尾不可靠：会忘音频规则、编模型不支持的时长、给自己打分还宽松。这个引擎每次都执行同一套生产清单、逐项自检产出、把模型限制违规摆到台面上，而不是藏起来。",
@@ -912,37 +914,61 @@
     }).join("");
   }
 
-  // ---- generation front door (fal.ai, BYOK) --------------------------------
-  // The user's own fal key lives only in localStorage and is sent only
-  // to queue.fal.run. Continuations chain on the previous segment's
-  // last frame: Seedance returns it directly (return_last_frame);
-  // for Kling we capture the final frame from the finished video.
-  var FAL_KEY_STORE = "pf-studio-fal-key";
+  // ---- generation front door (BYOK, multi-provider) -----------------------
+  // The user's own API key per provider lives only in localStorage
+  // and is sent only to that provider's API host. Continuations
+  // chain on the previous segment's last frame: Ark Seedance (and
+  // fal Seedance) return it directly; other providers get an
+  // in-browser canvas capture of the finished video's final frame.
+  // Vidu and Kling's official API cannot be called from a browser
+  // page (no CORS / secret-key signing — probed 2026-12-07), so
+  // they get a copy-and-open route instead of a fake adapter.
+  var GEN_PROVIDER_STORE = "pf-studio-gen-provider";
   var genJobs = {};
-  var genModelChoice = null;
+  var genProviderChoice = null;
+  var genModelChoice = {};
 
-  function falKey() {
-    try { return localStorage.getItem(FAL_KEY_STORE) || ""; } catch (e) { return ""; }
+  function genProvider() {
+    if (!GEN || !GEN.PROVIDERS) return null;
+    var id = genProviderChoice;
+    if (!id) {
+      try { id = localStorage.getItem(GEN_PROVIDER_STORE) || ""; } catch (e) { id = ""; }
+    }
+    if (!GEN.PROVIDERS[id]) id = "fal";
+    return GEN.PROVIDERS[id];
   }
-  function falModelId() {
-    return genModelChoice || (state.model === "kling" ? "kling" : "seedance");
+  function genProviderLabel(p) {
+    return state.lang === "zh" ? (p.labelZh || p.label) : p.label;
+  }
+  function providerKey(p) {
+    try { return localStorage.getItem(p.keyStore) || ""; } catch (e) { return ""; }
+  }
+  function genModelId(p) {
+    var chosen = genModelChoice[p.id];
+    if (chosen && p.models[chosen]) return chosen;
+    if (p.id === "fal") return state.model === "kling" ? "kling" : "seedance";
+    return Object.keys(p.models)[0];
   }
   function fmtElapsed(ms) {
     var s = Math.round((ms || 0) / 1000);
     return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
   }
   function genErrorText(job) {
-    if (job.errorKind === "auth") return t("genErrAuth");
-    if (job.errorKind === "network") return t("genErrNet");
-    if (job.errorKind === "timeout") return t("genErrTimeout").replace("{id}", job.requestId || "?");
+    var p = GEN.PROVIDERS[job.providerId] || genProvider();
+    var label = genProviderLabel(p);
+    if (job.errorKind === "auth") return state.lang === "zh" ? p.authHintZh : p.authHintEn;
+    if (job.errorKind === "network") return t("genErrNet").replace("{provider}", label);
+    if (job.errorKind === "timeout") return t("genErrTimeout").replace("{provider}", label).replace("{id}", job.requestId || "?");
     return t("genFailed") + (job.error ? ": " + job.error : "");
   }
   function genStatusText(job) {
     if (!job) return "";
+    var p = GEN.PROVIDERS[job.providerId] || genProvider();
+    var label = genProviderLabel(p);
     if (job.status === "queued") {
       return job.queuePosition != null
-        ? t("genQueuedPos").replace("{n}", job.queuePosition)
-        : t("genQueued");
+        ? t("genQueuedPos").replace("{provider}", label).replace("{n}", job.queuePosition)
+        : t("genQueued").replace("{provider}", label);
     }
     if (job.status === "running") return t("genRunning").replace("{time}", fmtElapsed(job.elapsedMs));
     if (job.status === "done") {
@@ -962,21 +988,39 @@
   function renderGen() {
     var card = $("genCard");
     if (!card) return;
-    if (!GEN || !segments.length) { card.classList.add("hidden"); return; }
+    if (!GEN || !GEN.PROVIDERS || !segments.length) { card.classList.add("hidden"); return; }
     card.classList.remove("hidden");
-    var key = falKey();
-    var modelsEl = $("genModels");
-    modelsEl.innerHTML = "";
-    Object.keys(GEN.MODELS).forEach(function (id) {
-      var m = GEN.MODELS[id];
-      modelsEl.appendChild(chip(m.label + " · " + m.priceNote, falModelId() === id, function () {
-        genModelChoice = id; renderGen();
+    var p = genProvider();
+    var label = genProviderLabel(p);
+    var key = providerKey(p);
+    var provEl = $("genProviders");
+    provEl.innerHTML = "";
+    Object.keys(GEN.PROVIDERS).forEach(function (id) {
+      var prov = GEN.PROVIDERS[id];
+      provEl.appendChild(chip(genProviderLabel(prov), p.id === id, function () {
+        genProviderChoice = id;
+        try { localStorage.setItem(GEN_PROVIDER_STORE, id); } catch (e) {}
+        renderGen();
       }));
     });
+    var modelsEl = $("genModels");
+    modelsEl.innerHTML = "";
+    Object.keys(p.models).forEach(function (id) {
+      var m = p.models[id];
+      modelsEl.appendChild(chip(m.label + " · " + m.priceNote, genModelId(p) === id, function () {
+        genModelChoice[p.id] = id; renderGen();
+      }));
+    });
+    var keyInput = $("genKey");
+    keyInput.placeholder = t("genKeyPh").replace("{hint}", p.keyHint || label);
     $("genKeyStatus").textContent = key
-      ? t("genKeySaved").replace("{last4}", key.slice(-4))
+      ? t("genKeySaved").replace("{last4}", key.slice(-4)).replace("{provider}", label)
       : t("genKeyNone");
     $("genClearKey").classList.toggle("hidden", !key);
+    var getKey = $("genGetKeyLink");
+    getKey.href = p.keyUrl;
+    getKey.textContent = t("genGetKey").replace("{provider}", label);
+    $("genCostText").textContent = state.lang === "zh" ? p.costZh : p.costEn;
     var html = "";
     if (segments.length > 1) html += "<p class=\"note\">" + esc(t("genFirstHint")) + "</p>";
     segments.forEach(function (seg, i) {
@@ -984,9 +1028,10 @@
       var running = job && (job.status === "queued" || job.status === "running");
       var notes = [];
       try {
-        notes = GEN.buildSubmit(falModelId(), {
+        notes = GEN.buildSubmitFor(p.id, genModelId(p), {
           prompt: seg.text, aspect: (seg.opts && seg.opts.aspect) || state.aspect,
-          duration: seg.board.total_seconds
+          duration: seg.board.total_seconds,
+          imageUrl: i > 0 ? "reference" : undefined
         }).notes;
       } catch (e) { notes = []; }
       html += "<div class=\"genseg\">" +
@@ -999,7 +1044,7 @@
           (!key || running ? " disabled" : "") + ">" +
           esc(job && job.status === "done" ? t("genBtnAgain") : t("genBtn").replace("{n}", i + 1)) + "</button>" +
         (running ? "<button class=\"btn gencancel\" type=\"button\" data-cancel=\"" + i + "\">" + esc(t("genCancel")) + "</button>" : "") +
-        (!key ? "<span class=\"note\">" + esc(t("genNeedKey")) + "</span>" : "") +
+        (!key ? "<span class=\"note\">" + esc(t("genNeedKey").replace("{provider}", label)) + "</span>" : "") +
         "</div>" +
         "<p class=\"genstatus\" id=\"genStatus-" + i + "\">" + esc(genStatusText(job)) + "</p>" +
         (job && job.refFallback ? "<p class=\"note gennote\">" + esc(t("genRefFallback")) + "</p>" : "") +
@@ -1016,6 +1061,36 @@
     });
     $("genSegs").querySelectorAll("[data-cancel]").forEach(function (btn) {
       btn.onclick = function () { cancelGen(parseInt(btn.getAttribute("data-cancel"), 10)); };
+    });
+    renderGenBlocked();
+  }
+
+  // Vidu + Kling official API: copy-and-open (browser-blocked).
+  var GEN_BLOCKED_SITES = [
+    { id: "vidu", label: "Vidu", url: "https://www.vidu.cn" },
+    { id: "kling", label: "Kling", url: "https://klingai.com/app" }
+  ];
+  function renderGenBlocked() {
+    var el = $("genBlocked");
+    if (!el) return;
+    var html = "<h4>" + esc(t("genBlockedTitle")) + "</h4>" +
+      "<p class=\"note\">" + esc(t("genBlockedNote")) + "</p>";
+    segments.forEach(function (seg, i) {
+      html += "<div class=\"genactions\">" + GEN_BLOCKED_SITES.map(function (s) {
+        return "<button class=\"btn\" type=\"button\" data-blocked=\"" + s.id + ":" + i + "\">" +
+          esc(t("genBlockedCopy").replace("{n}", i + 1).replace("{site}", s.label)) + "</button>";
+      }).join("") + "</div>";
+    });
+    el.innerHTML = html;
+    el.querySelectorAll("[data-blocked]").forEach(function (btn) {
+      btn.onclick = function () {
+        var parts = btn.getAttribute("data-blocked").split(":");
+        var site = GEN_BLOCKED_SITES.filter(function (s) { return s.id === parts[0]; })[0];
+        var i = parseInt(parts[1], 10);
+        if (!site || !segments[i]) return;
+        copyText(segments[i].text, null);
+        window.open(site.url, "_blank", "noopener");
+      };
     });
   }
 
@@ -1049,9 +1124,11 @@
 
   async function runGen(i) {
     var seg = segments[i];
-    var key = falKey();
+    var p = genProvider();
+    var key = providerKey(p);
     if (!seg || !key || !GEN) return;
-    var job = genJobs[i] = { status: "queued", cancelled: false, startedAt: Date.now() };
+    var modelId = genModelId(p);
+    var job = genJobs[i] = { status: "queued", cancelled: false, startedAt: Date.now(), providerId: p.id };
     var imageUrl = null;
     if (i > 0) {
       var prev = genJobs[i - 1];
@@ -1067,7 +1144,8 @@
       var out = await GEN.runGeneration({
         fetchImpl: window.fetch.bind(window),
         key: key,
-        modelId: falModelId(),
+        providerId: p.id,
+        modelId: modelId,
         job: {
           prompt: seg.text,
           aspect: (seg.opts && seg.opts.aspect) || state.aspect,
@@ -1079,7 +1157,7 @@
           if (job.cancelled) return;
           job.status = u.phase;
           job.requestId = u.requestId;
-          job.cancelUrl = u.cancelUrl;
+          job.ticket = u.ticket;
           job.queuePosition = u.queuePosition;
           job.elapsedMs = u.elapsedMs;
           updateGenStatus(i);
@@ -1092,7 +1170,7 @@
       job.mode = out.mode;
       job.durationUsed = out.durationUsed;
       job.notes = out.notes;
-      job.modelLabel = GEN.MODELS[falModelId()].label;
+      job.modelLabel = p.models[modelId].label;
     } catch (e) {
       if (job.cancelled) return;
       job.status = "failed";
@@ -1108,7 +1186,10 @@
     if (!job) return;
     job.cancelled = true;
     job.status = "cancelled";
-    if (GEN) GEN.cancelGeneration(window.fetch.bind(window), falKey(), job.cancelUrl);
+    if (GEN) {
+      var p = GEN.PROVIDERS[job.providerId] || genProvider();
+      GEN.cancelGeneration(window.fetch.bind(window), providerKey(p), job.ticket, p.id);
+    }
     renderGen();
   }
 
@@ -1418,12 +1499,12 @@
   $("genSaveKey").onclick = function () {
     var v = $("genKey").value.trim();
     if (v.length < 8) { $("genKeyStatus").textContent = t("genKeyBad"); return; }
-    try { localStorage.setItem(FAL_KEY_STORE, v); } catch (e) { /* storage unavailable */ }
+    try { localStorage.setItem(genProvider().keyStore, v); } catch (e) { /* storage unavailable */ }
     $("genKey").value = "";
     renderGen();
   };
   $("genClearKey").onclick = function () {
-    try { localStorage.removeItem(FAL_KEY_STORE); } catch (e) {}
+    try { localStorage.removeItem(genProvider().keyStore); } catch (e) {}
     renderGen();
   };
 

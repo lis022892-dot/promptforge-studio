@@ -302,6 +302,9 @@ select:focus,input[type=password]:focus{outline:none;border-color:var(--ember);b
 .genstatus{font-size:13.5px;color:var(--ink-2);margin-top:10px;min-height:20px}
 .genvid{width:100%;border-radius:var(--r-m);margin-top:10px;background:#000}
 .gencard .chip{min-height:40px}
+.genblocked{border-top:1px dashed var(--line);margin-top:var(--s4);padding-top:var(--s3)}
+.genblocked h4{font-size:14px;color:var(--ink);margin:0 0 6px}
+.genblocked .btn{min-height:48px}
 @media(max-width:640px){
   .genkeyrow .btn{flex:1 1 100%}
   .genbtn{flex:1 1 100%}

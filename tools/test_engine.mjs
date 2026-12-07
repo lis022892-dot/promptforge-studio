@@ -202,9 +202,10 @@ ok(st.includes("1 → 16/16") && st.includes("promptforge-studio"), "share text 
   ok(three.steps.join(",") === "genFirst,saveFrame,genNext,stitch", "multi segment steps");
   ok(three.multi === true, "multi flag");
   const gen = PF.handoffPlan("generic", 2);
-  ok(gen.sites.length === 4, "generic offers all four sites");
+  ok(gen.sites.length === 5, "generic offers all five sites");
+  ok(gen.sites.some(s => s.id === "vidu"), "generic includes the Vidu copy-and-open route");
   const unk = PF.handoffPlan("nope", 1);
-  ok(unk.sites.length === 4, "unknown model falls back to generic sites");
+  ok(unk.sites.length === 5, "unknown model falls back to generic sites");
   for (const m of ["seedance", "kling", "veo", "sora", "generic"]) {
     for (const s of PF.handoffPlan(m, 1).sites) ok(/^https:\/\//.test(s.url), m + " site url is https: " + s.id);
   }
@@ -558,6 +559,176 @@ async function genTests() {
   ok(await GEN.cancelGeneration(async () => fakeRes(200, {}), "k", "https://queue.fal.run/m/requests/f/cancel") === true, "gen: cancel reports success");
   ok(await GEN.cancelGeneration(async () => { throw new Error("down"); }, "k", "https://x") === false, "gen: cancel failure is non-fatal");
   ok(await GEN.cancelGeneration(async () => fakeRes(200, {}), "k", null) === false, "gen: cancel without url is a no-op");
+
+  // ---- Chinese providers (ark / dashscope / minimax, mock-tested) ----
+  const ARK = GEN.PROVIDERS.ark, DS = GEN.PROVIDERS.dashscope, MM = GEN.PROVIDERS.minimax;
+  ok(ARK && DS && MM && GEN.PROVIDERS.fal, "gen-cn: four providers registered");
+  ok(ARK.keyStore !== DS.keyStore && DS.keyStore !== MM.keyStore && MM.keyStore !== ARK.keyStore, "gen-cn: per-provider key storage slots differ");
+  ok(GEN.PROVIDERS.fal.keyStore === "pf-studio-fal-key", "gen-cn: fal keeps its original key slot");
+
+  // Ark request shaping
+  const a1 = GEN.buildSubmitFor("ark", "seedance2", { prompt: "a cat by the sea", aspect: "9:16", duration: 10 });
+  ok(a1.url === "https://ark.cn-beijing.volces.com/api/v3/contents/generations/tasks", "ark: submit endpoint");
+  ok(a1.body.model === "doubao-seedance-2-0-260128" && a1.mode === "t2v", "ark: seedance 2.0 model id");
+  ok(a1.body.content[0].type === "text" && a1.body.content[0].text === "a cat by the sea", "ark: text content item");
+  ok(a1.body.ratio === "9:16" && a1.body.duration === 10 && a1.body.resolution === "720p", "ark: ratio/duration/resolution");
+  ok(a1.body.return_last_frame === true && a1.body.generate_audio === true && a1.body.watermark === false, "ark: last frame requested, audio on, no watermark");
+  const a2 = GEN.buildSubmitFor("ark", "seedance2fast", { prompt: "she smiles", aspect: "16:9", duration: 20, imageUrl: "data:image/jpeg;base64,AAAA" });
+  ok(a2.mode === "i2v" && a2.body.model === "doubao-seedance-2-0-fast-260128", "ark: fast model i2v");
+  ok(a2.body.content[1].type === "image_url" && a2.body.content[1].role === "first_frame" && a2.body.content[1].image_url.url.startsWith("data:"), "ark: first_frame image item accepts data URI");
+  ok(a2.durationUsed === 15 && a2.notes.some(n => /render as 15s/.test(n)), "ark: 20s clamps to 15s with a note");
+  ok(ARK.authHeaders("k").Authorization === "Bearer k", "ark: Bearer auth");
+  const atk = ARK.parseSubmit({ id: "cgt-123" });
+  ok(atk.requestId === "cgt-123" && atk.statusUrl.endsWith("/tasks/cgt-123"), "ark: submit parsed to poll url");
+  ok(ARK.parseStatus({ status: "queued" }).state === "queued" && ARK.parseStatus({ status: "running" }).state === "running", "ark: queued/running states");
+  const arkDone = ARK.parseStatus({ status: "succeeded", content: { video_url: "https://v.example/a.mp4", last_frame_url: "https://v.example/a.jpg" } });
+  ok(arkDone.state === "done" && arkDone.result.videoUrl.endsWith("a.mp4") && arkDone.result.lastFrameUrl.endsWith("a.jpg"), "ark: succeeded carries video + last frame inline");
+  ok(ARK.parseStatus({ status: "failed", error: { code: "X", message: "moderation" } }).failMessage === "moderation", "ark: failed surfaces error message");
+  ok(ARK.parseStatus({ status: "expired" }).state === "failed", "ark: expired counts as failed");
+  ok(ARK.httpError(401, { error: { message: "bad" } }).kind === "auth", "ark: 401 -> auth");
+  ok(ARK.httpError(429, null).kind === "rate" && ARK.httpError(400, { error: { message: "bad param" } }).kind === "validation", "ark: 429/400 mapping");
+
+  // Ark full mocked run + continuation chaining
+  const arkCalls = [];
+  let arkPolls = 0;
+  const arkFetch = async (url, init) => {
+    arkCalls.push({ url, init });
+    if (init && init.method === "POST") return fakeRes(200, { id: "cgt-9" });
+    arkPolls++;
+    if (arkPolls === 1) return fakeRes(200, { status: "running" });
+    return fakeRes(200, { status: "succeeded", content: { video_url: "https://v.example/ark1.mp4", last_frame_url: "https://v.example/ark1.jpg" } });
+  };
+  const arkOut = await GEN.runGeneration({
+    fetchImpl: arkFetch, key: "ark-key", providerId: "ark", modelId: "seedance2",
+    job: { prompt: "a cat by the sea", aspect: "16:9", duration: 10 }, pollMs: 1, sleep: async () => {}
+  });
+  ok(arkOut.videoUrl.endsWith("ark1.mp4") && arkOut.lastFrameUrl.endsWith("ark1.jpg"), "ark: mocked run returns video + native last frame");
+  ok(arkOut.providerId === "ark" && arkOut.requestId === "cgt-9", "ark: run metadata carries provider");
+  ok(arkCalls[0].init.headers.Authorization === "Bearer ark-key", "ark: submit carries Bearer key");
+  const arkCalls2 = [];
+  const arkFetch2 = async (url, init) => {
+    arkCalls2.push({ url, init });
+    if (init && init.method === "POST") return fakeRes(200, { id: "cgt-10" });
+    return fakeRes(200, { status: "succeeded", content: { video_url: "https://v.example/ark2.mp4" } });
+  };
+  const arkOut2 = await GEN.runGeneration({
+    fetchImpl: arkFetch2, key: "k", providerId: "ark", modelId: "seedance2",
+    job: { prompt: "she smiles", aspect: "16:9", duration: 10, imageUrl: arkOut.lastFrameUrl }, pollMs: 1, sleep: async () => {}
+  });
+  const arkBody2 = JSON.parse(arkCalls2[0].init.body);
+  ok(arkOut2.mode === "i2v" && arkBody2.content[1].image_url.url === "https://v.example/ark1.jpg" && arkBody2.content[1].role === "first_frame", "ark: continuation submits previous last frame as first_frame");
+  let arkCancelMethod = null;
+  ok(await GEN.cancelGeneration(async (u, init) => { arkCancelMethod = init.method; return fakeRes(200, {}); }, "k", { cancelUrl: "https://ark.cn-beijing.volces.com/api/v3/contents/generations/tasks/cgt-9" }, "ark") === true && arkCancelMethod === "DELETE", "ark: cancel dispatches DELETE");
+
+  // DashScope request shaping
+  const d1 = GEN.buildSubmitFor("dashscope", "wan26", { prompt: "a cat by the sea", aspect: "9:16", duration: 10, negativePrompt: "logos" });
+  ok(d1.url === "https://dashscope.aliyuncs.com/api/v1/services/aigc/video-generation/video-synthesis", "ds: submit endpoint");
+  ok(d1.body.model === "wan2.6-t2v" && d1.body.input.prompt === "a cat by the sea" && d1.body.input.negative_prompt === "logos", "ds: t2v model + negative field");
+  ok(d1.body.parameters.size === "720*1280" && d1.body.parameters.duration === 10, "ds: t2v size from aspect");
+  ok(d1.body.parameters.prompt_extend === false && d1.body.parameters.watermark === false, "ds: prompt rewrite off, no watermark");
+  const d2 = GEN.buildSubmitFor("dashscope", "wan26flash", { prompt: "she smiles", aspect: "16:9", duration: 20, imageUrl: "data:image/jpeg;base64,BBBB" });
+  ok(d2.mode === "i2v" && d2.body.model === "wan2.6-i2v-flash" && d2.body.input.img_url.startsWith("data:"), "ds: i2v flash model + img_url data URI");
+  ok(d2.body.parameters.resolution === "720P" && !("size" in d2.body.parameters), "ds: i2v uses resolution tier, not size");
+  ok(d2.durationUsed === 15 && d2.notes.some(n => /first frame's aspect/.test(n)), "ds: i2v aspect-follows-frame note");
+  const d3 = GEN.buildSubmitFor("dashscope", "wan26flash", { prompt: "waves", aspect: "16:9", duration: 5 });
+  ok(d3.body.model === "wan2.6-t2v" && d3.notes.some(n => /image-to-video only/.test(n)), "ds: flash t2v falls back to wan2.6-t2v with a note");
+  const dsh = DS.authHeaders("sk-x");
+  ok(dsh.Authorization === "Bearer sk-x" && dsh["X-DashScope-Async"] === "enable", "ds: Bearer + async header");
+  const dtk = DS.parseSubmit({ output: { task_id: "t-1", task_status: "PENDING" }, request_id: "r" });
+  ok(dtk.requestId === "t-1" && dtk.statusUrl.endsWith("/tasks/t-1"), "ds: submit parsed");
+  ok(DS.parseStatus({ output: { task_status: "PENDING" } }).state === "queued", "ds: PENDING -> queued");
+  ok(DS.parseStatus({ output: { task_status: "RUNNING" } }).state === "running", "ds: RUNNING -> running");
+  const dsDone = DS.parseStatus({ output: { task_status: "SUCCEEDED", video_url: "https://v.example/d.mp4" } });
+  ok(dsDone.state === "done" && dsDone.result.videoUrl.endsWith("d.mp4") && dsDone.result.lastFrameUrl === null, "ds: SUCCEEDED carries video, no last frame");
+  const dsFail = DS.parseStatus({ output: { task_status: "FAILED", code: "InvalidParameter", message: "size mismatch" } });
+  ok(dsFail.state === "failed" && dsFail.failMessage === "size mismatch", "ds: FAILED surfaces message");
+  ok(DS.httpError(401, { code: "InvalidApiKey", message: "No API-key provided." }).kind === "auth", "ds: InvalidApiKey -> auth");
+  ok(DS.httpError(429, { code: "Throttling.RateQuota" }).kind === "rate", "ds: throttling -> rate");
+  ok(DS.httpError(400, { code: "InvalidParameter", message: "x" }).kind === "validation", "ds: 400 -> validation");
+
+  // DashScope full mocked run (i2v continuation via captured frame)
+  const dsCalls = [];
+  let dsPolls = 0;
+  const dsFetch = async (url, init) => {
+    dsCalls.push({ url, init });
+    if (init && init.method === "POST") return fakeRes(200, { output: { task_id: "t-9", task_status: "PENDING" }, request_id: "r9" });
+    dsPolls++;
+    if (dsPolls === 1) return fakeRes(200, { output: { task_id: "t-9", task_status: "RUNNING" } });
+    return fakeRes(200, { output: { task_id: "t-9", task_status: "SUCCEEDED", video_url: "https://v.example/ds2.mp4" } });
+  };
+  const dsOut = await GEN.runGeneration({
+    fetchImpl: dsFetch, key: "sk-test", providerId: "dashscope", modelId: "wan26",
+    job: { prompt: "she smiles", aspect: "16:9", duration: 10, imageUrl: "data:image/jpeg;base64,CCCC" }, pollMs: 1, sleep: async () => {}
+  });
+  ok(dsOut.videoUrl.endsWith("ds2.mp4") && dsOut.mode === "i2v" && dsOut.lastFrameUrl === null, "ds: mocked i2v run completes, last frame left to canvas capture");
+  ok(dsCalls[0].init.headers["X-DashScope-Async"] === "enable" && dsCalls[0].init.headers.Authorization === "Bearer sk-test", "ds: submit headers");
+  err = null;
+  try {
+    await GEN.runGeneration({
+      fetchImpl: async (url, init) => (init && init.method === "POST")
+        ? fakeRes(200, { output: { task_id: "t-f", task_status: "PENDING" } })
+        : fakeRes(200, { output: { task_status: "FAILED", code: "InvalidParameter", message: "size mismatch" } }),
+      key: "k", providerId: "dashscope", modelId: "wan26", job: { prompt: "x", duration: 5 }, pollMs: 1, sleep: async () => {}
+    });
+  } catch (e) { err = e; }
+  ok(err && err.kind === "failed" && /size mismatch/.test(err.message), "ds: FAILED poll throws with provider detail");
+
+  // MiniMax request shaping
+  const m1 = GEN.buildSubmitFor("minimax", "hailuo23", { prompt: "a cat by the sea", aspect: "9:16", duration: 15 });
+  ok(m1.url === "https://api.minimaxi.com/v1/video_generation", "mm: submit endpoint");
+  ok(m1.body.model === "MiniMax-Hailuo-2.3" && m1.body.duration === 10 && m1.body.resolution === "768P", "mm: 15s snaps to 10s at 768P");
+  ok(m1.body.prompt_optimizer === false, "mm: prompt optimizer off (our prompts are pre-structured)");
+  ok(m1.notes.some(n => /no aspect parameter/.test(n)), "mm: t2v aspect limitation surfaced");
+  const m2 = GEN.buildSubmitFor("minimax", "hailuo23fast", { prompt: "she smiles", aspect: "16:9", duration: 6, imageUrl: "data:image/jpeg;base64,DDDD" });
+  ok(m2.mode === "i2v" && m2.body.model === "MiniMax-Hailuo-2.3-Fast" && m2.body.first_frame_image.startsWith("data:"), "mm: fast i2v first_frame_image data URL");
+  const m3 = GEN.buildSubmitFor("minimax", "hailuo23fast", { prompt: "waves", aspect: "16:9", duration: 6 });
+  ok(m3.body.model === "MiniMax-Hailuo-2.3" && m3.notes.some(n => /image-to-video only/.test(n)), "mm: fast t2v falls back to 2.3 with a note");
+  ok(MM.authHeaders("k").Authorization === "Bearer k", "mm: Bearer auth");
+  const mtk = MM.parseSubmit({ task_id: "mm-1", base_resp: { status_code: 0, status_msg: "success" } });
+  ok(mtk.requestId === "mm-1" && mtk.statusUrl.includes("/v1/query/video_generation?task_id=mm-1"), "mm: submit parsed");
+  ok(MM.parseStatus({ status: "Queueing", base_resp: { status_code: 0 } }).state === "queued", "mm: Queueing -> queued");
+  ok(MM.parseStatus({ status: "Processing", base_resp: { status_code: 0 } }).state === "running", "mm: Processing -> running");
+  const mmDone = MM.parseStatus({ status: "Success", file_id: "f-1", base_resp: { status_code: 0 } });
+  ok(mmDone.state === "done" && mmDone.fileId === "f-1" && !mmDone.result, "mm: Success yields file_id, result needs retrieve step");
+  ok(MM.parseResult({ file: { download_url: "https://v.example/mm.mp4" }, base_resp: { status_code: 0 } }).videoUrl.endsWith("mm.mp4"), "mm: retrieve parsed to download_url");
+  threw = false;
+  try { MM.parseSubmit({ base_resp: { status_code: 1004, status_msg: "login fail" } }); } catch (e) { threw = e.kind === "auth"; }
+  ok(threw, "mm: base_resp 1004 -> auth");
+  threw = false;
+  try { MM.parseStatus({ base_resp: { status_code: 1002, status_msg: "rate" } }); } catch (e) { threw = e.kind === "rate"; }
+  ok(threw, "mm: base_resp 1002 -> rate");
+  threw = false;
+  try { MM.parseStatus({ base_resp: { status_code: 1008, status_msg: "insufficient balance" } }); } catch (e) { threw = e.kind === "validation"; }
+  ok(threw, "mm: base_resp 1008 -> validation (balance)");
+  ok(MM.httpError(401, null).kind === "auth" && MM.httpError(429, null).kind === "rate", "mm: http mapping");
+
+  // MiniMax full mocked run incl. files/retrieve step
+  const mmCalls = [];
+  let mmPolls = 0;
+  const mmFetch = async (url, init) => {
+    mmCalls.push({ url, init });
+    if (init && init.method === "POST") return fakeRes(200, { task_id: "mm-9", base_resp: { status_code: 0, status_msg: "success" } });
+    if (url.includes("/v1/query/video_generation")) {
+      mmPolls++;
+      if (mmPolls === 1) return fakeRes(200, { status: "Processing", base_resp: { status_code: 0 } });
+      return fakeRes(200, { status: "Success", file_id: "f-9", base_resp: { status_code: 0 } });
+    }
+    if (url.includes("/v1/files/retrieve")) return fakeRes(200, { file: { download_url: "https://v.example/mm9.mp4" }, base_resp: { status_code: 0 } });
+    return fakeRes(404, {});
+  };
+  const mmOut = await GEN.runGeneration({
+    fetchImpl: mmFetch, key: "mm-key", providerId: "minimax", modelId: "hailuo23",
+    job: { prompt: "a cat by the sea", aspect: "16:9", duration: 6 }, pollMs: 1, sleep: async () => {}
+  });
+  ok(mmOut.videoUrl.endsWith("mm9.mp4") && mmOut.requestId === "mm-9", "mm: mocked run completes through retrieve step");
+  ok(mmCalls.some(c => c.url.includes("/v1/files/retrieve?file_id=f-9")), "mm: retrieve called with the polled file_id");
+  ok(mmCalls[0].init.headers.Authorization === "Bearer mm-key", "mm: submit carries Bearer key");
+  ok(await GEN.cancelGeneration(async () => fakeRes(200, {}), "k", { cancelUrl: null }, "minimax") === false, "mm: cancel honestly unsupported in v1");
+
+  // Unknown provider/model rejected before network
+  threw = false;
+  try { GEN.buildSubmitFor("vidu", "x", { prompt: "x" }); } catch (e) { threw = e.kind === "validation"; }
+  ok(threw, "gen-cn: browser-blocked providers have no adapter to call");
 }
 
 genTests().then(() => {

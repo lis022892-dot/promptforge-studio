@@ -1445,6 +1445,7 @@
       generic: [
         { id: "jimeng", label: "Jimeng", url: "https://jimeng.jianying.com/ai-tool/generate?type=video" },
         { id: "kling", label: "Kling", url: "https://klingai.com/app" },
+        { id: "vidu", label: "Vidu", url: "https://www.vidu.cn" },
         { id: "flow", label: "Flow (Veo)", url: "https://labs.google/fx/tools/flow" },
         { id: "sora", label: "Sora", url: "https://sora.com" }
       ]

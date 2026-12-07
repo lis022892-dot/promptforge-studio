@@ -19,7 +19,7 @@ function ok(cond, label) {
   else { fail++; failures.push(label); console.error("FAIL:", label); }
 }
 
-// 1. Every track x model x aspect x duration x variant -> 16/16
+// 1. Every track x model x aspect x duration x variant -> 18/18
 const models = ["seedance", "kling", "veo", "sora", "generic"];
 const aspects = ["16:9", "9:16", "1:1"];
 const durations = [5, 10, 15];
@@ -34,9 +34,9 @@ for (const track of E.tracks) {
             idea: track.examples[0], trackId: track.id, model, aspect, duration, variant
           });
           combos++;
-          ok(r.lintAfter.score === 16,
+          ok(r.lintAfter.score === 18,
             `${track.id}/${model}/${aspect}/${duration}s/${variant} lint=${r.lintAfter.score} missing=${r.lintAfter.missing.join("|")}`);
-          ok(r.lintBefore.score < 16, `${track.id} raw idea should score <16, got ${r.lintBefore.score}`);
+          ok(r.lintBefore.score < 18, `${track.id} raw idea should score <18, got ${r.lintBefore.score}`);
         }
       }
     }
@@ -44,18 +44,18 @@ for (const track of E.tracks) {
 }
 console.log(`track combos tested: ${combos}`);
 
-// 2. Every genre (15) at defaults -> 16/16
+// 2. Every genre (15) at defaults -> 18/18
 for (const gname of E.genre_order) {
   const r = PF.build(E, { idea: "a quiet moment by the sea", genre: gname });
-  ok(r.lintAfter.score === 16, `genre ${gname} lint=${r.lintAfter.score} missing=${r.lintAfter.missing.join("|")}`);
+  ok(r.lintAfter.score === 18, `genre ${gname} lint=${r.lintAfter.score} missing=${r.lintAfter.missing.join("|")}`);
 }
 
-// 3. Every example idea on its own track -> 16/16 after, <16 before
+// 3. Every example idea on its own track -> 18/18 after, <18 before
 for (const track of E.tracks) {
   for (const ex of track.examples) {
     const r = PF.build(E, { idea: ex, trackId: track.id });
-    ok(r.lintAfter.score === 16, `example "${ex.slice(0, 40)}" lint=${r.lintAfter.score}`);
-    ok(r.lintBefore.score < 16, `example raw "${ex.slice(0, 40)}" before=${r.lintBefore.score}`);
+    ok(r.lintAfter.score === 18, `example "${ex.slice(0, 40)}" lint=${r.lintAfter.score}`);
+    ok(r.lintBefore.score < 18, `example raw "${ex.slice(0, 40)}" before=${r.lintBefore.score}`);
   }
 }
 
@@ -154,8 +154,8 @@ const jsonPrompt = JSON.stringify({ genre: "epic", shot: { camera: "simulated IM
 ok(PF.lintPrompt(E, jsonPrompt).checks.find(c => c.name === "real camera body named").ok, "JSON prompt flattens for lint");
 
 // 14. Share text shape
-const st = PF.shareText(E, { idea: "a cat sleeps in a sun patch", trackId: "healing", model: "seedance", aspect: "16:9", duration: 10 }, 1, 16);
-ok(st.includes("1 → 16/16") && st.includes("promptforge-studio"), "share text carries score + link");
+const st = PF.shareText(E, { idea: "a cat sleeps in a sun patch", trackId: "healing", model: "seedance", aspect: "16:9", duration: 10 }, 1, 18);
+ok(st.includes("1 → 18/18") && st.includes("promptforge-studio"), "share text carries score + link");
 
 // --- continuation segments (v1.4.1) ---
 {
@@ -167,7 +167,7 @@ ok(st.includes("1 → 16/16") && st.includes("promptforge-studio"), "share text 
   ok(seg2.board.grammar.problems.length === 0, "continuation: grammar clean");
   ok(seg2.board.continuity.segment_index === 2, "continuation: segment index 2");
   ok(seg2.text.includes("SNAP-03") && seg2.text.includes("previous segment"), "continuation: prompt opens on inherited snapshot");
-  ok(seg2.lintAfter.score === 16, "continuation: prompt still 16/16");
+  ok(seg2.lintAfter.score === 18, "continuation: prompt still 18/18");
   ok(seg2.text.includes("cream cardigan"), "continuation: character lock carried");
   ok(JSON.stringify(seg2.board.axis) === JSON.stringify(seg1.board.axis), "continuation: axis inherited");
   ok(seg2.board.shots[0].transition_in.type === "j_cut", "continuation: first transition is J-cut");
@@ -183,7 +183,7 @@ ok(st.includes("1 → 16/16") && st.includes("promptforge-studio"), "share text 
   ok(bare2.text.includes("Reference frame:") && bare2.text.includes("SNAP-03"), "continuation: prompt demands tail-frame image input");
   ok(JSON.stringify(bare2.board.lights) === JSON.stringify(bare1.board.lights), "continuation: light list inherited verbatim");
   ok((bare2.board.grammar.continuation_problems || []).length === 0, "continuation: bare seam contract clean");
-  ok(bare2.lintAfter.score === 16, "continuation: bare prompt still 16/16");
+  ok(bare2.lintAfter.score === 18, "continuation: bare prompt still 18/18");
   const bareSkip = PF.build(E, { idea: "evening, the same two at the pier", trackId: "healing", model: "generic", aspect: "16:9", duration: 15, prevBoard: bare2.board, timeSkip: true });
   ok(bareSkip.board.lights.key === bare2.board.lights.key, "continuation: time skip keeps key light direction");
   ok((bareSkip.board.grammar.continuation_problems || []).length === 0, "continuation: time-skip seam contract clean");
@@ -219,7 +219,7 @@ ok(st.includes("1 → 16/16") && st.includes("promptforge-studio"), "share text 
     trackId: "healing", genre: "romance", model: "seedance", aspect: "16:9", duration: 15,
     prop: "red mug on the table corner, handle toward her", propFixed: true
   });
-  ok(mug.lintAfter.score === 16, "mug: fixed-prop prompt still 16/16, missing=" + mug.lintAfter.missing.join("|"));
+  ok(mug.lintAfter.score === 18, "mug: fixed-prop prompt still 18/18, missing=" + mug.lintAfter.missing.join("|"));
   ok(mug.board.grammar.problems.length === 0, "mug: grammar clean incl. prop+asset checks: " + mug.board.grammar.problems.join("; "));
   ok(mug.board.prop_lock.fixed === true && mug.board.prop_lock.label.includes("red mug"), "mug: prop lock recorded");
   for (let i = 1; i < 3; i++) {
@@ -246,7 +246,7 @@ ok(st.includes("1 → 16/16") && st.includes("promptforge-studio"), "share text 
   ok(eng.board.shots[1].visual_prompt.includes("rests at its anchor"), "engaged: pickup shot opens on the resting prop");
   ok(eng.board.shots[2].visual_prompt.includes("stays in C01's hand"), "engaged: held shot prompt locks grip");
   ok(eng.text.includes("one prop, one anchor"), "engaged: main prompt carries film prop lock");
-  ok(eng.lintAfter.score === 16, "engaged: still 16/16");
+  ok(eng.lintAfter.score === 18, "engaged: still 18/18");
 
   // Validators catch the bug classes on mutated boards
   const tele = JSON.parse(JSON.stringify(eng.board));
@@ -278,7 +278,7 @@ ok(st.includes("1 → 16/16") && st.includes("promptforge-studio"), "share text 
   ok(JSON.stringify(mug2.board.shots[0].start_prop_state) === JSON.stringify(mug.board.shots[2].end_prop_state), "mug cont: prop state crosses the segment seam");
   ok(mug2.board.prop_lock.label === mug.board.prop_lock.label && mug2.board.prop_lock.fixed === true, "mug cont: prop lock inherited verbatim");
   ok((mug2.board.grammar.continuation_problems || []).length === 0, "mug cont: seam contract clean incl. prop");
-  ok(mug2.lintAfter.score === 16, "mug cont: still 16/16");
+  ok(mug2.lintAfter.score === 18, "mug cont: still 18/18");
   const badCont = JSON.parse(JSON.stringify(mug2.board));
   badCont.shots[0].start_prop_state.position = "in her hand already";
   ok(PF.validateContinuation(mug.board, badCont).some(p => /prop state teleports/.test(p)), "validator: segment-seam prop teleport caught");
@@ -291,13 +291,13 @@ ok(st.includes("1 → 16/16") && st.includes("promptforge-studio"), "share text 
   const wrist = PF.build(E, { idea: "a swordsman draws in the rain", trackId: "film", duration: 10, forceSequence: "wrist" });
   ok(wrist.text.includes("force sequence: wrist first"), "force: wrist-first override in prompt");
   ok(!wrist.text.includes("feet -> hips"), "force: wrist override replaces ground sequence");
-  ok(wrist.lintAfter.score === 16, "force: wrist prompt still 16/16");
+  ok(wrist.lintAfter.score === 18, "force: wrist prompt still 18/18");
   const custom = PF.build(E, { idea: "a dancer spins", trackId: "healing", forceSequence: "custom", forceSequenceText: "toes first: toes -> ankles -> knees -> spine; the spin starts at the floor contact" });
   ok(custom.text.includes("toes first"), "force: custom sequence text used");
-  ok(custom.lintAfter.score === 16, "force: custom prompt still 16/16");
+  ok(custom.lintAfter.score === 18, "force: custom prompt still 18/18");
   for (const fs of ["ground", "wrist", "breath", "hips"]) {
     const r = PF.build(E, { idea: "a quiet moment by the sea", forceSequence: fs });
-    ok(r.lintAfter.score === 16, `force: preset ${fs} lint 16/16`);
+    ok(r.lintAfter.score === 18, `force: preset ${fs} lint 18/18`);
     ok(r.text.includes(PF.forcePresets[fs].slice(0, 24)), `force: preset ${fs} text present`);
   }
   let threw = false;
@@ -327,7 +327,7 @@ for (const styleId of Object.keys(PF.danceStyles)) {
   for (const tempoId of Object.keys(PF.danceTempos)) {
     const r = PF.build(E, { idea: danceIdea, trackId: "dance", genre: "dance", model: "seedance", aspect: "9:16", duration: 15, danceStyle: styleId, tempo: tempoId });
     const tag = `dance ${styleId}/${tempoId}`;
-    ok(r.lintAfter.score === 16, `${tag}: lint 16/16 (got ${r.lintAfter.score})`);
+    ok(r.lintAfter.score === 18, `${tag}: lint 18/18 (got ${r.lintAfter.score})`);
     ok(r.board.grammar.problems.length === 0, `${tag}: grammar clean (${r.board.grammar.problems.join(" | ")})`);
     ok(r.board.dance.style === styleId && r.board.dance.tempo === tempoId, `${tag}: board records style+tempo`);
     ok(r.board.shots.every((s, i) => s.choreography && s.choreography.bar === i + 1 && s.choreography.phrase), `${tag}: choreography phrases, bars 1-3`);
@@ -352,13 +352,13 @@ ok(/ball of the foot/.test(dflt.text) || /ball of the supporting foot/.test(dflt
 ok(dflt.board.music_direction.includes("piano"), "dance: music direction follows the style");
 const kpop = PF.build(E, { idea: danceIdea, trackId: "dance", genre: "dance", model: "kling", aspect: "9:16", duration: 10, danceStyle: "kpop" });
 ok(kpop.board.dance.tempo === "fast", "dance: kpop defaults to fast tempo");
-ok(kpop.lintAfter.score === 16, "dance: kpop/kling lint 16/16");
+ok(kpop.lintAfter.score === 18, "dance: kpop/kling lint 18/18");
 
 // Force-sequence override still works on top of the dance signature
 const wristDance = PF.build(E, { idea: danceIdea, trackId: "dance", genre: "dance", model: "seedance", aspect: "16:9", duration: 15, forceSequence: "wrist" });
 ok(wristDance.board.action_signature.force_sequence === PF.forcePresets.wrist, "dance: wrist override replaces force sequence");
 ok(/hips/.test(wristDance.board.action_signature.centre_of_gravity), "dance: rest of dance signature survives the override");
-ok(wristDance.lintAfter.score === 16, "dance: wrist override lint 16/16");
+ok(wristDance.lintAfter.score === 18, "dance: wrist override lint 18/18");
 
 // Validator catches broken dance grammar
 const dbase = PF.build(E, { idea: danceIdea, trackId: "dance", genre: "dance", model: "seedance", aspect: "16:9", duration: 15 }).board;
@@ -381,7 +381,7 @@ const dseg2 = PF.build(E, { idea: "the sleeves circle wider as the music opens u
 ok(dseg2.board.dance.style === "classical" && dseg2.board.dance.tempo === "mid", "dance continuation: style+tempo inherited over new selection");
 ok(dseg2.board.shots.map(s => s.choreography.bar).join(",") === "4,5,6", "dance continuation: bars continue 4-6");
 ok((dseg2.board.grammar.continuation_problems || []).length === 0, "dance continuation: seam clean");
-ok(dseg2.lintAfter.score === 16, "dance continuation: lint 16/16");
+ok(dseg2.lintAfter.score === 18, "dance continuation: lint 18/18");
 const badBar = JSON.parse(JSON.stringify(dseg2.board));
 badBar.shots[0].choreography.bar = 1;
 ok(PF.validateContinuation(dseg1.board, badBar).some(p => /bars break across the seam/.test(p)), "dance validator: seam bar break caught");
@@ -390,7 +390,7 @@ ok(PF.validateContinuation(dseg1.board, badBar).some(p => /bars break across the
 const rose = PF.build(E, { idea: danceIdea, trackId: "dance", genre: "dance", model: "seedance", aspect: "16:9", duration: 15, prop: "a single rose on the studio floor", propFixed: true });
 ok(rose.board.grammar.problems.length === 0, "dance+prop: grammar clean");
 ok(rose.text.includes("single rose"), "dance+prop: prop lock line present");
-ok(rose.lintAfter.score === 16, "dance+prop: lint 16/16");
+ok(rose.lintAfter.score === 18, "dance+prop: lint 18/18");
 
 // Non-dance builds stay untouched
 const plain = PF.build(E, { idea: "a quiet morning", trackId: "healing", genre: "romance", model: "seedance", aspect: "16:9", duration: 10 });

@@ -673,10 +673,25 @@
     var chainOk = new RegExp(L.end_state_pattern, "i").test(text) &&
       new RegExp(L.start_state_pattern, "i").test(text);
     var fillerOk = !new RegExp(L.filler_pattern, "i").test(text);
+    var anchorOk = !new RegExp(L.anchor_forcing_pattern, "i").test(text) ||
+      new RegExp(L.anchor_native_pattern, "i").test(text);
+    var materialOk = true;
+    if (new RegExp(L.moving_material_pattern, "i").test(text) &&
+        new RegExp(L.static_desc_pattern, "i").test(text) &&
+        !new RegExp(L.motion_verb_pattern, "i").test(text)) materialOk = false;
+    if (materialOk && new RegExp(L.fast_cut_pattern, "i").test(text)) {
+      var stillRe = new RegExp(L.still_duration_pattern, "gi"), sm;
+      while ((sm = stillRe.exec(text)) !== null) {
+        var dur = parseFloat(sm[1] || sm[2]);
+        if (dur > 0.6) { materialOk = false; break; }
+      }
+    }
     var functional = {
       "negatives named as elements, not instructions": namedOk,
       "explicit end state + chained start state": chainOk,
-      "no empty aesthetic filler words": fillerOk
+      "no empty aesthetic filler words": fillerOk,
+      "composition anchor is the subject's own shape": anchorOk,
+      "material-motion rule (moving matter moves; fast-cut stills ≤0.6s)": materialOk
     };
     L.functional.forEach(function (name) {
       checks.push({ name: name, ok: !!functional[name] });
@@ -1386,8 +1401,9 @@
     var modelName = opts.model && E.dialects[opts.model]
       ? E.dialects[opts.model].display.split(" (")[0] : "any model";
     var idea = truncateWords(opts.idea, 90);
+    var lintMax = E.lint.checks.length + E.lint.functional.length;
     return "Turned one line into a shootable AI video prompt (" + before + " → " + after +
-      "/16 on the PromptForge checklist):\n\n“" + idea + "”\n\n" +
+      "/" + lintMax + " on the PromptForge checklist):\n\n“" + idea + "”\n\n" +
       "Track: " + track.name_en + " · Model: " + modelName + " · " + opts.aspect +
       " · " + opts.duration + "s\n\n" +
       "Polish yours free (runs in your browser, no key):\n" +

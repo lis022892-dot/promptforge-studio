@@ -38,6 +38,353 @@
     return "SNAP-" + String(offset + n).padStart(2, "0");
   }
 
+  function clone(x) { return JSON.parse(JSON.stringify(x)); }
+
+  // ---- action signature (port of character.make_action_signature) -------
+  // A face can stay identical while the *way of moving* drifts — viewers
+  // read that drift as a different, lifeless character. The signature
+  // pins the movement itself. The force sequence (where power starts)
+  // is overridable per character: ground-first suits most bodies, a
+  // swordsman leads with the wrist.
+  var SIGNATURE_FIELDS = ["centre_of_gravity", "force_sequence", "speed_curve",
+    "dominant_side", "breath_pattern", "settle_habit"];
+  var DEFAULT_SIGNATURE = {
+    centre_of_gravity: "low and grounded — weight carried in the hips, knees soft, never bolt-upright",
+    force_sequence: "ground first: feet -> hips -> torso -> limbs; power never starts in the arms or the head",
+    speed_curve: "gather slow, release fast, settle soft — speed always curves, never constant",
+    dominant_side: "right side leads; left side checks and balances",
+    breath_pattern: "breath drives the motion — inhale on the gather, exhale on the release, never held mid-action",
+    settle_habit: "every action settles the same way: exhale, shoulders drop, weight sinks back to centre, gaze lifts last"
+  };
+  var FORCE_PRESETS = {
+    ground: DEFAULT_SIGNATURE.force_sequence,
+    wrist: "wrist first: wrist -> forearm -> shoulder -> waist; the hand leads and the body follows a fraction behind, power never starts in the feet",
+    breath: "breath first: breath -> chest -> shoulders -> arms; every gesture rides an exhale and the inhale gathers it",
+    hips: "hips first: hips -> torso -> shoulders -> arms; the turn of the waist throws every gesture"
+  };
+
+  function makeActionSignature(overrides) {
+    var signature = clone(DEFAULT_SIGNATURE);
+    Object.keys(overrides || {}).forEach(function (key) {
+      if (SIGNATURE_FIELDS.indexOf(key) < 0) {
+        throw new Error("unknown action-signature field " + JSON.stringify(key) +
+          "; use one of " + SIGNATURE_FIELDS.join(", "));
+      }
+      var value = overrides[key];
+      if (typeof value !== "string" || !value.trim()) {
+        throw new Error("action-signature field " + JSON.stringify(key) + " must be a non-empty string");
+      }
+      signature[key] = value.trim();
+    });
+    return signature;
+  }
+
+  function signatureToText(signature) {
+    return SIGNATURE_FIELDS.map(function (k) {
+      return k.replace(/_/g, " ") + ": " + signature[k];
+    }).join("; ");
+  }
+
+  function resolveSignature(opts, cont) {
+    // A continuation inherits the previous segment's signature verbatim —
+    // the character must keep moving the same way across the seam.
+    if (cont && cont.actionSignature) return clone(cont.actionSignature);
+    var fs = opts.forceSequence || "ground";
+    var text;
+    if (fs === "custom") text = String(opts.forceSequenceText || "").trim() || FORCE_PRESETS.ground;
+    else text = FORCE_PRESETS[fs] || FORCE_PRESETS.ground;
+    return makeActionSignature({ force_sequence: text });
+  }
+
+  // ---- prop state chain --------------------------------------------------
+  // Props carry structured state (position / holder / condition) from
+  // shot to shot exactly like the character start_state/end_state chain:
+  // shot N+1 opens with the prop bit-identical to where shot N left it.
+  // A prop state may change only inside a shot, through a declared
+  // on-screen prop action — never across a cut. A fixed prop (the mug
+  // proof) holds one state for the whole film.
+  var PROP_ANCHOR = "its anchor spot in the scene, exactly where the hook beat placed it";
+  function propResting() {
+    return { prop: "P01", position: PROP_ANCHOR, holder: "none — resting untouched", condition: "untouched, exactly as placed" };
+  }
+  function propHeld() {
+    return { prop: "P01", position: "in C01's hand, raised clear of its anchor", holder: "C01", condition: "held steady, same grip and facing as when lifted" };
+  }
+  function propSettled() {
+    return { prop: "P01", position: PROP_ANCHOR, holder: "none — resting untouched", condition: "settled back at its anchor, untouched again" };
+  }
+
+  function propArc(E, fixed, contState) {
+    var names = ((E.grammar.beat_plans || {})["3"] || []).map(function (pl) { return pl[0]; });
+    if (!names.length) names = ["Hook", "Turn", "Payoff"];
+    var states = [];
+    var cur = contState ? clone(contState) : propResting();
+    names.forEach(function (name, i) {
+      var start = clone(cur), action, end;
+      var held = start.holder.indexOf("none") !== 0;
+      if (fixed) {
+        action = "none — the prop stays exactly where it rests; the camera and the eyelines do the moving";
+        end = clone(start);
+      } else if (name === "Hook") {
+        action = (i === 0 && !contState)
+          ? "introduced at its anchor and left resting"
+          : "none — already resting at its anchor from the previous segment";
+        end = clone(start);
+      } else if (name === "Detail" || name === "Turn" || name === "Escalation" || name === "Build") {
+        if (!held) {
+          action = "C01's hand closes on the prop and lifts it clear of its anchor";
+          end = propHeld();
+        } else {
+          action = "C01 turns the prop in the hand, grip unchanged";
+          end = { prop: "P01", position: propHeld().position, holder: "C01", condition: "turned in the hand, same grip, facing the light" };
+        }
+      } else if (name === "Payoff" || name === "Button" || name === "Callback") {
+        if (held) {
+          action = "the prop is set back down at its anchor and released";
+          end = propSettled();
+        } else {
+          action = "none — the prop rests at its anchor while the moment lands around it";
+          end = clone(start);
+        }
+      } else {
+        action = "none — the prop holds its state while the beat plays";
+        end = clone(start);
+      }
+      states.push({ start: start, end: end, action: action });
+      cur = end;
+    });
+    return states;
+  }
+
+  function propLockLine(p, i) {
+    var st = p.prop.states[i].start;
+    if (p.prop.fixed) {
+      return "Prop lock @P01: " + p.prop.label +
+        " — fixed at its anchor in every shot, same position, same facing, untouched; hands stay clear of it.";
+    }
+    if (st.holder.indexOf("none") === 0) {
+      return "Prop lock @P01: " + p.prop.label + " rests at its anchor, untouched, " +
+        (i === 0 ? "exactly as placed in the opening frame." : "same position and facing as the previous shot.");
+    }
+    return "Prop lock @P01: " + p.prop.label +
+      " stays in C01's hand, same grip and facing as the previous shot.";
+  }
+
+  function filmPropLockLine(p) {
+    if (p.prop.fixed) return propLockLine(p, 0);
+    return "Prop lock @P01: " + p.prop.label +
+      " — one prop, one anchor; its position changes only inside a shot, on camera, and every shot opens with the prop exactly where the previous shot left it.";
+  }
+
+  // ---- dance track ------------------------------------------------------
+  // A ninth track for dance videos: choreography counted in bars of
+  // eight, every cut landing on a musical accent, a dance action
+  // signature (weight through the hips, arms lagging the torso, turns
+  // on the ball of the foot), costume-motion lines and mechanics
+  // guardrails. The track/genre/rig are injected into E by
+  // ensureDance so the JS engine carries them even before the Python
+  // data sync lands them in engine.json.
+  var DANCE_STYLES = {
+    ballet: {
+      label_en: "Ballet-modern", label_zh: "优雅芭蕾现代舞",
+      defaultTempo: "slow",
+      music: "lyrical piano and strings in 3/4",
+      costume: "a flowing layered skirt over a fitted bodice; the skirt lifts on each turn and settles a fraction after the body, the hem tracing the arc of the leg",
+      signature: {
+        centre_of_gravity: "weight rides low through the hips; every shift travels hip-first and the upper body answers",
+        force_sequence: "hips first: hips -> torso -> arms -> fingertips; the arms arrive a fraction after the torso and that lag is the line",
+        speed_curve: "long glides between quick accents; turns gather slowly and resolve in one clean arrival",
+        dominant_side: "the right leg leads the traveling steps; the left arm carries the long line",
+        breath_pattern: "breath marks the phrase ends: the inhale gathers the body, the exhale releases the line",
+        settle_habit: "each phrase settles into a held line for one full count before the next begins"
+      },
+      phrases: [
+        "opening phrase: weight settles through the hips, arms unfold from the sternum into a long line, first slow turn on the ball of the foot",
+        "build phrase: traveling steps carry her across the frame, the skirt catching air, arms lagging the torso by half a beat",
+        "accent phrase: the turn resolves into a held line exactly on the downbeat, chin lifted, gaze steady"
+      ]
+    },
+    classical: {
+      label_en: "Classical Chinese dance", label_zh: "中国古典舞",
+      defaultTempo: "slow",
+      music: "guqin and soft strings, unhurried and spacious",
+      costume: "a silk costume with long water sleeves; the sleeves trail in arcs behind every arm movement and settle like slow water",
+      signature: {
+        centre_of_gravity: "weight sinks through the waist; the torso spirals from the waist and the limbs follow the spiral",
+        force_sequence: "waist first: waist -> torso -> shoulders -> sleeves; the sleeve tips arrive last and draw the curve",
+        speed_curve: "movement gathers and releases like breath; stillness inside the motion, accents soft and round",
+        dominant_side: "the left hand leads the sleeve work; the gaze follows the leading hand",
+        breath_pattern: "breath leads every phrase: the inhale lifts the chest, the exhale pours the sleeves out",
+        settle_habit: "each phrase settles into a curved held shape, sleeves still drifting for one count after the body stops"
+      },
+      phrases: [
+        "opening phrase: the waist turns first, one water sleeve pours out in a long arc, gaze following the fingertips",
+        "build phrase: small gliding steps under a turning torso, both sleeves circling, the body spiraling through the waist",
+        "accent phrase: the sleeves settle into a held curve on the downbeat, chin lowered, one hand at the brow"
+      ]
+    },
+    kpop: {
+      label_en: "K-pop stage", label_zh: "K-pop 舞台舞",
+      defaultTempo: "fast",
+      music: "a driving pop stage track with a hard downbeat",
+      costume: "a fitted stage outfit with fringe and sequin detail; fringe snaps on every accent and the sequins catch the light as she turns",
+      signature: {
+        centre_of_gravity: "weight stays springy through the knees; isolations stack chest over hips in clean layers",
+        force_sequence: "hips first: hips -> chest -> shoulders -> arms; each layer hits its accent a fraction after the one below",
+        speed_curve: "sharp hits on the accents, clean freezes between; no movement drifts off the beat",
+        dominant_side: "the right shoulder leads the isolations; the head snaps last on every accent",
+        breath_pattern: "breath stays short and controlled; the exhale lands with each hit",
+        settle_habit: "each phrase locks into a freeze for one count, gaze straight into the lens"
+      },
+      phrases: [
+        "opening phrase: chest isolations stack over the hips, arms slicing clean lines, hair swinging with the turns",
+        "build phrase: traveling steps with shoulder hits on every accent, a hair flip exactly on the downbeat",
+        "accent phrase: the final hit locks into a freeze on the downbeat, gaze into the lens, fringe still swinging"
+      ]
+    },
+    latin: {
+      label_en: "Latin", label_zh: "拉丁舞",
+      defaultTempo: "mid",
+      music: "Latin percussion and piano montuno, syncopated and warm",
+      costume: "a ruffled skirt that flares wide on every spin and snaps back as the hips settle; the hem keeps the rhythm visible",
+      signature: {
+        centre_of_gravity: "weight rolls through the hips in a figure-eight; the ribcage answers a fraction behind",
+        force_sequence: "hips first: hips -> ribs -> shoulders -> arms; the arms frame the hip work and arrive last",
+        speed_curve: "staccato footwork under a rolling hip line; spins gather fast and stop dead on the accent",
+        dominant_side: "the left hip leads the figure-eight; the right arm carries the frame",
+        breath_pattern: "breath rides the syncopation: quick inhales on the off-beats, the exhale on the settle",
+        settle_habit: "each phrase settles with the hips completing the figure-eight, skirt still flaring for one count"
+      },
+      phrases: [
+        "opening phrase: the hips roll through a figure-eight, arms framing the line, one clean spin on the ball of the foot",
+        "build phrase: staccato traveling steps, the ruffled skirt flaring on each turn, head snapping to the new focus",
+        "accent phrase: the spin stops dead on the downbeat, hips settled, skirt snapping back into place"
+      ]
+    }
+  };
+
+  var DANCE_TEMPOS = {
+    slow: { label_en: "Slow / lyrical", label_zh: "慢板抒情",
+      feel: "a slow lyrical tempo, phrases breathing in long counts of eight" },
+    mid: { label_en: "Mid-tempo groove", label_zh: "中速律动",
+      feel: "a mid-tempo groove, one clear accent closing every bar of eight counts" },
+    fast: { label_en: "Fast / driving", label_zh: "快板推进",
+      feel: "a driving fast tempo, accents doubling up toward the final phrase" }
+  };
+
+  var DANCE_MOVES = {
+    Hook: "slow orbit around the dancer, already moving on frame one",
+    Turn: "low tracking shot gliding beside the traveling steps",
+    Payoff: "push-in to beauty close-up landing exactly on the musical accent"
+  };
+
+  var DANCE_MECHANICS = "Dance mechanics: turns pivot on the ball of the supporting foot, " +
+    "weight always travels over the standing leg, every arm line completes to the fingertips, " +
+    "hair and fabric lag the body by half a beat.";
+
+  var DANCE_GUARDRAILS = "complete limbs with correct anatomy, feet pointing along the leg line, " +
+    "hands with five natural fingers, no extra limbs, no fused or missing fingers, " +
+    "no reversed feet, no floating above the floor";
+
+  function ensureDance(E) {
+    if (!E || !E.tracks || !E.genres) return E;
+    if (!E.genres.dance) {
+      E.genres.dance = {
+        name: "dance", label_zh: "舞蹈", beauty: true,
+        camera_moves: [
+          "slow orbit around the dancer",
+          "low tracking shot gliding with the traveling steps",
+          "push-in to beauty close-up on the musical accent"
+        ],
+        ending: "the final held line, breath visible, fabric settling slowly around her",
+        flaws: "a loose strand of hair across the cheek, fabric creasing naturally at the waist, light catching the edge of the skirt",
+        mid: "the traveling steps widen, the skirt catching air on every turn, her gaze returning to the lens on the accent",
+        music: "lyrical piano and strings",
+        style: "soft stage light, shallow depth of field, clean backdrop",
+        style_exclusions: ["not a frozen mannequin pose", "not a fitness workout", "not a jump-cut montage"],
+        tags: "beat-synced dance | flowing fabric | held lines on musical accents"
+      };
+    }
+    if (E.genre_order && E.genre_order.indexOf("dance") < 0) E.genre_order.push("dance");
+    if (!E.tracks.some(function (t) { return t.id === "dance"; })) {
+      E.tracks.push({
+        id: "dance", genre: "dance", members: ["dance"],
+        name_en: "Dance", name_zh: "美女跳舞",
+        blurb_en: "Beat-synced choreography, flowing fabric, beauty close-ups on the accent.",
+        blurb_zh: "踩点编舞、裙摆飞扬、重拍推近特写。",
+        camera: "alexa", variant: "none",
+        examples: [
+          "a young woman in a flowing white skirt dances ballet-modern in soft window light",
+          "a dancer in a red silk costume performs classical Chinese dance with water sleeves",
+          "a K-pop stage dance in a neon-lit studio, sharp isolations on every accent"
+        ]
+      });
+    }
+    if (E.shotcard && E.shotcard.genre_rigs && !E.shotcard.genre_rigs.dance) {
+      E.shotcard.genre_rigs.dance = {
+        setting: "a clean studio stage with a soft seamless backdrop, the floor polished enough to hold a faint reflection",
+        key: "large soft key from frame-left, wrapping the dancer, gentle falloff toward the backdrop",
+        points: ["one warm practical glow at the backdrop edge", "a low rim light tracing the hair and the skirt edge"],
+        defects: ["light", "focus"],
+        shot: "full-body wide, 50mm, eye level, slow orbit",
+        style: "85mm"
+      };
+    }
+    if (E.grammar) {
+      if (E.grammar.situations && !E.grammar.situations.dance) {
+        E.grammar.situations.dance = "one dancer, one piece of music, three phrases — the choreography is the story; every cut lands on an accent and the fabric carries the motion between shots";
+      }
+      if (E.grammar.suggestions && !E.grammar.suggestions.dance) {
+        E.grammar.suggestions.dance = [
+          "a second phrase at a faster tempo, same costume, wider traveling steps",
+          "a close-up verse where hands and face carry the phrase",
+          "a final pose held as the music resolves, fabric settling slowly"
+        ];
+      }
+    }
+    return E;
+  }
+
+  // Style/tempo resolution: a continuation inherits the previous
+  // segment's dance identity and bar count verbatim, like the
+  // character lock; a fresh segment takes the UI selection.
+  function resolveDance(opts, cont) {
+    var styleId = (cont && cont.dance && cont.dance.style) ||
+      (DANCE_STYLES[opts.danceStyle] ? opts.danceStyle : "ballet");
+    var style = DANCE_STYLES[styleId];
+    var tempoId = (cont && cont.dance && cont.dance.tempo) ||
+      (DANCE_TEMPOS[opts.tempo] ? opts.tempo : style.defaultTempo);
+    return {
+      style: styleId, style_label: style.label_en, style_label_zh: style.label_zh,
+      tempo: tempoId, tempo_feel: DANCE_TEMPOS[tempoId].feel,
+      music: style.music, costume: style.costume,
+      phrases: style.phrases.slice(),
+      bar_offset: cont ? (cont.danceBars || 0) : 0,
+      bars: 3
+    };
+  }
+
+  function danceSignature(opts, dance) {
+    var sig = makeActionSignature(DANCE_STYLES[dance.style].signature);
+    var fs = opts.forceSequence;
+    if (fs && fs !== "ground" && FORCE_PRESETS[fs]) sig.force_sequence = FORCE_PRESETS[fs];
+    else if (fs === "custom") {
+      var text = String(opts.forceSequenceText || "").trim();
+      if (text) sig.force_sequence = text;
+    }
+    return sig;
+  }
+
+  function danceLines(p) {
+    if (!p.dance) return [];
+    return [
+      "Dance: " + p.dance.style_label + " — " + p.dance.tempo_feel +
+        ". Choreography is counted in bars of eight; every cut lands on a musical accent.",
+      "Costume in motion: " + p.dance.costume + ".",
+      DANCE_MECHANICS
+    ];
+  }
+
   function beats(E, genre, duration, idea, cont) {
     var g = E.genres[genre];
     var r = beatRanges(duration);
@@ -76,6 +423,7 @@
   }
 
   function buildParts(E, opts) {
+    ensureDance(E);
     var track = E.tracks.find(function (t) { return t.id === opts.trackId; }) || E.tracks[0];
     var genre = E.genres[opts.genre] ? opts.genre : track.genre;
     var g = E.genres[genre];
@@ -140,6 +488,39 @@
       return { family: fam, label: cat.label, sentences: cat.sentences.slice(0, 2) };
     });
 
+    // Dance identity: style + tempo + bar count, inherited verbatim
+    // by continuations. A fresh dance segment moves with the dance
+    // signature (hips-led, arms lagging); an explicit force-sequence
+    // choice still overrides its force_sequence field.
+    var dance = genre === "dance" ? resolveDance(opts, cont) : null;
+
+    // Action signature: how this character moves, pinned next to the
+    // face lock. Force sequence overridable per character.
+    var signature = (dance && !cont) ? danceSignature(opts, dance) : resolveSignature(opts, cont);
+
+    var beatList = beats(E, genre, opts.duration, opts.idea, opts._cont || null);
+    if (dance) {
+      beatList = beatList.map(function (b, i) {
+        return b + " Choreography (bar " + (dance.bar_offset + i + 1) + ", counts 1-8): " +
+          dance.phrases[i] + "; " +
+          (i < beatList.length - 1
+            ? "the cut lands on the musical accent at the bar line."
+            : "the final accent holds the line into the end state.");
+      });
+    }
+
+    // Prop lock: one signature prop with a structured state chain.
+    // A continuation inherits the previous segment's prop lock and its
+    // final prop state verbatim, exactly like the character lock.
+    var propLabel = (cont && cont.propLock && cont.propLock.label) ||
+      String(opts.prop || "").trim() || "the signature prop";
+    var propFixed = (cont && cont.propLock) ? !!cont.propLock.fixed : !!opts.propFixed;
+    var prop = {
+      label: propLabel,
+      fixed: propFixed,
+      states: propArc(E, propFixed, cont ? cont.propState : null)
+    };
+
     return {
       idea: opts.idea,
       track: track,
@@ -153,6 +534,9 @@
       scene: C.scene,
       lights: lights,
       character_lock: characterLock,
+      action_signature: signature,
+      signature_line: "Action signature: " + signatureToText(signature) + ".",
+      prop: prop,
       reference_frame: referenceFrame,
       defects: defects,
       camera_anchor: E.cameras[cameraName],
@@ -166,12 +550,18 @@
       reference_scope: character ? C.reference_scope : null,
       camera_motion: variant === "pov" ? C.camera_motion_pov : C.camera_motion,
       camera_imperfections: C.camera_imperfections,
-      beats: beats(E, genre, opts.duration, opts.idea, opts._cont || null),
+      beats: beatList,
       beat_ranges: beatRanges(opts.duration).map(function (r) { return r[0] + "-" + r[1] + "s"; }),
       audio: C.audio,
+      audio_line: dance
+        ? "Audio: " + dance.music + " at " + dance.tempo_feel +
+          "; movement accents land on the beat, breath and fabric audible under the music — production audio carries the room, no spoken dialogue."
+        : "Audio: " + C.audio + ". No score, no dialogue unless scripted.",
+      dance: dance,
       exclusions: g.style_exclusions.slice(),
       quality: C.quality,
-      guardrails: g.beauty ? C.guardrails + "; " + C.beauty_guardrails : C.guardrails,
+      guardrails: (g.beauty ? C.guardrails + "; " + C.beauty_guardrails : C.guardrails) +
+        (dance ? "; " + DANCE_GUARDRAILS : ""),
       post_note: E.shotcard.post_note
     };
   }
@@ -203,16 +593,19 @@
       p.frame + ".",
       "Core theme: " + p.tags + ".",
       "Character & scene: " + p.who + ". Small true details kept: " + p.flaws + ". " + p.scene,
+      p.signature_line,
+      filmPropLockLine(p)
+    ].concat(danceLines(p)).concat([
       lightLine(p),
       defectLine(p)
-    ].concat(extraLines(p)).concat([
+    ]).concat(extraLines(p)).concat([
       "Atmosphere & quality: " + p.camera_anchor + ". " + p.grade,
       "Colour palette: " + p.colour_palette + ".",
       "Style reference: " + p.style_reference + ".",
       "Camera rules: " + p.camera_motion + ". Camera imperfections kept in, not polished out: " + p.camera_imperfections + ".",
       "Storyboard:"
     ]).concat(p.beats.map(function (b) { return "  " + b; })).concat([
-      "Audio: " + p.audio + ". No score, no dialogue unless scripted.",
+      p.audio_line,
       "Subtitles & language: no burned-in subtitles, no on-screen text; spoken lines, if any, in the scene’s natural language.",
       "Style exclusions: " + p.exclusions.join(", ") + ".",
       "Quality: " + p.quality + ".",
@@ -229,15 +622,18 @@
       p.frame + " — single shot " + (i + 1) + " of " + p.beats.length + ".",
       "Core theme: " + p.tags + ".",
       "Character & scene: " + p.who + ". Small true details kept: " + p.flaws + ". " + p.scene,
+      p.signature_line,
+      propLockLine(p, i)
+    ].concat(danceLines(p)).concat([
       lightLine(p),
       defectLine(p)
-    ].concat(extraLines(p)).concat([
+    ]).concat(extraLines(p)).concat([
       "Atmosphere & quality: " + p.camera_anchor + ". " + p.grade,
       "Colour palette: " + p.colour_palette + ".",
       "Style reference: " + p.style_reference + ".",
       "Camera rules: " + p.camera_motion + ". Camera imperfections kept in, not polished out: " + p.camera_imperfections + ".",
       "Shot " + (i + 1) + " (" + p.beat_ranges[i] + "): " + beatBody,
-      "Audio: " + p.audio + ". No score, no dialogue unless scripted.",
+      p.audio_line,
       "Subtitles & language: no burned-in subtitles, no on-screen text; spoken lines, if any, in the scene’s natural language.",
       "Style exclusions: " + p.exclusions.join(", ") + ".",
       "Quality: " + p.quality + ".",
@@ -452,6 +848,55 @@
     return d;
   }
 
+  // ---- asset_refs consistency -------------------------------------------
+  // Every asset a shot names — in its prompt, its state chain, its cut
+  // contract or its prop states — must appear in asset_refs. The mug
+  // sample shipped shot 2 naming P01 in its cut contract while
+  // asset_refs omitted it; this validator exists so that bug class is
+  // caught mechanically, and generation derives asset_refs from the
+  // same function so the two cannot drift.
+  function namedAssetIds(shot) {
+    var text = (shot.visual_prompt || "") + "\n" + JSON.stringify({
+      start_state: shot.start_state, end_state: shot.end_state,
+      cut_point: shot.cut_point, verb_task: shot.verb_task,
+      start_prop_state: shot.start_prop_state, end_prop_state: shot.end_prop_state
+    });
+    var named = [];
+    if (/\bC01\b/.test(text) || /character/i.test(shot.visual_prompt || "")) named.push("C01");
+    if (/\bS01\b/.test(text) || /light list:|setting:/i.test(shot.visual_prompt || "")) named.push("S01");
+    if (/\bP01\b/.test(text) || shot.start_prop_state || shot.end_prop_state) named.push("P01");
+    return named;
+  }
+
+  function validateAssetRefs(board) {
+    var problems = [];
+    var known = (board.assets || []).map(function (a) { return a.id; });
+    (board.shots || []).forEach(function (s, i) {
+      var refs = s.asset_refs || [];
+      namedAssetIds(s).forEach(function (id) {
+        if (refs.indexOf(id) < 0) {
+          problems.push("shot " + (i + 1) + ": asset_refs misses " + id +
+            " — the shot names it in its prompt/state but does not reference it");
+        }
+      });
+      refs.forEach(function (id) {
+        if (known.length && known.indexOf(id) < 0) {
+          problems.push("shot " + (i + 1) + ": asset_refs lists unknown asset " + id);
+        }
+      });
+    });
+    return problems;
+  }
+
+  function propStateDiff(a, b) {
+    if (!a || !b) return ["state"];
+    var diff = [];
+    ["position", "holder", "condition"].forEach(function (k) {
+      if (a[k] !== b[k]) diff.push(k);
+    });
+    return diff;
+  }
+
   function validateGrammar(board) {
     var problems = [];
     var shots = board.shots;
@@ -502,7 +947,60 @@
       if (Math.max(a, b, c) <= Math.min(a, b, c) * 1.15)
         problems.push("shots " + (m + 1) + "-" + (m + 3) + ": near-equal durations (" + a + "s/" + b + "s/" + c + "s) — metronome pacing");
     }
-    return problems;
+    // Prop state chain: the prop opens every shot exactly where the
+    // previous shot left it; state changes happen only inside a shot,
+    // through a declared on-screen prop action.
+    shots.forEach(function (s, i) {
+      if (!s.start_prop_state || !s.end_prop_state) return;
+      var inDiff = propStateDiff(s.start_prop_state, s.end_prop_state);
+      if (inDiff.length && (!s.prop_action || /^none\b/.test(s.prop_action))) {
+        problems.push("shot " + (i + 1) + ": prop state changes (" + inDiff.join("/") +
+          ") with no on-screen prop action — the change must be shown, not implied");
+      }
+      if (s.cut_point && s.cut_point.prop_state &&
+          JSON.stringify(s.cut_point.prop_state) !== JSON.stringify(s.end_prop_state)) {
+        problems.push("shot " + (i + 1) + ": cut_point.prop_state disagrees with end_prop_state — the cut contract must carry the chained state");
+      }
+      if (board.prop_lock && board.prop_lock.fixed &&
+          JSON.stringify(s.start_prop_state) !== JSON.stringify(shots[0].start_prop_state)) {
+        problems.push("shot " + (i + 1) + ": fixed prop moved — a locked prop holds one state for the whole film");
+      }
+      if (i > 0 && shots[i - 1].end_prop_state) {
+        var seamDiff = propStateDiff(shots[i - 1].end_prop_state, s.start_prop_state);
+        if (seamDiff.length) {
+          problems.push("seam " + i + "->" + (i + 1) + ": prop state changes across the cut (" +
+            seamDiff.join("/") + ") — a prop cannot teleport or change hands without an on-screen action");
+        }
+      }
+    });
+    // Dance grammar: every shot carries a choreography phrase, bars
+    // advance one per shot, and every cut lands exactly on its
+    // musical accent; the peak shot's camera arrives with the
+    // downbeat.
+    if (board.genre === "dance" || board.dance) {
+      shots.forEach(function (s, i) {
+        if (!s.choreography || !s.choreography.phrase) {
+          problems.push("shot " + (i + 1) + ": dance shot carries no choreography phrase");
+        }
+        var acc = s.cut_point && s.cut_point.musical_accent;
+        if (!acc) {
+          problems.push("shot " + (i + 1) + ": dance cut carries no musical accent — dance cuts land on accents");
+        } else if (Math.abs(acc.time_s - s.end) > 0.05) {
+          problems.push("shot " + (i + 1) + ": cut misses the musical accent (accent at " +
+            acc.time_s + "s, shot ends at " + s.end + "s)");
+        }
+        if (i > 0 && s.choreography && shots[i - 1].choreography &&
+            s.choreography.bar !== shots[i - 1].choreography.bar + 1) {
+          problems.push("seam " + i + "->" + (i + 1) + ": choreography bars do not advance by one (" +
+            shots[i - 1].choreography.bar + " -> " + s.choreography.bar + ")");
+        }
+      });
+      var peakShot = shots.reduce(function (a, b) { return b.energy > a.energy ? b : a; }, shots[0]);
+      if (peakShot && !/accent/i.test(peakShot.camera_move || "")) {
+        problems.push("dance peak shot camera does not land on the accent — the beauty close-up push-in must arrive with the downbeat");
+      }
+    }
+    return problems.concat(validateAssetRefs(board));
   }
 
   function endState(E, beatName, i, pct) {
@@ -550,7 +1048,12 @@
       characterLock: (prev.studio && (prev.studio.character_lock || prev.studio.character)) ||
         ((prev.assets || []).filter(function (a) { return a.id === "C01"; })[0] || {}).label ||
         (prev.studio && prev.studio.idea) || "",
-      lights: prev.lights || null
+      lights: prev.lights || null,
+      propState: last.end_prop_state ? clone(last.end_prop_state) : null,
+      propLock: prev.prop_lock ? clone(prev.prop_lock) : null,
+      actionSignature: prev.action_signature ? clone(prev.action_signature) : null,
+      dance: prev.dance ? { style: prev.dance.style, tempo: prev.dance.tempo } : null,
+      danceBars: prev.dance ? (prev.dance.bars || 0) : 0
     };
   }
 
@@ -589,6 +1092,29 @@
     if (prev.lights && board.lights && timeSkip && board.lights.key !== prev.lights.key) {
       problems.push("segment seam: time skip moved the key light — same world must keep its light direction");
     }
+    if (prevLast.end_prop_state && board.shots[0].start_prop_state &&
+        JSON.stringify(board.shots[0].start_prop_state) !== JSON.stringify(prevLast.end_prop_state)) {
+      problems.push("segment seam: prop state teleports across the segment seam — the next segment must open with the prop exactly where the previous segment left it");
+    }
+    if (prev.prop_lock && board.prop_lock &&
+        (board.prop_lock.label !== prev.prop_lock.label || !!board.prop_lock.fixed !== !!prev.prop_lock.fixed)) {
+      problems.push("segment seam: prop lock changed — the continuation would swap or unlock the prop");
+    }
+    if (prev.action_signature && board.action_signature &&
+        JSON.stringify(board.action_signature) !== JSON.stringify(prev.action_signature)) {
+      problems.push("segment seam: action signature changed — the character would start moving like someone else");
+    }
+    if (prev.dance && board.dance) {
+      if (board.dance.style !== prev.dance.style || board.dance.tempo !== prev.dance.tempo) {
+        problems.push("segment seam: dance style/tempo changed — the continuation would switch choreography mid-song");
+      }
+      var prevBar = prevLast.choreography && prevLast.choreography.bar;
+      var nextBar = board.shots[0].choreography && board.shots[0].choreography.bar;
+      if (prevBar && nextBar && nextBar !== prevBar + 1) {
+        problems.push("segment seam: choreography bars break across the seam (" + prevBar +
+          " -> " + nextBar + ") — the count must continue");
+      }
+    }
     return problems;
   }
 
@@ -621,8 +1147,9 @@
       var size = G.size_bands[band];
       var az = pickAzimuth(G, prevBand, prevAz, band);
       var move = G.beat_moves[beatName];
+      if (p.dance && DANCE_MOVES[beatName]) move = DANCE_MOVES[beatName];
       var camera = G.size_labels[size] + " (" + G.size_lens[size] + "), " + move;
-      if ((beatName === "Hook" || beatName === "Turn" || beatName === "Escalation") && g.camera_moves.length) {
+      if (!p.dance && (beatName === "Hook" || beatName === "Turn" || beatName === "Escalation") && g.camera_moves.length) {
         camera += "; genre signature: " + g.camera_moves[flavorIdx % g.camera_moves.length];
         flavorIdx++;
       }
@@ -643,8 +1170,7 @@
           action_overlap_pct: 70,
           overlap_rule: "both segments contain the full action (60-80% shared phase); the cut takes the shared phase, no frame repeated or skipped",
           size_jump: jump >= 3 ? "impact" : jump === 2 ? "burst" : jump < 0 ? "settle" : "default",
-          prop_state: { prop: "P01", holder: "C01",
-            orientation: "unchanged across the cut — same hand, same facing; only an insert may show a handoff" },
+          prop_state: clone(p.prop.states[i].end),
           next_viewpoint: G.size_labels[G.size_bands[nextBand]] + " from " + (nextAz >= 0 ? "+" : "") + nextAz + " degrees — the answering viewpoint, same side of the axis",
           resume_point: action + " resumes at " + pct + "% from the new viewpoint and completes there"
         };
@@ -656,10 +1182,19 @@
           action_overlap_pct: 70,
           overlap_rule: "both segments contain the full action (60-80% shared phase); the cut takes the shared phase, no frame repeated or skipped",
           size_jump: "segment_bridge",
-          prop_state: { prop: "P01", holder: "C01",
-            orientation: "unchanged across the cut — same hand, same facing; only an insert may show a handoff" },
+          prop_state: clone(p.prop.states[i].end),
           next_viewpoint: "the opening viewpoint of the next segment — a different angle on the same action",
           resume_point: "the next segment opens mid-action and completes " + action + " from its opening viewpoint"
+        };
+      }
+      if (p.dance) {
+        // Dance cuts land on musical accents: the accent time is the
+        // shot's end time, so the cut and the downbeat are one event.
+        cut.musical_accent = {
+          bar: p.dance.bar_offset + i + 1, count: 8, time_s: end,
+          description: i < plan.length - 1
+            ? "the phrase resolves on the downbeat and the cut lands with it"
+            : "final accent — the held line lands on the downbeat and carries into the next segment"
         };
       }
       var endSt = endState(E, beatName, i, pct);
@@ -706,9 +1241,12 @@
           ? p.dialogue_lines.join(" ")
           : "[" + beatName + "] Narration for: " + title,
         note: notes[beatName] || "",
-        asset_refs: ["C01", "S01"].concat(["Hook", "Detail", "Payoff"].indexOf(beatName) >= 0 ? ["P01"] : []),
+        asset_refs: [], // derived below from namedAssetIds — generation and validation share one rule
         start_state: startSt,
         end_state: endSt,
+        start_prop_state: clone(p.prop.states[i].start),
+        end_prop_state: clone(p.prop.states[i].end),
+        prop_action: p.prop.states[i].action,
         cut_point: cut,
         start_snapshot_id: snap(snapOffset, i),
         end_snapshot_id: snap(snapOffset, i + 1),
@@ -735,6 +1273,17 @@
         is_insert: isInsert,
         is_reaction: isReaction
       });
+      shots[shots.length - 1].asset_refs = namedAssetIds(shots[shots.length - 1]);
+      if (p.dance) {
+        var dshot = shots[shots.length - 1];
+        dshot.choreography = {
+          style: p.dance.style, tempo: p.dance.tempo,
+          bar: p.dance.bar_offset + i + 1, counts: "1-8",
+          phrase: p.dance.phrases[i], accent_time_s: end
+        };
+        dshot.cut_reason = "rhythm";
+        dshot.rhythm = p.dance.tempo_feel + "; accent on count 8";
+      }
       prevEnd = endSt;
       prevBand = band; prevAz = az; prevBeat = beatName;
       cursor = end;
@@ -753,8 +1302,12 @@
       assets: (cont && cont.assets) || [
         { id: "C01", type: "character", label: subject },
         { id: "S01", type: "scene", label: p.genre + " setting — " + g.style },
-        { id: "P01", type: "prop", label: "signature prop introduced in the hook beat, tied to: " + title }
+        { id: "P01", type: "prop", label: p.prop.label === "the signature prop"
+          ? "signature prop introduced in the hook beat, tied to: " + title
+          : p.prop.label }
       ],
+      prop_lock: { prop: "P01", label: p.prop.label, fixed: p.prop.fixed },
+      action_signature: clone(p.action_signature),
       axis: axis,
       spare_insert: {
         description: "1.5s detail of @P01 in @C01's hands, same light as the master — render only if a seam fails QC; an insert legally absorbs a mismatch",
@@ -778,6 +1331,14 @@
       shots: shots
     };
     board.lights = p.lights;
+    if (p.dance) {
+      board.dance = {
+        style: p.dance.style, style_label: p.dance.style_label,
+        tempo: p.dance.tempo, tempo_feel: p.dance.tempo_feel,
+        music: p.dance.music, bars: p.dance.bar_offset + p.dance.bars
+      };
+      board.music_direction = p.dance.music + " — " + p.dance.tempo_feel;
+    }
     board.studio = {
       track: p.track.id,
       model: opts.model || "generic",
@@ -785,6 +1346,12 @@
       idea: opts.idea,
       character: p.character,
       character_lock: p.character_lock,
+      force_sequence: opts.forceSequence || "ground",
+      force_sequence_text: p.action_signature.force_sequence,
+      prop: p.prop.label === "the signature prop" ? "" : p.prop.label,
+      prop_fixed: p.prop.fixed,
+      dance_style: p.dance ? p.dance.style : null,
+      tempo: p.dance ? p.dance.tempo : null,
       prompt_text: buildPromptText(p)
     };
     if (cont) {
@@ -799,8 +1366,13 @@
         inherited: ["assets C01/S01/P01", "axis + travel direction",
           "end state of the previous segment (verbatim)", "genre + style",
           "character lock @C01 (verbatim)", "light list (verbatim, key direction kept across time skips)",
+          "prop lock @P01 + prop state chain (verbatim)", "action signature (verbatim)",
           "reference frame: previous segment's final frame as image input"]
       };
+      if (p.dance) {
+        board.continuity.inherited.push(
+          "dance style + tempo + bar count (verbatim; bars continue, accents keep landing on cuts)");
+      }
     }
     board.grammar = { version: "storyboard-grammar v2", problems: validateGrammar(board) };
     if (cont && opts.prevBoard) {
@@ -826,7 +1398,9 @@
   function build(E, opts) {
     opts = Object.assign({
       idea: "", trackId: "healing", genre: null, model: "seedance",
-      aspect: "16:9", duration: 10, variant: null, dialogue: "", character: ""
+      aspect: "16:9", duration: 10, variant: null, dialogue: "", character: "",
+      forceSequence: "ground", forceSequenceText: "", prop: "", propFixed: false,
+      danceStyle: "ballet", tempo: ""
     }, opts);
     opts.idea = String(opts.idea || "").replace(/\s+/g, " ").trim() || "a quiet moment by the sea";
     if (opts.prevBoard) {
@@ -891,7 +1465,18 @@
     negativeFieldText: negativeFieldText,
     shareText: shareText,
     truncateWords: truncateWords,
-    beatRanges: beatRanges
+    beatRanges: beatRanges,
+    makeActionSignature: makeActionSignature,
+    signatureToText: signatureToText,
+    forcePresets: FORCE_PRESETS,
+    signatureFields: SIGNATURE_FIELDS,
+    namedAssetIds: namedAssetIds,
+    validateAssetRefs: validateAssetRefs,
+    validateGrammar: validateGrammar,
+    propLockLine: propLockLine,
+    ensureDance: ensureDance,
+    danceStyles: DANCE_STYLES,
+    danceTempos: DANCE_TEMPOS
   };
 
   if (typeof module !== "undefined" && module.exports) module.exports = PF;

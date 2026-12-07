@@ -278,3 +278,33 @@ section.info{scroll-margin-top:84px}
 .handoff .steps { margin: 14px 0 4px; padding-left: 20px; color: var(--muted); font-size: 13.5px; line-height: 1.65; }
 .handoff .steps li { margin: 3px 0; }
 .handoff #handoffCopied { display: block; margin-top: 8px; min-height: 18px; }
+
+/* v1.5 controls: force sequence, prop lock, dance options */
+select,input[type=password]{width:100%;background:var(--bg-2);border:1px solid var(--line);border-radius:var(--r-m);color:var(--ink);font-family:var(--sans);font-size:15px;padding:var(--s4);transition:border-color .16s var(--ease),box-shadow .16s var(--ease);appearance:none}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23c8b8a8' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:38px}
+input[type=password]::placeholder{color:var(--ink-3)}
+select:focus,input[type=password]:focus{outline:none;border-color:var(--ember);box-shadow:0 0 0 3px oklch(0.76 0.155 62 / .22)}
+.checkrow{display:flex;gap:10px;align-items:center;margin-top:12px;font-size:13.5px;color:var(--ink-2);cursor:pointer}
+.checkrow input{width:20px;height:20px;accent-color:var(--ember);flex:none}
+
+/* generation front door */
+.genkeyrow{display:flex;gap:var(--s2);flex-wrap:wrap;align-items:stretch}
+.genkeyrow input{flex:1 1 220px;min-width:0}
+.genkeyrow .btn{min-height:48px}
+.genseg{border-top:1px solid var(--line);padding:var(--s4) 0}
+.genseg:first-of-type{border-top:none}
+.genseghead b{font-size:14px;color:var(--ink)}
+.gennote{margin-top:6px}
+.genactions{display:flex;gap:var(--s2);flex-wrap:wrap;align-items:center;margin-top:10px}
+.genbtn{min-height:48px;padding:12px 22px;font-size:14px}
+.genbtn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.gencancel{min-height:48px}
+.genstatus{font-size:13.5px;color:var(--ink-2);margin-top:10px;min-height:20px}
+.genvid{width:100%;border-radius:var(--r-m);margin-top:10px;background:#000}
+.gencard .chip{min-height:40px}
+@media(max-width:640px){
+  .genkeyrow .btn{flex:1 1 100%}
+  .genbtn{flex:1 1 100%}
+  select,input[type=password]{min-height:48px}
+  .checkrow{min-height:44px}
+}

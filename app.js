@@ -4,6 +4,8 @@
   "use strict";
   var E = window.PF_ENGINE;
   var PF = window.PFEngine;
+  var GEN = window.PFGenerate;
+  PF.ensureDance(E); // 9th track (dance) rides in the JS engine until the data sync lands it
 
   var I18N = {
     en: {
@@ -12,7 +14,7 @@
       sub: "Pick a track, write a rough direction, and the engine rebuilds it as a five-stage production prompt — named lights before imperfections, a snapshot chain across beats, 33–33–50% action cut points, and guardrails — then scores it against a 16-point checklist and checks it against your target model's documented limits.",
       proof1: "checklist score, verified by tests",
       proof2: "Seedance · Kling · Veo · Sora dialects",
-      proof3: "runs locally, nothing uploaded",
+      proof3: "polishing needs no key, runs locally",
       scJump: "See real films made with these prompts",
       scTitle: "Made with PromptForge",
       scSub: "Real films generated from prompts built with this engine, then stitched and finished under the Forge workflow. Every number below was measured on the delivered file — seam deviation by scene detection, loudness by two-pass measurement. Pick one and run its exact one-line idea through the polisher above.",
@@ -27,8 +29,26 @@
       charPh: "e.g. long black ponytail, cream cardigan, silver stud earring",
       dlgLabel: "Dialogue line (optional) — spoken on camera, lip-synced",
       dlgPh: "e.g. This mic costs less than lunch.",
+      fsLabel: "Force sequence — where movement power starts",
+      fsGround: "Ground first (feet → hips → torso → limbs)",
+      fsWrist: "Wrist first (swordsman — hand leads)",
+      fsBreath: "Breath first (gestures ride the exhale)",
+      fsHips: "Hips first (the waist throws every gesture)",
+      propLabel: "Signature prop @P01 (optional) — position-locked across shots",
+      propPh: "e.g. red mug on the table corner, handle toward her",
+      propFixed: "Prop stays fixed — never touched, same spot in every shot",
+      danceStyleLabel: "Dance style",
+      dsBallet: "Ballet-modern — flowing skirt, long lines",
+      dsClassical: "Classical Chinese — water sleeves, waist-led spirals",
+      dsKpop: "K-pop stage — sharp isolations, accent hits",
+      dsLatin: "Latin — hip figure-eights, ruffle flare",
+      tempoLabel: "Tempo — cuts land on the accents",
+      tempoAuto: "Style default",
+      tempoSlow: "Slow / lyrical",
+      tempoMid: "Mid-tempo groove",
+      tempoFast: "Fast / driving",
       go: "Polish my prompt",
-      localNote: "local run · nothing uploaded · no API key",
+      localNote: "polishing runs locally · nothing uploaded · no key needed",
       warnTitle: "Model-target warnings",
       outTitle: "Polished prompt — paste it into your generator",
       copy: "Copy prompt",
@@ -64,6 +84,8 @@
       seamLock: "character lock @C01 inherited",
       seamLight: "light inherited",
       seamAxis: "axis inherited",
+      seamProp: "prop lock @P01 + state chain inherited",
+      seamDance: "dance style, tempo and bar count inherited",
       seamRef: "Generate this segment image-to-video from the previous segment's final frame",
       seamBad: "Seam problem",
       seamLink: "seam",
@@ -89,6 +111,36 @@
       moveLabel: "camera move",
       eyelineLabel: "eyeline",
       transLabel: "transition in",
+      propStateLabel: "prop @P01",
+      choreoLabel: "choreography",
+      genTitle: "Generate here — with your own fal.ai key",
+      genNote: "Optional. Paste your own fal.ai API key and this page generates each segment for you — continuations automatically start from the previous segment's last frame. Your key is stored only in this browser (localStorage) and sent only to fal.ai when you press Generate. PromptForge has no server and never sees it. Generation is billed by fal to your account.",
+      genKeyPh: "fal API key (kept on this device only)",
+      genSaveKey: "Save key",
+      genClearKey: "Remove",
+      genKeySaved: "Key saved on this device (…{last4}). It is sent only to fal.ai when you generate.",
+      genKeyNone: "No key saved yet — generation buttons stay off until you add one.",
+      genKeyBad: "That key looks too short — paste the full fal API key.",
+      genGetKey: "Get a fal API key →",
+      genCost: "Seedance 2.5 Flash ≈ $0.30/s at 720p · Kling 2.5 Turbo Pro $0.35 per 5s + $0.07/s. You pay fal directly; nothing is charged by PromptForge.",
+      genBtn: "Generate segment {n}",
+      genBtnAgain: "Generate again",
+      genNeedKey: "Add your fal key above to generate",
+      genQueued: "Queued on fal…",
+      genQueuedPos: "Queued on fal — position {n}…",
+      genRunning: "Generating… {time}",
+      genDone: "Done — {model}, {dur}s{ref}",
+      genRefUsed: ", started from the previous segment's last frame",
+      genFailed: "Generation failed",
+      genCancelled: "Cancelled",
+      genCancel: "Cancel",
+      genDownload: "Download video",
+      genRefFallback: "Previous segment has no usable last frame yet, so this ran text-to-video. Generate in order for frame-chained seams.",
+      genFirstHint: "Tip: generate segments in order — each continuation starts from the previous segment's last frame.",
+      genErrAuth: "fal rejected the key. Check it at fal.ai/dashboard/keys, then save it again.",
+      genErrNet: "Network problem reaching fal.ai. Check the connection and try again.",
+      genErrTimeout: "Still running on fal after 10 minutes — check your fal dashboard for request {id}.",
+      genSegMeta: "Segment {n} · {dur}s · {aspect}",
       modelTitle: "Model capability card",
       histTitle: "Recent polishes",
       histEmpty: "Nothing yet — your last 10 polishes stay in this browser only.",
@@ -102,8 +154,8 @@
       st5t: "Per-second beats", st5p: "Three beats chained by named snapshots (SNAP-00 → SNAP-03). Each action is cut at 33–50% of its movement and completed from the next viewpoint, so stitched segments read as one motion. The last beat ends quiet and held.",
       howCheck: "Then the checklist: 16 verifiable items — camera body, lens, focal length, imperfections, beats, movement rule, quiet ending, audio rule, text guardrail, aspect, camera imperfections, style exclusions, cut points, named negatives, end-state chain, and no empty filler words. Your raw line is scored too, so you can see exactly what was missing. Finally, the dialect layer checks your target model's documented limits — duration windows, aspect support, character caps, negative-field rules — and warns instead of silently rewriting.",
       faqTitle: "Questions",
-      q1: "Is it free? Do I need an API key?", a1: "Free, and no key. The engine is deterministic template logic that runs entirely in your browser. There is no server and no model call — which also means the same input always produces the same prompt.",
-      q2: "Is my idea uploaded anywhere?", a2: "No. Nothing leaves your device. Recent polishes are kept in your browser's local storage only, and you can clear them with one click.",
+      q1: "Is it free? Do I need an API key?", a1: "Polishing is free and needs no key — the engine is deterministic template logic that runs entirely in your browser, so the same input always produces the same prompt. The optional Generate panel is the one exception: it uses your own fal.ai API key, stored only in this browser and sent only to fal.ai when you press Generate. fal bills your account per generation; PromptForge has no server and never sees your key.",
+      q2: "Is my idea uploaded anywhere?", a2: "Polishing uploads nothing — your idea, recent polishes and settings stay in this browser's local storage, clearable in one click. Only if you use the Generate panel does the prompt (and your fal key, as an authorization header) go to fal.ai, the provider you chose, to run the generation you asked for.",
       q3: "Which generators does it target?", a3: "Seedance, Kling, Veo and Sora each get a dialect check against their documented input surface (checked 2026-12-06): duration windows, aspect support, prompt caps, and whether negatives belong in a separate field. Generic mode skips model-specific checks.",
       q4: "Can I use the output commercially?", a4: "The prompts are yours. The generator you paste them into has its own terms — check those for commercial use of the resulting video.",
       q5: "Why not just ask an LLM to write my prompt?", a5: "An LLM draft is a good start and an unreliable finish: it forgets the audio rule, invents durations the model cannot accept, and scores itself generously. This engine applies the same production checklist every time, verifies its own output item by item, and flags model-limit violations instead of hiding them.",
@@ -136,7 +188,7 @@
       sub: "选一条赛道，写一句大致方向，引擎把它重建成五段式生产提示词——先点名光源再写缺陷、逐秒分镜用快照链衔接、动作在 33–50% 处切点、护栏齐全——然后用 16 项清单打分，并按目标模型的官方限制逐项核查。",
       proof1: "清单满分，经测试验证",
       proof2: "Seedance · Kling · Veo · Sora 方言核查",
-      proof3: "本地运行，不上传任何内容",
+      proof3: "润色不需要 key，本地运行",
       scJump: "看看用这些提示词拍出的真片子",
       scTitle: "用 PromptForge 做出的成片",
       scSub: "下面都是用这个引擎的提示词生成、再按 Forge 工作流拼接精修的真实成片。每个数字都实测过——接缝偏差用场景检测反查，响度用两遍测量。点任意一条，就能把它的原话一句话放进上面的润色器亲自跑一遍。",
@@ -151,8 +203,26 @@
       charPh: "例：黑色长马尾，奶油色针织开衫，银色耳钉",
       dlgLabel: "对白（可选）——出镜说出，自动对口型",
       dlgPh: "例：这支麦克风比一顿午饭还便宜。",
+      fsLabel: "发力顺序——动作的力量从哪里开始",
+      fsGround: "地面先行（脚 → 髋 → 躯干 → 四肢）",
+      fsWrist: "腕先行（剑客——手带身随）",
+      fsBreath: "呼吸先行（动作乘着呼气走）",
+      fsHips: "髋先行（腰一拧，动作就出去了）",
+      propLabel: "标志性道具 @P01（可选）——跨镜位置锁定",
+      propPh: "例：桌角的红杯子，把手朝向她",
+      propFixed: "道具全程固定——没人碰它，每镜都在原地",
+      danceStyleLabel: "舞蹈风格",
+      dsBallet: "芭蕾现代舞——长裙飘逸，线条舒展",
+      dsClassical: "中国古典舞——水袖翻飞，腰带全身",
+      dsKpop: "K-pop 舞台舞——卡点利落，重拍命中",
+      dsLatin: "拉丁舞——髋部画八，裙摆甩开",
+      tempoLabel: "节奏——切点落在重拍上",
+      tempoAuto: "跟随风格默认",
+      tempoSlow: "慢板抒情",
+      tempoMid: "中速律动",
+      tempoFast: "快板推进",
       go: "润色成专业提示词",
-      localNote: "本地运行 · 不上传 · 不需要 API key",
+      localNote: "润色在本地运行 · 不上传 · 不需要 key",
       warnTitle: "模型目标警告",
       outTitle: "润色结果——直接粘贴到生成工具",
       copy: "复制提示词",
@@ -188,6 +258,8 @@
       seamLock: "人物锁 @C01 已继承",
       seamLight: "光线已继承",
       seamAxis: "轴线已继承",
+      seamProp: "道具锁 @P01 与状态链已继承",
+      seamDance: "舞蹈风格、节奏与小节数已继承",
       seamRef: "生成本段时：用上一段最后一帧做参考图（图生视频）",
       seamBad: "接缝有问题",
       seamLink: "接缝",
@@ -213,6 +285,36 @@
       moveLabel: "运镜",
       eyelineLabel: "视线",
       transLabel: "转场",
+      propStateLabel: "道具 @P01",
+      choreoLabel: "编舞",
+      genTitle: "在这里生成——用你自己的 fal.ai key",
+      genNote: "可选。粘贴你自己的 fal.ai API key，这一页就能逐段帮你生成——续写段会自动从上一段的尾帧开始。你的 key 只存在这个浏览器里（localStorage），只在你点「生成」时发给 fal.ai。PromptForge 没有服务器，永远看不到它。生成费用由 fal 直接从你的账号扣。",
+      genKeyPh: "fal API key（只存在这台设备上）",
+      genSaveKey: "保存 key",
+      genClearKey: "移除",
+      genKeySaved: "key 已存在这台设备上（…{last4}）。只有生成时才会发给 fal.ai。",
+      genKeyNone: "还没存 key——存好之前生成按钮不可用。",
+      genKeyBad: "这个 key 看起来太短——请粘贴完整的 fal API key。",
+      genGetKey: "去 fal 拿一个 API key →",
+      genCost: "Seedance 2.5 Flash 720p 约 $0.30/秒 · Kling 2.5 Turbo Pro 每 5 秒 $0.35 + 每秒 $0.07。费用直接付给 fal，PromptForge 不收任何钱。",
+      genBtn: "生成第 {n} 段",
+      genBtnAgain: "重新生成",
+      genNeedKey: "先在上面存好 fal key 才能生成",
+      genQueued: "已在 fal 排队…",
+      genQueuedPos: "已在 fal 排队——前面还有 {n} 个…",
+      genRunning: "生成中… {time}",
+      genDone: "完成——{model}，{dur} 秒{ref}",
+      genRefUsed: "，从上一段尾帧开始",
+      genFailed: "生成失败",
+      genCancelled: "已取消",
+      genCancel: "取消",
+      genDownload: "下载视频",
+      genRefFallback: "上一段还没有可用的尾帧，这一段按文生视频跑了。按顺序生成，接缝才能用尾帧衔接。",
+      genFirstHint: "提示：按顺序生成——每段续写都从上一段的尾帧开始。",
+      genErrAuth: "fal 拒绝了这个 key。去 fal.ai/dashboard/keys 检查后重新保存。",
+      genErrNet: "连不上 fal.ai。检查网络后重试。",
+      genErrTimeout: "在 fal 上跑了 10 分钟还没完——去 fal 控制台看请求 {id}。",
+      genSegMeta: "第 {n} 段 · {dur} 秒 · {aspect}",
       modelTitle: "模型能力卡",
       histTitle: "最近润色",
       histEmpty: "还没有——最近 10 条只保存在这个浏览器里。",
@@ -226,8 +328,8 @@
       st5t: "逐秒分镜", st5p: "三个节拍用命名快照衔接（SNAP-00 → SNAP-03）。每个动作在动作进程的 33–50% 处切开、由下一个视角完成，拼接后读作一个连续动作。最后一拍安静收尾、定格保持。",
       howCheck: "然后过清单：16 项可验证条目——相机机身、镜头、焦距、缺陷细节、分镜节拍、运镜规则、留白结尾、音频规则、文字护栏、画幅、相机缺陷、风格排除、动作切点、具名负面词、状态链、无空洞填充词。你的原稿也会被打分，缺什么一眼看清。最后方言层按目标模型的官方限制核查——时长窗口、画幅支持、字数上限、负面词字段规则——只警告，不偷偷改写。",
       faqTitle: "常见问题",
-      q1: "免费吗？需要 API key 吗？", a1: "免费，也不需要 key。引擎是确定性的模板逻辑，完全在你的浏览器里运行。没有服务器、没有模型调用——所以同样的输入永远得到同样的提示词。",
-      q2: "我的想法会被上传吗？", a2: "不会。任何内容都不离开你的设备。最近润色只存在浏览器本地存储里，一键可清空。",
+      q1: "免费吗？需要 API key 吗？", a1: "润色免费，也不需要 key——引擎是确定性的模板逻辑，完全在你的浏览器里运行，同样的输入永远得到同样的提示词。唯一的例外是可选的「在这里生成」面板：它用你自己的 fal.ai API key，key 只存在这个浏览器里，只在你点生成时发给 fal.ai。费用由 fal 从你的账号扣；PromptForge 没有服务器，永远看不到你的 key。",
+      q2: "我的想法会被上传吗？", a2: "润色不上传任何内容——你的想法、最近润色和设置都只存在这个浏览器的本地存储里，一键可清。只有当你用「在这里生成」面板时，提示词（和作为授权头的 fal key）才会发给你选的服务商 fal.ai，去跑你要求的那次生成。",
       q3: "针对哪些生成工具？", a3: "Seedance、Kling、Veo、Sora 各有一套方言核查，按其官方文档的输入面校验（2026-12-06 核对）：时长窗口、画幅支持、字数上限、负面词该放哪个字段。通用模式跳过模型专属核查。",
       q4: "产出可以商用吗？", a4: "提示词归你。你粘贴进去的生成工具另有自己的条款——成片商用请以那边的条款为准。",
       q5: "为什么不直接让大模型帮我写？", a5: "大模型起草快、收尾不可靠：会忘音频规则、编模型不支持的时长、给自己打分还宽松。这个引擎每次都执行同一套生产清单、逐项自检产出、把模型限制违规摆到台面上，而不是藏起来。",
@@ -277,13 +379,15 @@
 
   var MODELS = ["seedance", "kling", "veo", "sora", "generic"];
   var ASPECTS = ["16:9", "9:16", "1:1"];
-  var DURATIONS = [5, 10, 15];
+  var DURATIONS = [5, 10, 15, 20];
   var VARIANTS = ["none", "pov", "talking-head"];
 
   var state = {
     lang: "en", trackId: "healing", genre: "healing", model: "seedance",
     aspect: "16:9", duration: 10, variant: "none",
-    idea: "", character: "", dialogue: ""
+    idea: "", character: "", dialogue: "",
+    forceSequence: "ground", prop: "", propFixed: false,
+    danceStyle: "ballet", tempo: ""
   };
   var lastResult = null;
 
@@ -308,6 +412,11 @@
     if (p.get("d") && DURATIONS.indexOf(+p.get("d")) >= 0) state.duration = +p.get("d");
     if (p.get("v") && VARIANTS.indexOf(p.get("v")) >= 0) state.variant = p.get("v");
     if (p.get("q")) state.idea = p.get("q").slice(0, 300);
+    if (p.get("fs") && PF.forcePresets[p.get("fs")]) state.forceSequence = p.get("fs");
+    if (p.get("pr")) state.prop = p.get("pr").slice(0, 120);
+    if (p.get("pf") === "1") state.propFixed = true;
+    if (p.get("ds") && PF.danceStyles[p.get("ds")]) state.danceStyle = p.get("ds");
+    if (p.get("tp") && PF.danceTempos[p.get("tp")]) state.tempo = p.get("tp");
   }
   function writeHash() {
     var p = new URLSearchParams();
@@ -315,6 +424,11 @@
     p.set("a", state.aspect); p.set("d", state.duration); p.set("v", state.variant);
     p.set("lang", state.lang);
     if (state.idea && state.idea.length <= 200) p.set("q", state.idea);
+    if (state.forceSequence && state.forceSequence !== "ground") p.set("fs", state.forceSequence);
+    if (state.prop && state.prop.length <= 80) p.set("pr", state.prop);
+    if (state.propFixed) p.set("pf", "1");
+    if (state.danceStyle && state.danceStyle !== "ballet") p.set("ds", state.danceStyle);
+    if (state.tempo) p.set("tp", state.tempo);
     history.replaceState(null, "", "#" + p.toString());
   }
 
@@ -348,6 +462,9 @@
         state.trackId = item.trackId; state.genre = item.genre; state.model = item.model;
         state.aspect = item.aspect; state.duration = item.duration; state.variant = item.variant;
         state.idea = item.idea; state.character = item.character || ""; state.dialogue = item.dialogue || "";
+        state.forceSequence = item.forceSequence || "ground";
+        state.prop = item.prop || ""; state.propFixed = !!item.propFixed;
+        state.danceStyle = item.danceStyle || "ballet"; state.tempo = item.tempo || "";
         syncInputs(); render(); polish(false);
       };
       var meta = document.createElement("span");
@@ -391,7 +508,8 @@
       pov: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3.2"/>',
       explainer: '<path d="M4 20V10M10 20V4M16 20v-8M22 20H2" transform="translate(-1 0)"/>',
       food: '<path d="M4 17h16M5 17a7 7 0 0 1 14 0M12 10V8M10 8h4M3 20h18"/>',
-      kids: '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9L12 3.5z"/>'
+      kids: '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9L12 3.5z"/>',
+      dance: '<path d="M9.5 18.5V6l10-2.2V16"/><circle cx="6.8" cy="18.5" r="2.7"/><circle cx="16.8" cy="16" r="2.7"/><path d="M4.5 8.5c2-1.6 4.5-1.6 6.5 0"/>'
     };
     E.tracks.forEach(function (tr) {
       var b = document.createElement("button");
@@ -458,6 +576,8 @@
       }));
     });
 
+    $("danceOpts").classList.toggle("hidden", !(state.trackId === "dance" || state.genre === "dance"));
+
     renderHistory();
     renderShowcase();
     if (lastResult) renderResult();
@@ -512,6 +632,19 @@
       trackId: "healing", genre: "romance", aspect: "16:9", duration: 15,
       chips_en: ["13.6s · 3 shots", "seam deviation ≤2 frames", "mug never moves, handle always to her", "180° axis held, eyelines carry"],
       chips_zh: ["13.6 秒 · 三镜", "接缝偏差 ≤2 帧", "杯子从未移动，把手始终朝她", "180° 轴线未破，眼线接得住"]
+    },
+    {
+      id: "dance", vert: false,
+      video: "assets/showcase/dance-elegant.mp4",
+      poster: "assets/showcase/dance-elegant.jpg",
+      title_en: "Elegant Dance — two segments, one gesture",
+      title_zh: "优雅之舞 · 两段一势",
+      idea: "an elegant woman dancing ballet-modern in a sunlit studio",
+      idea_zh: "阳光舞蹈室里一位优雅的舞者",
+      trackId: "dance", genre: "dance", aspect: "16:9", duration: 20,
+      danceStyle: "ballet", tempo: "slow",
+      chips_en: ["18.9s · 2 segments", "mid-gesture cut, pose continuous", "arabesque → beauty close-up", "−15.18 LUFS / TP −1.80"],
+      chips_zh: ["18.9 秒 · 两段", "动作中途切点，姿态连续", "阿拉贝斯克 → 美颜特写", "−15.18 LUFS / TP −1.80"]
     }
   ];
 
@@ -551,6 +684,11 @@
     state.idea = c.idea;
     state.character = "";
     state.dialogue = "";
+    state.forceSequence = c.forceSequence || "ground";
+    state.prop = c.prop || "";
+    state.propFixed = !!c.propFixed;
+    state.danceStyle = c.danceStyle || "ballet";
+    state.tempo = c.tempo || "";
     syncInputs();
     render();
     polish(true);
@@ -560,6 +698,11 @@
     $("idea").value = state.idea;
     $("character").value = state.character;
     $("dialogue").value = state.dialogue;
+    $("forceSeq").value = state.forceSequence;
+    $("prop").value = state.prop;
+    $("propFixed").checked = !!state.propFixed;
+    $("danceStyle").value = state.danceStyle;
+    $("tempo").value = state.tempo;
   }
 
   function modelCardHtml() {
@@ -623,6 +766,18 @@
       if (s.is_reaction) tags += "<span class=\"tag\">" + esc(t("reactionTag")) + "</span>";
       var reason = zh ? (REASON_ZH[s.cut_reason] || s.cut_reason) : s.cut_reason.replace(/_/g, " ");
       var trans = zh ? (TRANS_ZH[s.transition_in.type] || s.transition_in.type) : s.transition_in.type.replace(/_/g, " ");
+      var propRow = "";
+      if (s.start_prop_state && s.end_prop_state) {
+        var ps = s.end_prop_state;
+        propRow = "<dt>" + esc(t("propStateLabel")) + "</dt><dd>" + esc(ps.position) +
+          " · " + esc(ps.holder) + " · " + esc(ps.condition) + "</dd>";
+      }
+      var choreoRow = "";
+      if (s.choreography) {
+        choreoRow = "<dt>" + esc(t("choreoLabel")) + "</dt><dd>bar " + s.choreography.bar +
+          " · counts " + esc(s.choreography.counts) + " · accent " + s.choreography.accent_time_s + "s — " +
+          esc(s.choreography.phrase) + "</dd>";
+      }
       html += "<div class=\"shotcard" + (s.is_beauty_closeup ? " beauty" : "") + "\">" +
         "<div class=\"shothead\"><span class=\"sizebadge\">" + esc(s.shot_size) + "</span>" +
         "<b>" + esc(zh ? (BEAT_ZH[s.beat] || s.beat) : s.beat) + "</b>" +
@@ -633,6 +788,7 @@
         "<dt>" + esc(t("eyelineLabel")) + "</dt><dd>" + esc(s.eyeline) + "</dd>" +
         "<dt>" + esc(t("transLabel")) + "</dt><dd>" + esc(trans) + (s.transition_in.audio_offset_s ? " +" + s.transition_in.audio_offset_s + "s" : "") + "</dd>" +
         "<dt>" + esc(t("reasonLabel")) + "</dt><dd>" + esc(reason) + "</dd>" +
+        propRow + choreoRow +
         "</dl></div>";
     });
     $("boardShots").innerHTML = html;
@@ -708,6 +864,7 @@
     renderHandoff();
     renderSeamBanner();
     renderContinuePanel();
+    renderGen();
   }
 
   function renderHandoff() {
@@ -755,6 +912,206 @@
     }).join("");
   }
 
+  // ---- generation front door (fal.ai, BYOK) --------------------------------
+  // The user's own fal key lives only in localStorage and is sent only
+  // to queue.fal.run. Continuations chain on the previous segment's
+  // last frame: Seedance returns it directly (return_last_frame);
+  // for Kling we capture the final frame from the finished video.
+  var FAL_KEY_STORE = "pf-studio-fal-key";
+  var genJobs = {};
+  var genModelChoice = null;
+
+  function falKey() {
+    try { return localStorage.getItem(FAL_KEY_STORE) || ""; } catch (e) { return ""; }
+  }
+  function falModelId() {
+    return genModelChoice || (state.model === "kling" ? "kling" : "seedance");
+  }
+  function fmtElapsed(ms) {
+    var s = Math.round((ms || 0) / 1000);
+    return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+  }
+  function genErrorText(job) {
+    if (job.errorKind === "auth") return t("genErrAuth");
+    if (job.errorKind === "network") return t("genErrNet");
+    if (job.errorKind === "timeout") return t("genErrTimeout").replace("{id}", job.requestId || "?");
+    return t("genFailed") + (job.error ? ": " + job.error : "");
+  }
+  function genStatusText(job) {
+    if (!job) return "";
+    if (job.status === "queued") {
+      return job.queuePosition != null
+        ? t("genQueuedPos").replace("{n}", job.queuePosition)
+        : t("genQueued");
+    }
+    if (job.status === "running") return t("genRunning").replace("{time}", fmtElapsed(job.elapsedMs));
+    if (job.status === "done") {
+      return t("genDone").replace("{model}", job.modelLabel || "")
+        .replace("{dur}", job.durationUsed || "")
+        .replace("{ref}", job.refUsed ? t("genRefUsed") : "");
+    }
+    if (job.status === "failed") return genErrorText(job);
+    if (job.status === "cancelled") return t("genCancelled");
+    return "";
+  }
+  function updateGenStatus(i) {
+    var el = $("genStatus-" + i);
+    if (el) el.textContent = genStatusText(genJobs[i]);
+  }
+
+  function renderGen() {
+    var card = $("genCard");
+    if (!card) return;
+    if (!GEN || !segments.length) { card.classList.add("hidden"); return; }
+    card.classList.remove("hidden");
+    var key = falKey();
+    var modelsEl = $("genModels");
+    modelsEl.innerHTML = "";
+    Object.keys(GEN.MODELS).forEach(function (id) {
+      var m = GEN.MODELS[id];
+      modelsEl.appendChild(chip(m.label + " · " + m.priceNote, falModelId() === id, function () {
+        genModelChoice = id; renderGen();
+      }));
+    });
+    $("genKeyStatus").textContent = key
+      ? t("genKeySaved").replace("{last4}", key.slice(-4))
+      : t("genKeyNone");
+    $("genClearKey").classList.toggle("hidden", !key);
+    var html = "";
+    if (segments.length > 1) html += "<p class=\"note\">" + esc(t("genFirstHint")) + "</p>";
+    segments.forEach(function (seg, i) {
+      var job = genJobs[i];
+      var running = job && (job.status === "queued" || job.status === "running");
+      var notes = [];
+      try {
+        notes = GEN.buildSubmit(falModelId(), {
+          prompt: seg.text, aspect: (seg.opts && seg.opts.aspect) || state.aspect,
+          duration: seg.board.total_seconds
+        }).notes;
+      } catch (e) { notes = []; }
+      html += "<div class=\"genseg\">" +
+        "<div class=\"genseghead\"><b>" + esc(t("genSegMeta")
+          .replace("{n}", i + 1).replace("{dur}", seg.board.total_seconds)
+          .replace("{aspect}", (seg.opts && seg.opts.aspect) || state.aspect)) + "</b></div>" +
+        notes.map(function (n) { return "<p class=\"note gennote\">" + esc(n) + "</p>"; }).join("") +
+        "<div class=\"genactions\">" +
+        "<button class=\"btn primary genbtn\" type=\"button\" data-gen=\"" + i + "\"" +
+          (!key || running ? " disabled" : "") + ">" +
+          esc(job && job.status === "done" ? t("genBtnAgain") : t("genBtn").replace("{n}", i + 1)) + "</button>" +
+        (running ? "<button class=\"btn gencancel\" type=\"button\" data-cancel=\"" + i + "\">" + esc(t("genCancel")) + "</button>" : "") +
+        (!key ? "<span class=\"note\">" + esc(t("genNeedKey")) + "</span>" : "") +
+        "</div>" +
+        "<p class=\"genstatus\" id=\"genStatus-" + i + "\">" + esc(genStatusText(job)) + "</p>" +
+        (job && job.refFallback ? "<p class=\"note gennote\">" + esc(t("genRefFallback")) + "</p>" : "") +
+        (job && job.status === "done" && job.videoUrl
+          ? "<video class=\"genvid\" controls playsinline preload=\"metadata\" src=\"" + esc(job.videoUrl) + "\"></video>" +
+            "<div class=\"genactions\"><a class=\"btn\" href=\"" + esc(job.videoUrl) + "\" download target=\"_blank\" rel=\"noopener\">" +
+            esc(t("genDownload")) + "</a></div>"
+          : "") +
+        "</div>";
+    });
+    $("genSegs").innerHTML = html;
+    $("genSegs").querySelectorAll("[data-gen]").forEach(function (btn) {
+      btn.onclick = function () { runGen(parseInt(btn.getAttribute("data-gen"), 10)); };
+    });
+    $("genSegs").querySelectorAll("[data-cancel]").forEach(function (btn) {
+      btn.onclick = function () { cancelGen(parseInt(btn.getAttribute("data-cancel"), 10)); };
+    });
+  }
+
+  function captureLastFrame(videoUrl) {
+    return new Promise(function (resolve) {
+      var done = false;
+      function finish(v) { if (!done) { done = true; resolve(v); } }
+      var v = document.createElement("video");
+      v.crossOrigin = "anonymous";
+      v.muted = true; v.playsInline = true; v.preload = "auto";
+      var timer = setTimeout(function () { finish(null); }, 8000);
+      v.onerror = function () { clearTimeout(timer); finish(null); };
+      v.onloadedmetadata = function () {
+        try { v.currentTime = Math.max(0, (v.duration || 1) - 0.1); }
+        catch (e) { clearTimeout(timer); finish(null); }
+      };
+      v.onseeked = function () {
+        clearTimeout(timer);
+        try {
+          var w = Math.min(720, v.videoWidth || 720);
+          var h = Math.round(w * (v.videoHeight || 405) / (v.videoWidth || 720));
+          var c = document.createElement("canvas");
+          c.width = w; c.height = h;
+          c.getContext("2d").drawImage(v, 0, 0, w, h);
+          finish(c.toDataURL("image/jpeg", 0.85));
+        } catch (e) { finish(null); } // CORS-tainted canvas: caller falls back to text-to-video
+      };
+      v.src = videoUrl;
+    });
+  }
+
+  async function runGen(i) {
+    var seg = segments[i];
+    var key = falKey();
+    if (!seg || !key || !GEN) return;
+    var job = genJobs[i] = { status: "queued", cancelled: false, startedAt: Date.now() };
+    var imageUrl = null;
+    if (i > 0) {
+      var prev = genJobs[i - 1];
+      if (prev && prev.lastFrameUrl) { imageUrl = prev.lastFrameUrl; job.refUsed = true; }
+      else if (prev && prev.videoUrl) {
+        var captured = await captureLastFrame(prev.videoUrl);
+        if (captured) { imageUrl = captured; job.refUsed = true; }
+        else job.refFallback = true;
+      } else job.refFallback = true;
+    }
+    renderGen();
+    try {
+      var out = await GEN.runGeneration({
+        fetchImpl: window.fetch.bind(window),
+        key: key,
+        modelId: falModelId(),
+        job: {
+          prompt: seg.text,
+          aspect: (seg.opts && seg.opts.aspect) || state.aspect,
+          duration: seg.board.total_seconds,
+          imageUrl: imageUrl || undefined,
+          negativePrompt: seg.negativeField || undefined
+        },
+        onUpdate: function (u) {
+          if (job.cancelled) return;
+          job.status = u.phase;
+          job.requestId = u.requestId;
+          job.cancelUrl = u.cancelUrl;
+          job.queuePosition = u.queuePosition;
+          job.elapsedMs = u.elapsedMs;
+          updateGenStatus(i);
+        }
+      });
+      if (job.cancelled) return;
+      job.status = "done";
+      job.videoUrl = out.videoUrl;
+      job.lastFrameUrl = out.lastFrameUrl;
+      job.mode = out.mode;
+      job.durationUsed = out.durationUsed;
+      job.notes = out.notes;
+      job.modelLabel = GEN.MODELS[falModelId()].label;
+    } catch (e) {
+      if (job.cancelled) return;
+      job.status = "failed";
+      job.errorKind = e.kind || "http";
+      job.error = e.message || String(e);
+      job.requestId = e.requestId || job.requestId;
+    }
+    renderGen();
+  }
+
+  function cancelGen(i) {
+    var job = genJobs[i];
+    if (!job) return;
+    job.cancelled = true;
+    job.status = "cancelled";
+    if (GEN) GEN.cancelGeneration(window.fetch.bind(window), falKey(), job.cancelUrl);
+    renderGen();
+  }
+
   function renderSeamBanner(flash) {
     var el = $("seamBanner");
     var seg = segments[activeSeg];
@@ -773,6 +1130,8 @@
           "<span>✓ " + esc(t("seamLock")) + "</span>" +
           "<span>✓ " + esc(t("seamLight")) + "</span>" +
           "<span>✓ " + esc(t("seamAxis")) + "</span>" +
+          "<span>✓ " + esc(t("seamProp")) + "</span>" +
+          (seg.board.dance ? "<span>✓ " + esc(t("seamDance")) + "</span>" : "") +
           "<span>✓ " + esc(t("seamRef")) + "</span></div>"
         : "<div class=\"seamitems\">" + esc(problems.join("; ")) + "</div>");
     if (flash) setTimeout(function () { el.classList.remove("flash"); }, 2400);
@@ -807,6 +1166,11 @@
       variant: prevOpts.variant || state.variant,
       dialogue: "",
       character: (last.board.studio && last.board.studio.character) || state.character || "",
+      forceSequence: prevOpts.forceSequence || state.forceSequence,
+      prop: prevOpts.prop || state.prop,
+      propFixed: !!prevOpts.propFixed,
+      danceStyle: prevOpts.danceStyle || state.danceStyle,
+      tempo: prevOpts.tempo || state.tempo,
       prevBoard: last.board,
       timeSkip: $("contSkip").checked
     });
@@ -836,7 +1200,12 @@
         aspect: board.aspect_ratio || state.aspect,
         duration: board.total_seconds,
         variant: (board.studio && board.studio.variant) || state.variant,
-        character: (board.studio && board.studio.character) || ""
+        character: (board.studio && board.studio.character) || "",
+        forceSequence: (board.studio && board.studio.force_sequence) || "ground",
+        prop: (board.studio && board.studio.prop) || "",
+        propFixed: !!(board.studio && board.studio.prop_fixed),
+        danceStyle: (board.studio && board.studio.dance_style) || "ballet",
+        tempo: (board.studio && board.studio.tempo) || ""
       },
       text: text,
       lintAfter: lint,
@@ -856,6 +1225,7 @@
           : (data.shots ? [data] : null);
         if (!boards || !boards.length || !boards[0].shots) throw new Error("bad");
         segments = boards.map(resultFromBoard);
+        genJobs = {};
         activeSeg = segments.length - 1;
         lastResult = segments[activeSeg];
         $("contStatus").textContent = t("contImported").replace("{n}", segments.length);
@@ -929,19 +1299,29 @@
     state.idea = $("idea").value;
     state.character = $("character").value;
     state.dialogue = $("dialogue").value;
+    state.forceSequence = $("forceSeq").value;
+    state.prop = $("prop").value;
+    state.propFixed = $("propFixed").checked;
+    state.danceStyle = $("danceStyle").value;
+    state.tempo = $("tempo").value;
     lastResult = PF.build(E, {
       idea: state.idea, trackId: state.trackId, genre: state.genre,
       model: state.model, aspect: state.aspect, duration: state.duration,
-      variant: state.variant, dialogue: state.dialogue, character: state.character
+      variant: state.variant, dialogue: state.dialogue, character: state.character,
+      forceSequence: state.forceSequence, prop: state.prop, propFixed: state.propFixed,
+      danceStyle: state.danceStyle, tempo: state.tempo
     });
     state.idea = lastResult.opts.idea;
     segments = [lastResult];
     activeSeg = 0;
+    genJobs = {};
     renderResult();
     saveHistory({
       idea: state.idea, trackId: state.trackId, genre: state.genre, model: state.model,
       aspect: state.aspect, duration: state.duration, variant: state.variant,
       character: state.character, dialogue: state.dialogue,
+      forceSequence: state.forceSequence, prop: state.prop, propFixed: state.propFixed,
+      danceStyle: state.danceStyle, tempo: state.tempo,
       score: lastResult.lintAfter.score, ts: Date.now()
     });
     renderHistory();
@@ -1017,6 +1397,34 @@
   $("clearHist").onclick = function () {
     try { localStorage.removeItem(HKEY); } catch (e) {}
     renderHistory();
+  };
+  ["forceSeq", "danceStyle", "tempo", "propFixed"].forEach(function (id) {
+    $(id).addEventListener("change", function () {
+      if (lastResult) polish(false);
+      else { syncStateFromInputs(); writeHash(); }
+    });
+  });
+  $("prop").addEventListener("change", function () {
+    if (lastResult) polish(false);
+    else { syncStateFromInputs(); writeHash(); }
+  });
+  function syncStateFromInputs() {
+    state.forceSequence = $("forceSeq").value;
+    state.prop = $("prop").value;
+    state.propFixed = $("propFixed").checked;
+    state.danceStyle = $("danceStyle").value;
+    state.tempo = $("tempo").value;
+  }
+  $("genSaveKey").onclick = function () {
+    var v = $("genKey").value.trim();
+    if (v.length < 8) { $("genKeyStatus").textContent = t("genKeyBad"); return; }
+    try { localStorage.setItem(FAL_KEY_STORE, v); } catch (e) { /* storage unavailable */ }
+    $("genKey").value = "";
+    renderGen();
+  };
+  $("genClearKey").onclick = function () {
+    try { localStorage.removeItem(FAL_KEY_STORE); } catch (e) {}
+    renderGen();
   };
 
   readHash();

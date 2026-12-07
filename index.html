@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PromptForge Studio — Turn one line into a shootable AI video prompt</title>
-<meta name="description" content="Free AI video prompt polisher: five-stage structure, snapshot continuity, 33–50% action cut points and per-model dialect checks for Seedance, Kling, Veo and Sora. Runs in your browser — no API key, nothing uploaded.">
+<meta name="description" content="Free AI video prompt polisher: five-stage structure, snapshot continuity, 33–50% action cut points, prop state chains, a beat-synced dance track and per-model dialect checks for Seedance, Kling, Veo and Sora. Polishing runs in your browser with no API key; optional in-page generation uses your own fal.ai key, stored only on your device.">
 <link rel="canonical" href="https://lis022892-dot.github.io/promptforge-studio/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="PromptForge Studio — one line in, a shootable AI video prompt out">
-<meta property="og:description" content="Five-stage prompts with snapshot continuity and a 16-point quality checklist. Dialect-checked for Seedance, Kling, Veo and Sora. Free, local, no API key.">
+<meta property="og:description" content="Five-stage prompts with snapshot continuity, prop locks, beat-synced dance choreography and a 16-point quality checklist. Dialect-checked for Seedance, Kling, Veo and Sora. Free and local; generate in-page with your own fal.ai key if you want.">
 <meta property="og:url" content="https://lis022892-dot.github.io/promptforge-studio/">
 <meta property="og:image" content="https://lis022892-dot.github.io/promptforge-studio/assets/og-card.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -29,7 +29,7 @@
   <div class="proof">
     <div><b>16/16</b><span data-i18n="proof1">checklist score, verified by tests</span></div>
     <div><b>4 models</b><span data-i18n="proof2">Seedance · Kling · Veo · Sora dialects</span></div>
-    <div><b>0 keys</b><span data-i18n="proof3">runs locally, nothing uploaded</span></div>
+    <div><b>0 keys</b><span data-i18n="proof3">polishing needs no key, runs locally</span></div>
   </div>
   <p style="margin:-32px 0 40px"><a class="scjump" href="#showcase"><span data-i18n="scJump">See real films made with these prompts</span> ↓</a></p>
 
@@ -57,9 +57,45 @@
       <input type="text" id="dialogue" data-i18n-ph="dlgPh" placeholder="e.g. This mic costs less than lunch.">
     </div>
   </div>
+  <div class="cols" style="margin-top:12px">
+    <div class="field">
+      <label for="forceSeq" data-i18n="fsLabel">Force sequence — where movement power starts</label>
+      <select id="forceSeq">
+        <option value="ground" data-i18n="fsGround">Ground first (feet → hips → torso → limbs)</option>
+        <option value="wrist" data-i18n="fsWrist">Wrist first (swordsman — hand leads)</option>
+        <option value="breath" data-i18n="fsBreath">Breath first (gestures ride the exhale)</option>
+        <option value="hips" data-i18n="fsHips">Hips first (the waist throws every gesture)</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="prop" data-i18n="propLabel">Signature prop @P01 (optional) — position-locked across shots</label>
+      <input type="text" id="prop" data-i18n-ph="propPh" placeholder="e.g. red mug on the table corner, handle toward her">
+    </div>
+  </div>
+  <label class="checkrow"><input type="checkbox" id="propFixed"> <span data-i18n="propFixed">Prop stays fixed — never touched, same spot in every shot</span></label>
+  <div class="cols hidden" id="danceOpts" style="margin-top:12px">
+    <div class="field">
+      <label for="danceStyle" data-i18n="danceStyleLabel">Dance style</label>
+      <select id="danceStyle">
+        <option value="ballet" data-i18n="dsBallet">Ballet-modern — flowing skirt, long lines</option>
+        <option value="classical" data-i18n="dsClassical">Classical Chinese — water sleeves, waist-led spirals</option>
+        <option value="kpop" data-i18n="dsKpop">K-pop stage — sharp isolations, accent hits</option>
+        <option value="latin" data-i18n="dsLatin">Latin — hip figure-eights, ruffle flare</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="tempo" data-i18n="tempoLabel">Tempo — cuts land on the accents</label>
+      <select id="tempo">
+        <option value="" data-i18n="tempoAuto">Style default</option>
+        <option value="slow" data-i18n="tempoSlow">Slow / lyrical</option>
+        <option value="mid" data-i18n="tempoMid">Mid-tempo groove</option>
+        <option value="fast" data-i18n="tempoFast">Fast / driving</option>
+      </select>
+    </div>
+  </div>
   <div class="row" style="margin-top:20px">
     <button class="go" id="go" type="button" data-i18n="go">Polish my prompt</button>
-    <span class="note" style="margin-top:0"><kbd>Ctrl</kbd>+<kbd>Enter</kbd> · <span data-i18n="localNote">local run · nothing uploaded · no API key</span></span>
+    <span class="note" style="margin-top:0"><kbd>Ctrl</kbd>+<kbd>Enter</kbd> · <span data-i18n="localNote">polishing runs locally · nothing uploaded · no key needed</span></span>
   </div>
   </div>
 
@@ -89,6 +125,19 @@
         <div class="row" id="handoffSegs" style="margin-top:10px"></div>
         <ol class="steps" id="handoffSteps"></ol>
         <span class="note" id="handoffCopied"></span>
+      </div>
+      <div class="card gencard" id="genCard">
+        <h3 data-i18n="genTitle">Generate here — with your own fal.ai key</h3>
+        <p class="note" style="margin-top:0" data-i18n="genNote">Optional. Paste your own fal.ai API key and this page generates each segment for you — continuations automatically start from the previous segment's last frame. Your key is stored only in this browser (localStorage) and sent only to fal.ai when you press Generate. PromptForge has no server and never sees it. Generation is billed by fal to your account.</p>
+        <div class="row" id="genModels" style="margin-bottom:12px"></div>
+        <div class="genkeyrow">
+          <input type="password" id="genKey" autocomplete="off" data-i18n-ph="genKeyPh" placeholder="fal API key (kept on this device only)">
+          <button class="btn primary" id="genSaveKey" type="button" data-i18n="genSaveKey">Save key</button>
+          <button class="btn hidden" id="genClearKey" type="button" data-i18n="genClearKey">Remove</button>
+        </div>
+        <p class="note" id="genKeyStatus"></p>
+        <p class="note"><a href="https://fal.ai/dashboard/keys" target="_blank" rel="noopener" data-i18n="genGetKey">Get a fal API key →</a> <span data-i18n="genCost">Seedance 2.5 Flash ≈ $0.30/s at 720p · Kling 2.5 Turbo Pro $0.35 per 5s + $0.07/s. You pay fal directly; nothing is charged by PromptForge.</span></p>
+        <div id="genSegs"></div>
       </div>
       <div class="card" id="boardCard">
         <h3 data-i18n="boardTitle">Storyboard — shot grammar</h3>
@@ -184,8 +233,8 @@
 
   <section class="info faq reveal" id="faq">
     <h2 data-i18n="faqTitle">Questions</h2>
-    <details><summary data-i18n="q1">Is it free? Do I need an API key?</summary><p data-i18n="a1">Free, and no key. The engine is deterministic template logic that runs entirely in your browser. There is no server and no model call — which also means the same input always produces the same prompt.</p></details>
-    <details><summary data-i18n="q2">Is my idea uploaded anywhere?</summary><p data-i18n="a2">No. Nothing leaves your device. Recent polishes are kept in your browser's local storage only, and you can clear them with one click.</p></details>
+    <details><summary data-i18n="q1">Is it free? Do I need an API key?</summary><p data-i18n="a1">Polishing is free and needs no key — the engine is deterministic template logic that runs entirely in your browser, so the same input always produces the same prompt. The optional Generate panel is the one exception: it uses your own fal.ai API key, stored only in this browser and sent only to fal.ai when you press Generate. fal bills your account per generation; PromptForge has no server and never sees your key.</p></details>
+    <details><summary data-i18n="q2">Is my idea uploaded anywhere?</summary><p data-i18n="a2">Polishing uploads nothing — your idea, recent polishes and settings stay in this browser's local storage, clearable in one click. Only if you use the Generate panel does the prompt (and your fal key, as an authorization header) go to fal.ai, the provider you chose, to run the generation you asked for.</p></details>
     <details><summary data-i18n="q3">Which generators does it target?</summary><p data-i18n="a3">Seedance, Kling, Veo and Sora each get a dialect check against their documented input surface (checked 2026-12-06): duration windows, aspect support, prompt caps, and whether negatives belong in a separate field. Generic mode skips model-specific checks.</p></details>
     <details><summary data-i18n="q4">Can I use the output commercially?</summary><p data-i18n="a4">The prompts are yours. The generator you paste them into has its own terms — check those for commercial use of the resulting video.</p></details>
     <details><summary data-i18n="q5">Why not just ask an LLM to write my prompt?</summary><p data-i18n="a5">An LLM draft is a good start and an unreliable finish: it forgets the audio rule, invents durations the model cannot accept, and scores itself generously. This engine applies the same production checklist every time, verifies its own output item by item, and flags model-limit violations instead of hiding them.</p></details>
@@ -204,6 +253,7 @@
 
 <script src="data/engine-data.js"></script>
 <script src="engine.js"></script>
+<script src="generate.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

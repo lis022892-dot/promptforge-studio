@@ -731,6 +731,146 @@ async function genTests() {
   ok(threw, "gen-cn: browser-blocked providers have no adapter to call");
 }
 
+// ---- narrative beat layer (v1.7): JS/Python parity + integration ----
+{
+  const FIX = JSON.parse(readFileSync(join(root, "tools", "narrative_fixture.json"), "utf8"));
+
+  function deepEq(a, b, path) {
+    // Structural equality with float tolerance; returns first mismatch path.
+    if (typeof a === "number" && typeof b === "number") {
+      return Math.abs(a - b) <= 1e-9 ? null : `${path}: ${a} !== ${b}`;
+    }
+    if (a === null || b === null || typeof a !== "object" || typeof b !== "object") {
+      return a === b ? null : `${path}: ${JSON.stringify(a)} !== ${JSON.stringify(b)}`;
+    }
+    if (Array.isArray(a) !== Array.isArray(b)) return `${path}: array/object mismatch`;
+    const ka = Object.keys(a).sort(), kb = Object.keys(b).sort();
+    if (ka.join(",") !== kb.join(",")) return `${path}: keys [${ka}] !== [${kb}]`;
+    for (const k of ka) {
+      const r = deepEq(a[k], b[k], path + "." + k);
+      if (r) return r;
+    }
+    return null;
+  }
+
+  // narrativeCheck parity: score/verdict/dimensions/findings/metrics verbatim
+  for (const c of FIX.check_cases) {
+    const got = PF.narrativeCheck(E, JSON.parse(JSON.stringify(c.board)));
+    const exp = c.expected;
+    const tag = "narrative parity " + c.name;
+    ok(got.verdict === exp.verdict, `${tag}: verdict ${got.verdict} !== ${exp.verdict}`);
+    ok(got.score === exp.score, `${tag}: score ${got.score} !== ${exp.score}`);
+    ok(got.blocked === exp.blocked, `${tag}: blocked ${got.blocked} !== ${exp.blocked}`);
+    ok(deepEq(got.dimensions, exp.dimensions, "dimensions") === null,
+      `${tag}: dimensions ${JSON.stringify(got.dimensions)} !== ${JSON.stringify(exp.dimensions)}`);
+    const fErr = deepEq(got.findings, exp.findings, "findings");
+    ok(fErr === null, `${tag}: findings mismatch at ${fErr}`);
+    const mErr = deepEq(got.metrics, exp.metrics, "metrics");
+    ok(mErr === null, `${tag}: metrics mismatch at ${mErr}`);
+    ok(deepEq(got.top_fixes, exp.top_fixes, "top_fixes") === null, `${tag}: top_fixes mismatch`);
+    ok(got.retell === exp.retell, `${tag}: retell mismatch`);
+    ok(got.story_sentence === exp.story_sentence, `${tag}: story_sentence mismatch`);
+    ok(got.shape === exp.shape, `${tag}: shape ${got.shape} !== ${exp.shape}`);
+    ok(got.issues === got.findings, `${tag}: issues aliases findings`);
+  }
+
+  // buildNarrative parity: narrative block + per-shot fields deep-equal
+  for (const c of FIX.build_cases) {
+    const inp = c.input;
+    const got = PF.buildNarrative(E, {
+      idea: inp.idea, genre: inp.genre, subject: inp.subject,
+      beats: inp.beats, starts: inp.starts, durations: inp.durations,
+      totalSeconds: inp.total_seconds, segment: inp.segment,
+      inherited: inp.inherited ? JSON.parse(JSON.stringify(inp.inherited)) : null,
+      prevSeconds: inp.prev_seconds
+    });
+    const nErr = deepEq(got.narrative, c.expected.narrative, "narrative");
+    ok(nErr === null, `narrative build parity ${c.name}: ${nErr}`);
+    const fErr = deepEq(got.fields, c.expected.fields, "fields");
+    ok(fErr === null, `narrative build parity ${c.name} fields: ${fErr}`);
+  }
+
+  // chooseShape grid parity
+  for (const c of FIX.shape_cases) {
+    const got = PF.chooseShape(E, c.idea, c.genre, c.total_seconds, c.shots);
+    ok(got === c.expected,
+      `shape parity ${c.genre}/${c.total_seconds}s/${c.shots}shots "${c.idea.slice(0, 20)}": ${got} !== ${c.expected}`);
+  }
+
+  // prompt line / similarity / units / retell parity
+  for (const c of FIX.prompt_cases) {
+    ok(PF.narrativePromptLine(E, c.shot) === c.expected,
+      `prompt line parity ${c.name}: "${PF.narrativePromptLine(E, c.shot)}" !== "${c.expected}"`);
+  }
+  for (const c of FIX.similarity_cases) {
+    const got = PF.textSimilarity(E, c.a, c.b);
+    ok(Math.abs(got - c.expected) <= 1e-9,
+      `similarity parity "${c.a.slice(0, 20)}": ${got} !== ${c.expected}`);
+  }
+  for (const c of FIX.unit_cases) {
+    ok(PF.sentenceUnits(E, c.text) === c.expected,
+      `units parity "${c.text.slice(0, 24)}": ${PF.sentenceUnits(E, c.text)} !== ${c.expected}`);
+  }
+  for (const c of FIX.retell_cases) {
+    ok(PF.retellSentence(E, c.narrative) === c.expected,
+      `retell parity ${c.name}`);
+  }
+
+  // Integration: every track build carries the narrative layer and passes Gate N
+  for (const track of E.tracks) {
+    for (const duration of [5, 10, 15, 20]) {
+      const r = PF.build(E, { idea: track.examples[0], trackId: track.id, duration });
+      const tag = `narrative integration ${track.id}/${duration}s`;
+      ok(r.board.narrative && r.board.narrative.story_sentence, `${tag}: narrative block present`);
+      ok(r.board.shots.every(s => s.beat_role && s.value_name && s.causal_link), `${tag}: shot beat fields present`);
+      ok(r.narrative.verdict === "pass" && r.narrative.score === 100,
+        `${tag}: Gate N pass 100 (got ${r.narrative.verdict} ${r.narrative.score}: ${r.narrative.findings.map(f => f.message).join(" | ")})`);
+      ok(r.lintAfter.score === 18, `${tag}: lint still 18/18`);
+      ok(r.board.tail_frame.narrative && r.board.tail_frame.narrative.segment === "full", `${tag}: tail frame carries narrative state`);
+      for (let i = 1; i < r.board.shots.length; i++) {
+        ok(r.board.shots[i].start_state.value_charge === r.board.shots[i - 1].end_state.value_charge,
+          `${tag}: SNAP value_charge chain link ${i}`);
+        ok(r.board.shots[i].start_state.want_progress === r.board.shots[i - 1].end_state.want_progress,
+          `${tag}: SNAP want_progress chain link ${i}`);
+      }
+    }
+  }
+
+  // Continuation: seg2 inherits the spine, closes the loop, SNAP narrative state crosses
+  const nseg1 = PF.build(E, { idea: "a boy rides a bicycle carrying a girl along the sea", trackId: "healing", duration: 15 });
+  const nseg2 = PF.build(E, { idea: "they stop at a small seaside cafe and share a drink", trackId: "healing", duration: 15, prevBoard: nseg1.board });
+  ok(nseg2.board.narrative.segment === "seg2", "narrative cont: segment seg2");
+  ok(nseg2.board.narrative.story_sentence === nseg1.board.narrative.story_sentence, "narrative cont: spine inherited verbatim");
+  ok(nseg2.board.narrative.prev_seconds === 15 && nseg2.board.narrative.film_seconds === 30, "narrative cont: film timeline accumulates");
+  ok(nseg2.board.narrative.setups.includes("S1"), "narrative cont: setups carried across the seam");
+  ok(nseg2.narrative.verdict === "pass" && nseg2.narrative.score === 100,
+    `narrative cont: seg2 Gate N pass (got ${nseg2.narrative.verdict} ${nseg2.narrative.score}: ${nseg2.narrative.findings.map(f => f.message).join(" | ")})`);
+  ok(nseg2.board.shots[0].start_state.value_charge === nseg1.board.shots[2].end_state.value_charge,
+    "narrative cont: value_charge crosses the segment seam");
+  ok((nseg2.board.grammar.continuation_problems || []).length === 0, "narrative cont: seam contract still clean");
+  ok(nseg2.board.continuity.inherited.some(s => /narrative spine/.test(s)), "narrative cont: inheritance declared");
+
+  // Mutated board: the gate catches pictures-without-change on Studio boards too
+  const deadBoard = JSON.parse(JSON.stringify(nseg1.board));
+  deadBoard.shots.forEach(s => { s.value_after = s.value_before; s.causal_link = "and_then"; });
+  const deadReport = PF.narrativeCheck(E, deadBoard);
+  ok(deadReport.blocked && deadReport.findings.some(f => f.rule === "N3"),
+    "narrative gate: dead-shot mutation blocked by N3");
+  const noNarr = PF.narrativeCheck(E, { shots: nseg1.board.shots });
+  ok(noNarr.verdict === "no_narrative" && noNarr.score === null,
+    "narrative gate: missing block reports no_narrative, no crash");
+
+  // Share text carries the narrative score when provided
+  const stN = PF.shareText(E, { idea: "a cat sleeps in a sun patch", trackId: "healing", model: "seedance", aspect: "16:9", duration: 10 }, 1, 18, 100);
+  ok(stN.includes("1 → 18/18") && stN.includes("narrative 100/100"), "share text carries narrative score");
+  const stPlain = PF.shareText(E, { idea: "a cat sleeps in a sun patch", trackId: "healing", model: "seedance", aspect: "16:9", duration: 10 }, 1, 18);
+  ok(!stPlain.includes("narrative"), "share text without narrative score unchanged");
+
+  // Engine data is v1.7.0 with the narrative payload
+  ok(E.source.version === "1.7.0", "engine data source is v1.7.0");
+  ok(E.narrative && E.narrative.genre_seeds.healing.value_name === "closeness", "narrative data exported");
+}
+
 genTests().then(() => {
   console.log(`\n${pass} passed, ${fail} failed`);
   if (fail) { console.error("Failures:\n" + failures.slice(0, 20).join("\n")); process.exit(1); }

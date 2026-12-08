@@ -141,6 +141,22 @@ pre.out::-webkit-scrollbar{width:8px}pre.out::-webkit-scrollbar-thumb{background
 .check .ok,.check .no{width:20px;height:20px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:800}
 .check .ok{color:oklch(0.18 0.04 158);background:var(--good)}
 .check .no{color:oklch(0.20 0.05 24);background:var(--bad)}
+#narrDims .ok,#narrDims .no,#narrDims .mid{width:auto;height:auto;border-radius:0;background:none;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+#narrDims .ok{color:var(--good)}
+#narrDims .mid{color:var(--warn)}
+#narrDims .no{color:var(--bad)}
+/* narrative gate (Gate N) */
+.narrverdict{font-weight:700;font-size:13.5px}
+.narrverdict.ok{color:var(--good)}
+.narrverdict.warn{color:var(--warn)}
+.narrverdict.bad{color:var(--bad)}
+.narrstory{color:var(--ink-2);font-size:12.5px;margin:6px 0 0;line-height:1.5}
+.narrfind{list-style:none;margin:var(--s3) 0 0;padding:0;font-size:12.5px;color:var(--ink-2)}
+.narrfind li{margin:5px 0;line-height:1.5}
+.narrfind .sev-error{color:var(--bad);font-weight:700}
+.narrfind .sev-warning{color:var(--warn);font-weight:700}
+.narrfind .sev-info{color:var(--ink-3)}
+.narrretell{font-size:12.5px;color:var(--ink-2);margin:var(--s3) 0 0;line-height:1.5}
 @keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 
 .btn{background:var(--panel-3);border:1px solid var(--line);color:var(--ink);border-radius:var(--r-s);padding:9px 16px;cursor:pointer;font-size:13px;font-family:var(--sans);transition:border-color .16s var(--ease),transform .16s var(--ease),background .16s var(--ease)}

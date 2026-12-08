@@ -8,7 +8,7 @@
 <link rel="canonical" href="https://lis022892-dot.github.io/promptforge-studio/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="PromptForge Studio — one line in, a shootable AI video prompt out">
-<meta property="og:description" content="Five-stage prompts with snapshot continuity, prop locks, beat-synced dance choreography and a 18-point quality checklist. Dialect-checked for Seedance, Kling, Veo and Sora. Free and local; generate in-page with your own API key if you want.">
+<meta property="og:description" content="Five-stage prompts with snapshot continuity, prop locks, beat-synced dance choreography, an 18-point quality checklist and a narrative gate (Gate N) that scores the story spine 0–100. Dialect-checked for Seedance, Kling, Veo and Sora. Free and local; generate in-page with your own API key if you want.">
 <meta property="og:url" content="https://lis022892-dot.github.io/promptforge-studio/">
 <meta property="og:image" content="https://lis022892-dot.github.io/promptforge-studio/assets/og-card.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -25,9 +25,9 @@
 
   <p class="kicker" data-i18n="kicker">One job, done properly: prompt polishing</p>
   <h1 data-i18n="h1">Turn one line into a shootable AI video prompt</h1>
-  <p class="sub" data-i18n="sub">Pick a track, write a rough direction, and the engine rebuilds it as a five-stage production prompt — named lights before imperfections, a snapshot chain across beats, 33–50% action cut points, and guardrails — then scores it against a 18-point checklist and checks it against your target model's documented limits.</p>
+  <p class="sub" data-i18n="sub">Pick a track, write a rough direction, and the engine rebuilds it as a five-stage production prompt — named lights before imperfections, a snapshot chain across beats, 33–50% action cut points, and guardrails — then scores it against an 18-point checklist, runs the narrative gate (Gate N) over its story spine, and checks it against your target model's documented limits.</p>
   <div class="proof">
-    <div><b>16/16</b><span data-i18n="proof1">checklist score, verified by tests</span></div>
+    <div><b>18/18</b><span data-i18n="proof1">checklist score, verified by tests</span></div>
     <div><b>4 models</b><span data-i18n="proof2">Seedance · Kling · Veo · Sora dialects</span></div>
     <div><b>0 keys</b><span data-i18n="proof3">polishing needs no key, runs locally</span></div>
   </div>
@@ -194,10 +194,23 @@
       <div class="card">
         <h3 data-i18n="scoreTitle">18-point checklist</h3>
         <div class="scorewrap">
-          <div class="ring" id="scoreRing"><div><span class="big" id="afterScore">–</span><div class="of">/ 16</div></div></div>
+          <div class="ring" id="scoreRing"><div><span class="big" id="afterScore">–</span><div class="of" id="scoreOf">/ 18</div></div></div>
           <p class="vs" id="beforeScore" style="margin:0"></p>
         </div>
         <ul class="check" id="checks"></ul>
+      </div>
+      <div class="card" id="narrCard">
+        <h3 data-i18n="narrTitle">Gate N — narrative beats</h3>
+        <div class="scorewrap">
+          <div class="ring" id="narrRing"><div><span class="big" id="narrScore">–</span><div class="of">/ 100</div></div></div>
+          <div>
+            <p class="narrverdict" id="narrVerdict" style="margin:0"></p>
+            <p class="narrstory" id="narrStory"></p>
+          </div>
+        </div>
+        <ul class="check" id="narrDims"></ul>
+        <ul class="narrfind" id="narrFindings"></ul>
+        <p class="narrretell" id="narrRetell"></p>
       </div>
       <div class="card" id="modelCard">
         <h3 data-i18n="modelTitle">Model capability card</h3>
@@ -230,7 +243,7 @@
       <div class="stage"><div class="n">04</div><h3 data-i18n="st4t">Camera rules</h3><p data-i18n="st4p">One continuous shot, breath-like float, one slow move. Movement is a rule, not a vibe.</p></div>
       <div class="stage"><div class="n">05</div><h3 data-i18n="st5t">Per-second beats</h3><p data-i18n="st5p">Three beats chained by named snapshots (SNAP-00 → SNAP-03). Each action is cut at 33–50% of its movement and completed from the next viewpoint, so stitched segments read as one motion. The last beat ends quiet and held.</p></div>
     </div>
-    <p class="sub" style="margin-top:24px" data-i18n="howCheck">Then the checklist: 18 verifiable items — camera body, lens, focal length, imperfections, beats, movement rule, quiet ending, audio rule, text guardrail, aspect, camera imperfections, style exclusions, cut points, named negatives, end-state chain, no empty filler words, a composition anchor in the subject’s own shape, and the material-motion rule (moving matter moves; fast-cut stills ≤0.6s). Your raw line is scored too, so you can see exactly what was missing. Finally, the dialect layer checks your target model's documented limits — duration windows, aspect support, character caps, negative-field rules — and warns instead of silently rewriting.</p>
+    <p class="sub" style="margin-top:24px" data-i18n="howCheck">Then the checklist: 18 verifiable items — camera body, lens, focal length, imperfections, beats, movement rule, quiet ending, audio rule, text guardrail, aspect, camera imperfections, style exclusions, cut points, named negatives, end-state chain, no empty filler words, a composition anchor in the subject’s own shape, and the material-motion rule (moving matter moves; fast-cut stills ≤0.6s). Your raw line is scored too, so you can see exactly what was missing. Beside it sits Gate N, the narrative gate: every storyboard carries a story spine (want, obstacle, stakes, one turn, a mirrored opening/final image) and per-shot beat roles, and five deterministic rules score spine, turn, hook and causality 0–100 — dead shots and unclosed loops are flagged before you spend a generation. Finally, the dialect layer checks your target model's documented limits — duration windows, aspect support, character caps, negative-field rules — and warns instead of silently rewriting.</p>
   </section>
 
   <section class="info faq reveal" id="faq">
@@ -240,7 +253,7 @@
     <details><summary data-i18n="q3">Which generators does it target?</summary><p data-i18n="a3">Seedance, Kling, Veo and Sora each get a dialect check against their documented input surface (checked 2026-12-06): duration windows, aspect support, prompt caps, and whether negatives belong in a separate field. Generic mode skips model-specific checks.</p></details>
     <details><summary data-i18n="q4">Can I use the output commercially?</summary><p data-i18n="a4">The prompts are yours. The generator you paste them into has its own terms — check those for commercial use of the resulting video.</p></details>
     <details><summary data-i18n="q5">Why not just ask an LLM to write my prompt?</summary><p data-i18n="a5">An LLM draft is a good start and an unreliable finish: it forgets the audio rule, invents durations the model cannot accept, and scores itself generously. This engine applies the same production checklist every time, verifies its own output item by item, and flags model-limit violations instead of hiding them.</p></details>
-    <details><summary data-i18n="q6">What is the storyboard .json?</summary><p data-i18n="a6">The same plan in PromptForge's storyboard format: three shots with start/end states, snapshot ids, cut points and restrictions. Feed it to the PromptForge CLI for QC checklists, subtitles and batch work.</p></details>
+    <details><summary data-i18n="q6">What is the storyboard .json?</summary><p data-i18n="a6">The same plan in PromptForge's storyboard format: three shots with start/end states, snapshot ids, cut points, restrictions and per-shot narrative beats, plus the film's narrative spine. Feed it to the PromptForge CLI for QC checklists, narrative-check, subtitles and batch work.</p></details>
   </section>
 
   <footer>

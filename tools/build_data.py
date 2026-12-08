@@ -33,7 +33,7 @@ PROMPTFORGE_REPO = PROMPTFORGE_SRC.parent
 sys.path.insert(0, str(PROMPTFORGE_SRC))
 
 import promptforge  # noqa: E402
-from promptforge import cinematic, core, dialects, shotcard  # noqa: E402
+from promptforge import cinematic, core, dialects, narrative, shotcard  # noqa: E402
 
 # ---------------------------------------------------------------------------
 # Site-owned track layer: 8 user-facing tracks over the 15 genres.
@@ -323,6 +323,157 @@ def build() -> dict:
         "suggestions": core.CONTINUATION_SUGGESTIONS,
     }
 
+    # --- narrative beat layer (v1.7) from narrative.py -------------------
+    # Templates are extracted by probing build_narrative /
+    # narrative_prompt_line with sentinel values, so wording stays
+    # single-sourced in the Python package. Numeric rule parameters
+    # mirror literals inside narrative.py (choose_shape thresholds,
+    # N1-N5 windows/penalties, reward timing); the JS/Python parity
+    # fixture (tools/narrative_fixture.json) fails loudly if they drift.
+    def _probe(idea, genre):
+        return narrative.build_narrative(
+            idea, genre, "SUBJECT", "", ["Hook", "Turn", "Payoff"],
+            [0.0, 3.0, 6.0], [3.0, 3.0, 4.0], 10.0)
+
+    kisho_n, kisho_f = _probe("a quiet morning by the sea", "healing")
+    spine_n, spine_f = _probe("a swordsman duels at dawn", "epic")
+    assert kisho_n["shape"] == "kishotenketsu" and spine_n["shape"] != "kishotenketsu"
+
+    def _tmpl(text, *pairs):
+        for old, new in pairs:
+            assert old in text, f"template probe drift: {old!r} not in {text!r}"
+            text = text.replace(old, new)
+        return text
+
+    _k_seed = narrative._GENRE_SEEDS["healing"]
+    _s_seed = narrative._GENRE_SEEDS["epic"]
+    _reframe_tail = " ".join(kisho_n["reframe"].split(": ")[-1].split()[:6])
+    _turn_tail = _s_seed[6].split(" and ")[-1]
+    _goal4 = " ".join(_s_seed[2].split()[:4])
+    _obstacle4 = " ".join(_s_seed[3].split()[:4])
+    _turn4 = " ".join(_s_seed[6].split()[:4])
+    _turn_field = next(f for f in spine_f if f["beat_role"] == "turn")
+
+    def _prompt_probe(causal, before, after, reward=""):
+        return narrative.narrative_prompt_line({
+            "beat_role": "attempt", "causal_link": causal,
+            "value_before": before, "value_after": after,
+            "value_name": "x", "micro_reward": reward})
+
+    _causal_phrases = {}
+    for _c in narrative.CAUSAL_LINKS:
+        _line = _prompt_probe(_c, "-", "-")
+        _causal_phrases[_c] = _line.split("; ", 1)[1].split(". Value held:")[0]
+    _flip_line = _prompt_probe("but", "-", "+")
+    _flip_tmpl = _tmpl(
+        _flip_line.split(_causal_phrases["but"], 1)[1].split(". Value held:")[0],
+        ("(x -->+)", "({value_name} {value_before}->{value_after})"))
+    _reward_line = _prompt_probe("therefore", "-", "-", "REWARD")
+    _reward_tmpl = _tmpl(
+        _reward_line.split(_causal_phrases["therefore"], 1)[1].split(". Value held:")[0],
+        ("REWARD", "{reward}"))
+    _base_line = _prompt_probe("therefore", "-", "-")
+    _held_tmpl = _tmpl(_base_line.split("Value held: ", 1)[1],
+                       ("x -->-.", "{value_name} {value_before}->{value_after}."))
+
+    narrative_data = {
+        "shapes": list(narrative.SHAPES),
+        "beat_roles": list(narrative.BEAT_ROLES),
+        "causal_links": list(narrative.CAUSAL_LINKS),
+        "value_signs": list(narrative.VALUE_SIGNS),
+        "segments": list(narrative.SEGMENTS),
+        "kishotenketsu_genres": sorted(narrative._KISHOTENKETSU_GENRES),
+        "kishotenketsu_cues_pattern": narrative._KISHOTENKETSU_CUES.pattern,
+        "genre_seeds": {
+            name: {"value_name": s[0], "start_sign": s[1], "goal": s[2],
+                   "obstacle": s[3], "need": s[4], "stakes": s[5], "turn": s[6]}
+            for name, s in narrative._GENRE_SEEDS.items()
+        },
+        "role_rewards": narrative._ROLE_REWARDS,
+        "role_gap": narrative._ROLE_GAP,
+        "templates": {
+            "kisho_reframe": kisho_n["reframe"],
+            "kisho_turn": kisho_n["turn"],
+            "kisho_final_image": _tmpl(kisho_n["final_image"], ("SUBJECT", "{subject}")),
+            "kisho_opening_image": _tmpl(kisho_n["opening_image"], ("SUBJECT", "{subject}")),
+            "kisho_story_sentence": _tmpl(
+                kisho_n["story_sentence"], ("SUBJECT", "{subject}"),
+                (_reframe_tail, "{reframe_tail}")),
+            "final_image": _tmpl(spine_n["final_image"], ("SUBJECT", "{subject}"),
+                                 (_turn_tail, "{turn_tail}")),
+            "opening_image": _tmpl(spine_n["opening_image"], ("SUBJECT", "{subject}"),
+                                   (_s_seed[2], "{goal}")),
+            "story_sentence": _tmpl(
+                spine_n["story_sentence"], ("SUBJECT", "{subject}"),
+                (_goal4, "{goal4}"), (_obstacle4, "{obstacle4}"),
+                (_turn4, "{turn4}")),
+            "want": _tmpl(kisho_n["want"], ("SUBJECT", "{subject}"),
+                          (_k_seed[2], "{goal}")),
+            "need": _tmpl(kisho_n["need"], ("SUBJECT", "{subject}"),
+                          (_k_seed[4], "{need}")),
+            "stakes": _tmpl(kisho_n["stakes"], (_k_seed[5], "{stakes}")),
+            "open_loop": _tmpl(spine_n["hook"]["open_loop"],
+                               ("SUBJECT", "{subject}"), (_s_seed[2], "{goal}")),
+            "open_loop_kisho": kisho_n["hook"]["open_loop"],
+            "turn_question": _turn_field["open_question"],
+            "prompt_line": {
+                "prefix": _tmpl(_base_line.split(_causal_phrases["therefore"])[0],
+                                ("attempt", "{role}")),
+                "causal": _causal_phrases,
+                "flip": _flip_tmpl,
+                "reward": _reward_tmpl,
+                "value_held": _held_tmpl,
+            },
+        },
+        # Rule parameters mirrored from narrative.py literals; guarded
+        # by the parity fixture (regenerate after Python rule changes).
+        "shape_rules": {
+            "single_reversal_max_seconds": 12,
+            "single_reversal_max_shots": 2,
+            "story_circle_min_seconds": 40,
+            "story_circle_min_shots": 7,
+        },
+        "role_sequences": {
+            "kishotenketsu": ["setup", "attempt", "attempt"],
+            "default": ["want", "obstacle", "attempt", "attempt"],
+            "seg1": ["want", "obstacle"],
+            "turn_target_pct": 0.55,
+        },
+        "subject_verbs": ["rides", "walks", "runs", "duels", "watches",
+                          "drinks", "shares", "juggles", "dances", "sings",
+                          "plays", "carries", "holds", "looks", "stands",
+                          "sits"],
+        "subject_scan_words": 6,
+        "subject_keep_words": 4,
+        "reward_timing": {"first_max_s": 1.2, "first_frac": 0.25,
+                          "step_s": 4.5, "min_remaining_s": 5.0},
+        "want_progress": {"base": 0.1, "span": 0.35, "turn": 0.7,
+                          "post_span": 0.3},
+        "check": {
+            "sentence_unit_limit": 60,
+            "similarity_threshold": 0.8,
+            "turn_window": [0.40, 0.75],
+            "turn_position_frac": 0.25,
+            "single_shot_turn_frac": 0.5,
+            "causal_ratio_min": 0.6,
+            "first_reward_max_s": 3.0,
+            "reward_gap_max_s": 6.0,
+            "obstacle_first_max_pct": 0.25,
+            "dead_shot_error_min": 2,
+            "dim_max": 25,
+            "error_penalty": 12,
+            "warning_penalty": 5,
+            "token_stopwords": ["the", "and", "with", "from", "that",
+                                "this", "into", "one", "for", "are", "its",
+                                "her", "his", "she", "him", "they"],
+            "token_word_pattern": "[a-z][a-z'-]{2,}",
+            "cjk_pattern": "[一-鿿]",
+            "sentence_word_pattern": "[A-Za-z][A-Za-z'-]*",
+            "cjk_unit_weight": 1,
+            "word_unit_weight": 3,
+        },
+    }
+
     return {
         "source": {
             "repo": "lis022892-dot/promptforge-ai",
@@ -347,6 +498,7 @@ def build() -> dict:
         "lint": lint,
         "board": board,
         "grammar": grammar,
+        "narrative": narrative_data,
     }
 
 

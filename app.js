@@ -6,12 +6,13 @@
   var PF = window.PFEngine;
   var GEN = window.PFGenerate;
   PF.ensureDance(E); // 9th track (dance) rides in the JS engine until the data sync lands it
+  var LINT_MAX = E.lint.checks.length + E.lint.functional.length;
 
   var I18N = {
     en: {
       kicker: "One job, done properly: prompt polishing",
       h1: "Turn one line into a shootable AI video prompt",
-      sub: "Pick a track, write a rough direction, and the engine rebuilds it as a five-stage production prompt — named lights before imperfections, a snapshot chain across beats, 33–33–50% action cut points, and guardrails — then scores it against a 18-point checklist and checks it against your target model's documented limits.",
+      sub: "Pick a track, write a rough direction, and the engine rebuilds it as a five-stage production prompt — named lights before imperfections, a snapshot chain across beats, 33–50% action cut points, and guardrails — then scores it against an 18-point checklist, runs the narrative gate (Gate N) over its story spine, and checks it against your target model's documented limits.",
       proof1: "checklist score, verified by tests",
       proof2: "Seedance · Kling · Veo · Sora dialects",
       proof3: "polishing needs no key, runs locally",
@@ -99,6 +100,23 @@
       copyShare: "Copy share text for X",
       shareNote: "Screenshot the card, paste the text — your prompt advertises itself.",
       scoreTitle: "18-point checklist",
+      narrTitle: "Gate N — narrative beats",
+      narrVerdictPass: "The spine holds — one turn, a closed loop, every shot earns its place.",
+      narrVerdictWarnings: "The story works, with warnings worth a look before you generate.",
+      narrVerdictBlocked: "Blocked — the story spine has errors. Fix the findings below before generating.",
+      narrVerdictNone: "This board has no narrative layer (pre-v1.7). Re-polish to rebuild it with a story spine.",
+      narrShape: "Shape",
+      shapeSpine: "story spine",
+      shapeCircle: "story circle",
+      shapeKisho: "kishōtenketsu (reframe)",
+      shapeSingle: "single reversal",
+      dimSpine: "spine",
+      dimTurn: "turn",
+      dimHook: "hook",
+      dimCausality: "causality",
+      narrClean: "No findings — spine, turn, hook and causality all hold.",
+      narrRetell: "Stranger retell — compare against the finished film:",
+      narrBeatLabel: "narrative beat",
       boardTitle: "Storyboard — shot grammar",
       grammarClean: "Storyboard grammar v2: clean — axis locked, every cut motivated, pacing follows the energy curve.",
       axisNote: "Top-down axis diagram: cameras stay on one side of the action axis (180° rule), so left/right never flips between generated segments. C01 travels left → right in every shot.",
@@ -153,17 +171,17 @@
       st3t: "Camera anchor", st3p: "A real camera body, lens, focal length and aperture — plus the camera's own imperfections: focus breathing, exposure drift, soft highlight roll-off.",
       st4t: "Camera rules", st4p: "One continuous shot, breath-like float, one slow move. Movement is a rule, not a vibe.",
       st5t: "Per-second beats", st5p: "Three beats chained by named snapshots (SNAP-00 → SNAP-03). Each action is cut at 33–50% of its movement and completed from the next viewpoint, so stitched segments read as one motion. The last beat ends quiet and held.",
-      howCheck: "Then the checklist: 18 verifiable items — camera body, lens, focal length, imperfections, beats, movement rule, quiet ending, audio rule, text guardrail, aspect, camera imperfections, style exclusions, cut points, named negatives, end-state chain, no empty filler words, a composition anchor in the subject’s own shape, and the material-motion rule (moving matter moves; fast-cut stills ≤0.6s). Your raw line is scored too, so you can see exactly what was missing. Finally, the dialect layer checks your target model's documented limits — duration windows, aspect support, character caps, negative-field rules — and warns instead of silently rewriting.",
+      howCheck: "Then the checklist: 18 verifiable items — camera body, lens, focal length, imperfections, beats, movement rule, quiet ending, audio rule, text guardrail, aspect, camera imperfections, style exclusions, cut points, named negatives, end-state chain, no empty filler words, a composition anchor in the subject’s own shape, and the material-motion rule (moving matter moves; fast-cut stills ≤0.6s). Your raw line is scored too, so you can see exactly what was missing. Beside it sits Gate N, the narrative gate: every storyboard carries a story spine (want, obstacle, stakes, one turn, a mirrored opening/final image) and per-shot beat roles, and five deterministic rules score spine, turn, hook and causality 0–100 — dead shots and unclosed loops are flagged before you spend a generation. Finally, the dialect layer checks your target model's documented limits — duration windows, aspect support, character caps, negative-field rules — and warns instead of silently rewriting.",
       faqTitle: "Questions",
       q1: "Is it free? Do I need an API key?", a1: "Polishing is free and needs no key — the engine is deterministic template logic that runs entirely in your browser, so the same input always produces the same prompt. The optional Generate panel is the one exception: it uses your own API key (fal.ai, Volcengine Ark, Alibaba Bailian or MiniMax), stored only in this browser and sent only to the provider you picked when you press Generate. The provider bills your account per generation; PromptForge has no server and never sees your key.",
       q2: "Is my idea uploaded anywhere?", a2: "Polishing uploads nothing — your idea, recent polishes and settings stay in this browser's local storage, clearable in one click. Only if you use the Generate panel does the prompt (and your API key, as an authorization header) go to the provider you chose, to run the generation you asked for.",
       q3: "Which generators does it target?", a3: "Seedance, Kling, Veo and Sora each get a dialect check against their documented input surface (checked 2026-12-06): duration windows, aspect support, prompt caps, and whether negatives belong in a separate field. Generic mode skips model-specific checks.",
       q4: "Can I use the output commercially?", a4: "The prompts are yours. The generator you paste them into has its own terms — check those for commercial use of the resulting video.",
       q5: "Why not just ask an LLM to write my prompt?", a5: "An LLM draft is a good start and an unreliable finish: it forgets the audio rule, invents durations the model cannot accept, and scores itself generously. This engine applies the same production checklist every time, verifies its own output item by item, and flags model-limit violations instead of hiding them.",
-      q6: "What is the storyboard .json?", a6: "The same plan in PromptForge's storyboard format: three shots with start/end states, snapshot ids, cut points and restrictions. Feed it to the PromptForge CLI for QC checklists, subtitles and batch work.",
+      q6: "What is the storyboard .json?", a6: "The same plan in PromptForge's storyboard format: three shots with start/end states, snapshot ids, cut points, restrictions and per-shot narrative beats, plus the film's narrative spine. Feed it to the PromptForge CLI for QC checklists, narrative-check, subtitles and batch work.",
       footBuilt: "Built on the open-source",
-      before: "Your raw line scored {n} / 16 — every missing item below is now in the prompt.",
-      beforeFull: "Your raw line already scores {n} / 16.",
+      before: "Your raw line scored {n} / {max} — every missing item below is now in the prompt.",
+      beforeFull: "Your raw line already scores {n} / {max}.",
       restore: "restore",
       genericModel: "Generic mode: no model-specific checks. The five-stage prompt pastes into most generators as-is; pick a model above to validate duration, aspect and negative-field rules against its documented limits.",
       measured: "Limits checked",
@@ -186,7 +204,7 @@
     zh: {
       kicker: "只专攻一件事：提示词润色",
       h1: "把一句话想法，润色成能直接拍的 AI 视频提示词",
-      sub: "选一条赛道，写一句大致方向，引擎把它重建成五段式生产提示词——先点名光源再写缺陷、逐秒分镜用快照链衔接、动作在 33–50% 处切点、护栏齐全——然后用 18 项清单打分，并按目标模型的官方限制逐项核查。",
+      sub: "选一条赛道，写一句大致方向，引擎把它重建成五段式生产提示词——先点名光源再写缺陷、逐秒分镜用快照链衔接、动作在 33–50% 处切点、护栏齐全——然后用 18 项清单打分、过一遍叙事门（Gate N）查故事脊柱，并按目标模型的官方限制逐项核查。",
       proof1: "清单满分，经测试验证",
       proof2: "Seedance · Kling · Veo · Sora 方言核查",
       proof3: "润色不需要 key，本地运行",
@@ -274,6 +292,23 @@
       copyShare: "复制 X 分享文案",
       shareNote: "截图这张卡、粘贴文案——你的作品自己给自己打广告。",
       scoreTitle: "18 项清单打分",
+      narrTitle: "Gate N — 叙事节拍门",
+      narrVerdictPass: "脊柱成立——一次转折、回路闭合，每一镜都有活干。",
+      narrVerdictWarnings: "故事成立，有几条警告，生成前值得看一眼。",
+      narrVerdictBlocked: "已阻断——故事脊柱有错误，先修下面几条再生成。",
+      narrVerdictNone: "这块分镜没有叙事层（v1.7 之前）。重新润色即可带上故事脊柱。",
+      narrShape: "形状",
+      shapeSpine: "故事脊柱",
+      shapeCircle: "故事圈",
+      shapeKisho: "起承转合（重读）",
+      shapeSingle: "单次反转",
+      dimSpine: "脊柱",
+      dimTurn: "转折",
+      dimHook: "钩子",
+      dimCausality: "因果",
+      narrClean: "无发现——脊柱、转折、钩子、因果全部成立。",
+      narrRetell: "陌生人复述——成片后拿这句话对：",
+      narrBeatLabel: "叙事节拍",
       boardTitle: "分镜 — 镜头语法",
       grammarClean: "分镜语法 v2：全部通过——轴线锁定、每个切点都有动机、节奏按能量曲线走。",
       axisNote: "俯视轴线图：所有机位都在动作轴线同一侧（180° 规则），独立生成的片段之间左右永远不翻。C01 每镜都从左向右行进。",
@@ -328,17 +363,17 @@
       st3t: "相机锚定", st3p: "真实相机机身、镜头、焦距、光圈——加上相机自身的缺陷：焦点呼吸、曝光漂移、高光柔和滚降。",
       st4t: "运镜规则", st4p: "一个连续镜头、呼吸感浮动、只做一次缓慢移动。运镜是规则，不是感觉。",
       st5t: "逐秒分镜", st5p: "三个节拍用命名快照衔接（SNAP-00 → SNAP-03）。每个动作在动作进程的 33–50% 处切开、由下一个视角完成，拼接后读作一个连续动作。最后一拍安静收尾、定格保持。",
-      howCheck: "然后过清单：18 项可验证条目——相机机身、镜头、焦距、缺陷细节、分镜节拍、运镜规则、留白结尾、音频规则、文字护栏、画幅、相机缺陷、风格排除、动作切点、具名负面词、状态链、无空洞填充词、锚点须主体原生形状、材质决定动静（快切静帧≤0.6s）。你的原稿也会被打分，缺什么一眼看清。最后方言层按目标模型的官方限制核查——时长窗口、画幅支持、字数上限、负面词字段规则——只警告，不偷偷改写。",
+      howCheck: "然后过清单：18 项可验证条目——相机机身、镜头、焦距、缺陷细节、分镜节拍、运镜规则、留白结尾、音频规则、文字护栏、画幅、相机缺陷、风格排除、动作切点、具名负面词、状态链、无空洞填充词、锚点须主体原生形状、材质决定动静（快切静帧≤0.6s）。你的原稿也会被打分，缺什么一眼看清。旁边还有叙事门 Gate N：每份分镜都带一条故事脊柱（欲望、障碍、赌注、一次转折、首尾镜像画面）和逐镜节拍角色，五条确定性规则给脊柱、转折、钩子、因果打 0–100 分——死镜和没闭合的回路，在你花生成次数之前就被标出来。最后方言层按目标模型的官方限制核查——时长窗口、画幅支持、字数上限、负面词字段规则——只警告，不偷偷改写。",
       faqTitle: "常见问题",
       q1: "免费吗？需要 API key 吗？", a1: "润色免费，也不需要 key——引擎是确定性的模板逻辑，完全在你的浏览器里运行，同样的输入永远得到同样的提示词。唯一的例外是可选的「在这里生成」面板：它用你自己的 API key（fal.ai、火山方舟、阿里百炼或 MiniMax），key 只存在这个浏览器里，只在你点生成时发给你选的服务商。费用由服务商从你的账号扣；PromptForge 没有服务器，永远看不到你的 key。",
       q2: "我的想法会被上传吗？", a2: "润色不上传任何内容——你的想法、最近润色和设置都只存在这个浏览器的本地存储里，一键可清。只有当你用「在这里生成」面板时，提示词（和作为授权头的 API key）才会发给你选的服务商，去跑你要求的那次生成。",
       q3: "针对哪些生成工具？", a3: "Seedance、Kling、Veo、Sora 各有一套方言核查，按其官方文档的输入面校验（2026-12-06 核对）：时长窗口、画幅支持、字数上限、负面词该放哪个字段。通用模式跳过模型专属核查。",
       q4: "产出可以商用吗？", a4: "提示词归你。你粘贴进去的生成工具另有自己的条款——成片商用请以那边的条款为准。",
       q5: "为什么不直接让大模型帮我写？", a5: "大模型起草快、收尾不可靠：会忘音频规则、编模型不支持的时长、给自己打分还宽松。这个引擎每次都执行同一套生产清单、逐项自检产出、把模型限制违规摆到台面上，而不是藏起来。",
-      q6: "分镜 .json 是什么？", a6: "同一份计划的 PromptForge 分镜格式：三个镜头，带首尾状态、快照编号、切点和限制清单。可以喂给 PromptForge CLI 做质检清单、字幕和批量处理。",
+      q6: "分镜 .json 是什么？", a6: "同一份计划的 PromptForge 分镜格式：三个镜头，带首尾状态、快照编号、切点、限制清单和逐镜叙事节拍，外加全片的故事脊柱。可以喂给 PromptForge CLI 做质检清单、叙事检查、字幕和批量处理。",
       footBuilt: "基于开源项目",
-      before: "你的原稿 {n} / 16——下面缺的每一项，现在都补进提示词了。",
-      beforeFull: "你的原稿已经 {n} / 16。",
+      before: "你的原稿 {n} / {max}——下面缺的每一项，现在都补进提示词了。",
+      beforeFull: "你的原稿已经 {n} / {max}。",
       restore: "恢复",
       genericModel: "通用模式：不做模型专属核查。五段式提示词可直接粘贴到多数生成工具；在上方选一个模型，可按其官方限制核查时长、画幅和负面词字段。",
       measured: "限制核对日期",
@@ -471,7 +506,7 @@
       };
       var meta = document.createElement("span");
       meta.className = "meta";
-      meta.textContent = item.score + "/16";
+      meta.textContent = item.score + "/" + LINT_MAX;
       li.appendChild(b); li.appendChild(meta);
       ul.appendChild(li);
     });
@@ -740,6 +775,11 @@
     Hook: "钩子", Setup: "交代", Build: "推进", Detail: "细节", Escalation: "升级",
     Turn: "转折", Reaction: "反应", Callback: "回环", Payoff: "兑现", Button: "收尾"
   };
+  var ROLE_ZH = {
+    hook: "钩子", setup: "铺垫", want: "欲望", attempt: "尝试",
+    obstacle: "障碍", turn: "转折", payoff: "兑现", final_image: "收尾画面"
+  };
+  var CAUSAL_ZH = { therefore: "因此", but: "但是", and_then: "然后" };
 
   function renderBoard() {
     var b = lastResult.board;
@@ -780,6 +820,15 @@
           " · counts " + esc(s.choreography.counts) + " · accent " + s.choreography.accent_time_s + "s — " +
           esc(s.choreography.phrase) + "</dd>";
       }
+      var narrRow = "";
+      if (s.beat_role) {
+        var roleLabel = zh ? (ROLE_ZH[s.beat_role] || s.beat_role) : s.beat_role.replace(/_/g, " ");
+        var causalLabel = zh ? (CAUSAL_ZH[s.causal_link] || s.causal_link) : s.causal_link.replace(/_/g, " ");
+        narrRow = "<dt>" + esc(t("narrBeatLabel")) + "</dt><dd>" + esc(roleLabel) +
+          " · " + esc(s.value_name) + " " + esc(s.value_before) + " → " + esc(s.value_after) +
+          " · " + esc(causalLabel) +
+          (s.micro_reward ? " — " + esc(s.micro_reward) : "") + "</dd>";
+      }
       html += "<div class=\"shotcard" + (s.is_beauty_closeup ? " beauty" : "") + "\">" +
         "<div class=\"shothead\"><span class=\"sizebadge\">" + esc(s.shot_size) + "</span>" +
         "<b>" + esc(zh ? (BEAT_ZH[s.beat] || s.beat) : s.beat) + "</b>" +
@@ -790,7 +839,7 @@
         "<dt>" + esc(t("eyelineLabel")) + "</dt><dd>" + esc(s.eyeline) + "</dd>" +
         "<dt>" + esc(t("transLabel")) + "</dt><dd>" + esc(trans) + (s.transition_in.audio_offset_s ? " +" + s.transition_in.audio_offset_s + "s" : "") + "</dd>" +
         "<dt>" + esc(t("reasonLabel")) + "</dt><dd>" + esc(reason) + "</dd>" +
-        propRow + choreoRow +
+        narrRow + propRow + choreoRow +
         "</dl></div>";
     });
     $("boardShots").innerHTML = html;
@@ -1293,7 +1342,8 @@
       lintBefore: lint,
       warnings: [],
       negativeField: null,
-      board: board
+      board: board,
+      narrative: PF.narrativeCheck(E, board)
     };
   }
 
@@ -1325,10 +1375,11 @@
     $("out").textContent = r.text;
     // Score ring + count-up (visual only; the number is the engine's).
     var ring = $("scoreRing"), target = r.lintAfter.score;
+    $("scoreOf").textContent = "/ " + LINT_MAX;
     var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduced) {
       $("afterScore").textContent = target;
-      ring.style.setProperty("--p", (target / 16 * 100).toFixed(1));
+      ring.style.setProperty("--p", (target / LINT_MAX * 100).toFixed(1));
     } else {
       var t0 = null;
       var tick = function (ts) {
@@ -1336,13 +1387,13 @@
         var k = Math.min(1, (ts - t0) / 650);
         var eased = 1 - Math.pow(1 - k, 3);
         $("afterScore").textContent = Math.round(target * eased);
-        ring.style.setProperty("--p", (target / 16 * 100 * eased).toFixed(1));
+        ring.style.setProperty("--p", (target / LINT_MAX * 100 * eased).toFixed(1));
         if (k < 1) requestAnimationFrame(tick);
       };
       requestAnimationFrame(tick);
     }
-    $("beforeScore").textContent = (r.lintBefore.score >= 16 ? t("beforeFull") : t("before"))
-      .replace("{n}", r.lintBefore.score);
+    $("beforeScore").textContent = (r.lintBefore.score >= LINT_MAX ? t("beforeFull") : t("before"))
+      .replace("{n}", r.lintBefore.score).replace("{max}", LINT_MAX);
     $("checks").innerHTML = r.lintAfter.checks.map(function (c, i) {
       var name = state.lang === "zh" ? (CHECK_ZH[c.name] || c.name) : c.name;
       return "<li style=\"animation-delay:" + (i * 35) + "ms\"><span>" + esc(name) + "</span><span class=\"" + (c.ok ? "ok" : "no") + "\">" +
@@ -1369,11 +1420,55 @@
     $("shareTitle").textContent = PF.truncateWords(state.idea, 60);
     $("shareDesc").textContent = (state.lang === "zh" ? track.name_zh : track.name_en) +
       " · " + modelName + " · " + state.aspect + " · " + state.duration + "s";
+    var nr = r.narrative || PF.narrativeCheck(E, r.board);
     $("shareScore").innerHTML = esc(state.lang === "zh" ? "提示词清单" : "Prompt checklist") +
-      " <b>" + r.lintBefore.score + " → " + r.lintAfter.score + "/16</b>";
+      " <b>" + r.lintBefore.score + " → " + r.lintAfter.score + "/" + LINT_MAX + "</b>" +
+      (nr.score !== null && nr.score !== undefined
+        ? " · " + esc(state.lang === "zh" ? "叙事" : "Narrative") + " <b>" + nr.score + "/100</b>" : "");
     $("copied").textContent = "";
+    renderNarrative(nr, r.board);
     renderBoard();
     renderSegbar();
+  }
+
+  var SHAPE_KEYS = { spine: "shapeSpine", story_circle: "shapeCircle",
+    kishotenketsu: "shapeKisho", single_reversal: "shapeSingle" };
+  var DIM_KEYS = [["spine", "dimSpine"], ["turn", "dimTurn"],
+    ["hook", "dimHook"], ["causality", "dimCausality"]];
+
+  function renderNarrative(nr, board) {
+    var ring = $("narrRing");
+    var score = nr.score;
+    $("narrScore").textContent = score === null || score === undefined ? "–" : score;
+    ring.style.setProperty("--p", score === null || score === undefined ? 0 : score);
+    var verdictEl = $("narrVerdict");
+    var verdictKey = nr.verdict === "pass" ? "narrVerdictPass"
+      : nr.verdict === "warnings" ? "narrVerdictWarnings"
+      : nr.verdict === "blocked" ? "narrVerdictBlocked" : "narrVerdictNone";
+    verdictEl.textContent = t(verdictKey);
+    verdictEl.className = "narrverdict " +
+      (nr.verdict === "pass" ? "ok" : nr.verdict === "blocked" ? "bad" : "warn");
+    var narr = (board && board.narrative) || {};
+    var shapeLabel = nr.shape ? t(SHAPE_KEYS[nr.shape] || nr.shape) : "";
+    $("narrStory").textContent = nr.story_sentence
+      ? t("narrShape") + ": " + shapeLabel + " — “" + nr.story_sentence + "”" : "";
+    $("narrDims").innerHTML = DIM_KEYS.map(function (dk) {
+      var v = nr.dimensions ? nr.dimensions[dk[0]] : undefined;
+      if (v === undefined) return "";
+      var cls = v >= 25 ? "ok" : v >= 13 ? "mid" : "no";
+      return "<li><span>" + esc(t(dk[1])) + "</span><span class=\"" + cls + "\">" +
+        v + "/25</span></li>";
+    }).join("");
+    var findings = nr.findings || [];
+    $("narrFindings").innerHTML = findings.length
+      ? findings.map(function (f) {
+          return "<li><span class=\"sev-" + esc(f.severity) + "\">[" +
+            esc(f.rule) + " · " + esc(f.severity) + "]</span> " +
+            esc(f.message) + "</li>";
+        }).join("")
+      : "<li class=\"sev-info\">" + esc(t("narrClean")) + "</li>";
+    $("narrRetell").textContent = nr.retell
+      ? t("narrRetell") + " " + nr.retell : "";
   }
 
   function polish(scroll) {
@@ -1446,7 +1541,9 @@
   $("copyNeg").onclick = function () { if (lastResult) copyText(lastResult.negativeField || "", $("copied")); };
   $("copyShare").onclick = function () {
     if (!lastResult) return;
-    copyText(PF.shareText(E, lastResult.opts, lastResult.lintBefore.score, lastResult.lintAfter.score), $("copied"));
+    copyText(PF.shareText(E, lastResult.opts, lastResult.lintBefore.score,
+      lastResult.lintAfter.score,
+      lastResult.narrative ? lastResult.narrative.score : null), $("copied"));
   };
   $("dlTxt").onclick = function () { if (lastResult) download("promptforge-prompt.txt", lastResult.text); };
   $("contGo").onclick = continueFilm;

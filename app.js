@@ -417,9 +417,14 @@
       examples: "试试：",
       variantStd: "标准", variantPov: "POV 第一视角", variantTalk: "口播",
       seconds: "秒",
-      langBtn: "EN"
+      langBtn: "日本語"
     }
   };
+
+  if (window.PF_I18N_JA) I18N.ja = window.PF_I18N_JA;
+  var TRACK_JA = window.PF_TRACK_JA || {};
+  var GENRE_JA = window.PF_GENRE_JA || {};
+  var CHECK_JA = window.PF_CHECK_JA || {};
 
   var CHECK_ZH = {
     "real camera body named": "相机机身已锚定",
@@ -465,7 +470,7 @@
     var h = location.hash.replace(/^#/, "");
     if (!h) return;
     var p = new URLSearchParams(h);
-    if (p.get("lang")) state.lang = p.get("lang") === "zh" ? "zh" : "en";
+    if (p.get("lang")) state.lang = ["zh", "ja"].indexOf(p.get("lang")) >= 0 ? p.get("lang") : "en";
     if (p.get("t") && E.tracks.some(function (x) { return x.id === p.get("t"); })) state.trackId = p.get("t");
     var trk = E.tracks.find(function (x) { return x.id === state.trackId; });
     state.genre = trk.genre; state.variant = trk.variant;
@@ -549,7 +554,7 @@
   }
 
   function render() {
-    document.documentElement.lang = state.lang === "zh" ? "zh-CN" : "en";
+    document.documentElement.lang = state.lang === "zh" ? "zh-CN" : state.lang === "ja" ? "ja" : "en";
     document.querySelectorAll("[data-i18n]").forEach(function (el) {
       el.textContent = t(el.getAttribute("data-i18n"));
     });
@@ -579,8 +584,8 @@
       b.type = "button";
       b.className = "track" + (state.trackId === tr.id ? " on" : "");
       var icon = TRACK_ICONS[tr.id] || TRACK_ICONS.film;
-      b.innerHTML = '<span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + icon + '</svg></span><span class="tick">✓</span><b>' + esc(state.lang === "zh" ? tr.name_zh : tr.name_en) + "</b><span>" +
-        esc(state.lang === "zh" ? tr.blurb_zh : tr.blurb_en) + "</span>";
+      b.innerHTML = '<span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + icon + '</svg></span><span class="tick">✓</span><b>' + esc(state.lang === "ja" && TRACK_JA[tr.id] ? TRACK_JA[tr.id][0] : state.lang === "zh" ? tr.name_zh : tr.name_en) + "</b><span>" +
+        esc(state.lang === "ja" && TRACK_JA[tr.id] ? TRACK_JA[tr.id][1] : state.lang === "zh" ? tr.blurb_zh : tr.blurb_en) + "</span>";
       b.onclick = function () {
         state.trackId = tr.id; state.genre = tr.genre; state.variant = tr.variant;
         render(); writeHash();
@@ -592,7 +597,7 @@
     genresEl.innerHTML = "";
     E.genre_order.forEach(function (gname) {
       var member = track.members.indexOf(gname) >= 0;
-      var label = state.lang === "zh" ? E.genres[gname].label_zh : gname;
+      var label = state.lang === "ja" ? (GENRE_JA[gname] || gname) : state.lang === "zh" ? E.genres[gname].label_zh : gname;
       genresEl.appendChild(chip(label, state.genre === gname, function () {
         state.genre = gname; render(); writeHash();
       }, member ? "member" : ""));
@@ -601,7 +606,7 @@
     var modelsEl = $("models");
     modelsEl.innerHTML = "";
     MODELS.forEach(function (m) {
-      var label = m === "generic" ? (state.lang === "zh" ? "通用" : "Generic")
+      var label = m === "generic" ? (state.lang === "ja" ? "汎用" : state.lang === "zh" ? "通用" : "Generic")
         : E.dialects[m].display.split(" (")[0];
       modelsEl.appendChild(chip(label, state.model === m, function () {
         state.model = m; render(); writeHash();
@@ -1484,7 +1489,7 @@
     $("beforeScore").textContent = (r.lintBefore.score >= LINT_MAX ? t("beforeFull") : t("before"))
       .replace("{n}", r.lintBefore.score).replace("{max}", LINT_MAX);
     $("checks").innerHTML = r.lintAfter.checks.map(function (c, i) {
-      var name = state.lang === "zh" ? (CHECK_ZH[c.name] || c.name) : c.name;
+      var name = state.lang === "ja" ? (CHECK_JA[c.name] || c.name) : state.lang === "zh" ? (CHECK_ZH[c.name] || c.name) : c.name;
       return "<li style=\"animation-delay:" + (i * 35) + "ms\"><span>" + esc(name) + "</span><span class=\"" + (c.ok ? "ok" : "no") + "\">" +
         (c.ok ? "✓" : "✗") + "</span></li>";
     }).join("");
@@ -1507,13 +1512,13 @@
     var track = E.tracks.find(function (x) { return x.id === state.trackId; });
     var modelName = state.model === "generic" ? "Generic" : E.dialects[state.model].display.split(" (")[0];
     $("shareTitle").textContent = PF.truncateWords(state.idea, 60);
-    $("shareDesc").textContent = (state.lang === "zh" ? track.name_zh : track.name_en) +
+    $("shareDesc").textContent = (state.lang === "ja" && TRACK_JA[track.id] ? TRACK_JA[track.id][0] : state.lang === "zh" ? track.name_zh : track.name_en) +
       " · " + modelName + " · " + state.aspect + " · " + state.duration + "s";
     var nr = r.narrative || PF.narrativeCheck(E, r.board);
-    $("shareScore").innerHTML = esc(state.lang === "zh" ? "提示词清单" : "Prompt checklist") +
+    $("shareScore").innerHTML = esc(state.lang === "ja" ? "プロンプトチェックリスト" : state.lang === "zh" ? "提示词清单" : "Prompt checklist") +
       " <b>" + r.lintBefore.score + " → " + r.lintAfter.score + "/" + LINT_MAX + "</b>" +
       (nr.score !== null && nr.score !== undefined
-        ? " · " + esc(state.lang === "zh" ? "叙事" : "Narrative") + " <b>" + nr.score + "/100</b>" : "");
+        ? " · " + esc(state.lang === "ja" ? "物語" : state.lang === "zh" ? "叙事" : "Narrative") + " <b>" + nr.score + "/100</b>" : "");
     $("copied").textContent = "";
     renderNarrative(nr, r.board);
     renderBoard();
@@ -1619,7 +1624,7 @@
 
   // ---- wiring ---------------------------------------------------------------
   $("langBtn").onclick = function () {
-    state.lang = state.lang === "zh" ? "en" : "zh";
+    state.lang = state.lang === "en" ? "zh" : state.lang === "zh" ? "ja" : "en";
     render(); writeHash();
   };
   $("go").onclick = function () { polish(true); };

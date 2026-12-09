@@ -1,5 +1,7 @@
 # PromptForge Studio
 
+**English** | [中文版](README.zh.md) | [日本語版](README.ja.md)
+
 **One line in, a shootable AI video prompt out.**
 
 PromptForge Studio does one job: it takes a rough direction — "a boy rides a bicycle carrying a girl along the sea" — and rebuilds it as a production-grade AI video prompt. Pick a track, pick your generator, and the engine writes the five-stage prompt, scores it against an 18-point checklist, runs the narrative gate (Gate N) over its story spine, and checks it against your model's documented limits.

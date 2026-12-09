@@ -2192,10 +2192,10 @@
     }
   },
   "source": {
-    "commit": "7e4c966",
+    "commit": "1524a1e",
     "generated_by": "tools/build_data.py (imports the PromptForge package)",
     "repo": "lis022892-dot/promptforge-ai",
-    "version": "1.7.0"
+    "version": "1.7.1"
   },
   "tracks": [
     {

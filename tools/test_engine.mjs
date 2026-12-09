@@ -318,7 +318,7 @@ ok(st.includes("1 → 18/18") && st.includes("promptforge-studio"), "share text 
 PF.ensureDance(E);
 PF.ensureDance(E);
 ok(E.tracks.filter(t => t.id === "dance").length === 1, "dance: ensureDance idempotent, one dance track");
-ok(E.tracks.length === 9, "dance: 9th track registered");
+ok(E.tracks.length === 13, "dance: 13th track registered (12 data tracks + dance)");
 ok(!!E.genres.dance && E.genres.dance.beauty === true, "dance: beauty-tier genre pack");
 ok(!!E.shotcard.genre_rigs.dance, "dance: light rig registered");
 
@@ -866,8 +866,10 @@ async function genTests() {
   const stPlain = PF.shareText(E, { idea: "a cat sleeps in a sun patch", trackId: "healing", model: "seedance", aspect: "16:9", duration: 10 }, 1, 18);
   ok(!stPlain.includes("narrative"), "share text without narrative score unchanged");
 
-  // Engine data is v1.7.0 with the narrative payload
-  ok(E.source.version === "1.7.0", "engine data source is v1.7.0");
+  // Engine data is v1.9.0 with the narrative payload (32 genres)
+  ok(E.source.version === "1.9.0", "engine data source is v1.9.0");
+  ok(E.genre_order.length === 32, "32 genres in engine data");
+  ok(E.narrative && E.narrative.genre_seeds.history.value_name === "legacy", "v1.8 genre seeds exported");
   ok(E.narrative && E.narrative.genre_seeds.healing.value_name === "closeness", "narrative data exported");
 }
 

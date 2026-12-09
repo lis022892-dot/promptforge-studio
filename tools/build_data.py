@@ -16,7 +16,7 @@ Outputs:
                           site also works from file:// (no fetch)
 
 The only site-owned content in here is the track layer (user-facing
-groupings of the 15 genres, example ideas, EN/ZH labels) — the UX
+groupings of the 32 genres, example ideas, EN/ZH labels) — the UX
 surface. All prompt-engine facts come from the Python package.
 """
 from __future__ import annotations
@@ -36,7 +36,9 @@ import promptforge  # noqa: E402
 from promptforge import cinematic, core, dialects, narrative, shotcard  # noqa: E402
 
 # ---------------------------------------------------------------------------
-# Site-owned track layer: 8 user-facing tracks over the 15 genres.
+# Site-owned track layer: 12 user-facing tracks over the 32 genres
+# (v1.8 genre expansion; engine.js still injects the dance track
+# at runtime for older cached data).
 # `genre` is the primary pack; `members` are the genres the track's
 # chip row highlights. `camera` picks a camera anchor card.
 # ---------------------------------------------------------------------------
@@ -48,7 +50,7 @@ TRACKS = [
         "blurb_en": "Quiet mornings, small kindnesses, soft light.",
         "blurb_zh": "安静的清晨、小小的温暖、柔和的光。",
         "genre": "healing",
-        "members": ["healing", "romance", "travel"],
+        "members": ["healing", "romance", "travel", "pets", "asmr", "nature"],
         "camera": "imax",
         "variant": "none",
         "examples": [
@@ -64,7 +66,7 @@ TRACKS = [
         "blurb_en": "One decisive moment, weathered and physical.",
         "blurb_zh": "一个决定性瞬间，粗粝而真实。",
         "genre": "epic",
-        "members": ["epic", "noir", "cyberpunk", "horror"],
+        "members": ["epic", "noir", "cyberpunk", "horror", "wuxia", "scifi", "mystery", "history"],
         "camera": "imax",
         "variant": "none",
         "examples": [
@@ -80,7 +82,7 @@ TRACKS = [
         "blurb_en": "One hero object, tactile materials, honest light.",
         "blurb_zh": "一个主角产品，真实材质，诚实的光。",
         "genre": "product",
-        "members": ["product", "tech"],
+        "members": ["product", "tech", "cars", "home", "beauty", "gaming"],
         "camera": "alexa",
         "variant": "none",
         "examples": [
@@ -96,7 +98,7 @@ TRACKS = [
         "blurb_en": "Face the lens, prove one claim, hold the look.",
         "blurb_zh": "正对镜头，证明一个观点，眼神不躲。",
         "genre": "education",
-        "members": ["education", "tech", "product"],
+        "members": ["education", "tech", "product", "knowledge", "workplace", "beauty"],
         "camera": "alexa",
         "variant": "talking-head",
         "examples": [
@@ -112,7 +114,7 @@ TRACKS = [
         "blurb_en": "Hands in frame, the camera is your eyes.",
         "blurb_zh": "手入画，镜头就是你的眼睛。",
         "genre": "travel",
-        "members": ["travel", "sports", "documentary"],
+        "members": ["travel", "sports", "documentary", "nature", "cars"],
         "camera": "16mm",
         "variant": "pov",
         "examples": [
@@ -128,7 +130,7 @@ TRACKS = [
         "blurb_en": "One idea per shot, shown with real objects.",
         "blurb_zh": "一镜一个知识点，用实物演示。",
         "genre": "education",
-        "members": ["education", "tech", "documentary"],
+        "members": ["education", "tech", "documentary", "knowledge", "history"],
         "camera": "alexa",
         "variant": "none",
         "examples": [
@@ -160,7 +162,7 @@ TRACKS = [
         "blurb_en": "Small heroes, safe wonder, cozy endings.",
         "blurb_zh": "小小主角，安全的奇妙，温暖的结尾。",
         "genre": "kids",
-        "members": ["kids", "comedy"],
+        "members": ["kids", "comedy", "pets"],
         "camera": "imax",
         "variant": "none",
         "examples": [
@@ -169,13 +171,82 @@ TRACKS = [
             "a puppy learns to carry a tiny umbrella in the rain",
         ],
     },
+    {
+        "id": "drama",
+        "name_en": "Short Drama",
+        "name_zh": "剧情短剧",
+        "blurb_en": "One reversal per scene, cliffhanger energy.",
+        "blurb_zh": "一集一个反转，结尾留钩子。",
+        "genre": "drama",
+        "members": ["drama", "romance", "workplace", "mystery"],
+        "camera": "alexa",
+        "variant": "none",
+        "examples": [
+            "a hidden heir slides a signed contract across the boardroom table",
+            "the intern everyone ignored reveals she owns the company",
+            "a wronged wife returns three years later, unrecognisable",
+        ],
+    },
+    {
+        "id": "history",
+        "name_en": "History & Wuxia",
+        "name_zh": "历史武侠",
+        "blurb_en": "Kingdoms, maps and blades — one life against an era.",
+        "blurb_zh": "江山、地图与刀剑——一人对一个时代。",
+        "genre": "history",
+        "members": ["history", "wuxia", "epic", "documentary"],
+        "camera": "imax",
+        "variant": "none",
+        "examples": [
+            "a Tang dynasty general studies a campaign map by lamplight",
+            "a wuxia swordsman crosses a misty stone bridge at dawn",
+            "a strategist watches the stars and seals a fire-attack plan",
+        ],
+    },
+    {
+        "id": "pets",
+        "name_en": "Pets & Calm",
+        "name_zh": "萌宠解压",
+        "blurb_en": "Animal point of view, sound-first calm.",
+        "blurb_zh": "宠物视角，声音先行的治愈。",
+        "genre": "pets",
+        "members": ["pets", "asmr", "nature", "healing"],
+        "camera": "alexa",
+        "variant": "none",
+        "examples": [
+            "a kitten discovers a sun patch on the living room floor",
+            "milk waves fold and settle in slow motion, sound first",
+            "a puppy carries a tiny umbrella through gentle rain",
+        ],
+    },
+    {
+        "id": "beauty",
+        "name_en": "Beauty & Life",
+        "name_zh": "美妆生活",
+        "blurb_en": "Skin-true beauty, strong bodies, rooms reborn.",
+        "blurb_zh": "真实肤感、力量感身体、房间新生。",
+        "genre": "beauty",
+        "members": ["beauty", "fitness", "home", "music", "dance"],
+        "camera": "alexa",
+        "variant": "none",
+        "examples": [
+            "a five-minute morning makeup routine at a bright vanity",
+            "the last rep of a squat set, chalk dust in the light",
+            "a small studio room becomes a calm home in one weekend",
+        ],
+    },
 ]
 
 GENRE_LABELS_ZH = {
     "healing": "治愈", "comedy": "喜剧", "epic": "史诗", "romance": "爱情",
     "product": "产品", "education": "教育", "travel": "旅行", "horror": "恐怖",
     "kids": "儿童", "tech": "科技", "noir": "黑色电影", "cyberpunk": "赛博朋克",
-    "documentary": "纪录片", "food": "美食", "sports": "运动",
+    "documentary": "纪录片", "food": "美食", "sports": "运动", "dance": "舞蹈",
+    "history": "历史科普", "drama": "剧情短剧", "pets": "萌宠", "asmr": "解压",
+    "beauty": "美妆穿搭", "wuxia": "武侠古装", "fitness": "健身",
+    "knowledge": "知识口播", "mystery": "悬疑推理", "scifi": "科幻",
+    "home": "家居装修", "cars": "汽车", "music": "音乐MV", "nature": "自然风光",
+    "workplace": "职场", "gaming": "游戏",
 }
 
 

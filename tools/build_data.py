@@ -625,6 +625,30 @@ def build() -> dict:
         "table": motion.match_motion(probe_board),
     }
 
+    # Motion design layer (v2.1): quantified timing tables straight
+    # from the package — personalities, easings, springs, emotion
+    # map, genre defaults and the lint budgets — plus the probe
+    # board's own stamped personality and one shot spec, so the
+    # site can show real v2.1 output with zero hand-written rows.
+    motion_design = {
+        "personalities": motion.list_personalities(),
+        "easings": motion.EASINGS,
+        "springs": motion.SPRINGS,
+        "emotions": motion.EMOTIONS,
+        "genre_personality": motion.GENRE_PERSONALITY,
+        "direction_rules": motion.DIRECTION_RULES,
+        "overshoot_budgets_pct": motion.OVERSHOOT_BUDGETS_PCT,
+        "stagger_total_max_ms": motion.STAGGER_TOTAL_MAX_MS,
+        "secondary_motion": motion.SECONDARY_MOTION,
+        "anticipation": motion.ANTICIPATION,
+        "follow_through_delay_ms": motion.FOLLOW_THROUGH_DELAY_MS,
+        "exit_ratio": motion.EXIT_RATIO,
+        "probe_personality": probe_board["motion_personality"],
+        "probe_shot_spec": probe_board["shots"][0]["motion_design"],
+        "probe_prompt_sentence": motion.motion_prompt_text(
+            probe_board["shots"][0]["motion_design"]),
+    }
+
     shelf = {
         "cases": shelf_cases,
         "looks": shelf_looks,
@@ -659,6 +683,7 @@ def build() -> dict:
         "grammar": grammar,
         "narrative": narrative_data,
         "shelf": shelf,
+        "motion_design": motion_design,
     }
 
 

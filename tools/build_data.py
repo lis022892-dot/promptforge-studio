@@ -33,7 +33,7 @@ PROMPTFORGE_REPO = PROMPTFORGE_SRC.parent
 sys.path.insert(0, str(PROMPTFORGE_SRC))
 
 import promptforge  # noqa: E402
-from promptforge import cinematic, core, dialects, narrative, shotcard  # noqa: E402
+from promptforge import casebook, cinematic, core, dialects, motion, narrative, shotcard  # noqa: E402
 
 # ---------------------------------------------------------------------------
 # Site-owned track layer: 12 user-facing tracks over the 32 genres
@@ -251,6 +251,10 @@ GENRE_LABELS_ZH = {
 
 
 def _git_short(repo: Path) -> str:
+    import os
+    override = os.environ.get("PROMPTFORGE_SOURCE_COMMIT", "").strip()
+    if override:
+        return override
     try:
         return subprocess.run(
             ["git", "-C", str(repo), "rev-parse", "--short", "HEAD"],
@@ -545,6 +549,90 @@ def build() -> dict:
         },
     }
 
+    # --- output shelf (v2.0): see finished work before installing -------
+    # Case cards come from the casebook (titles, evidence verdicts and
+    # measured metrics are package facts, never retyped here). Poster
+    # mapping is site-owned UX like TRACKS, but strict: only cases
+    # whose actual film ships in assets/showcase get a poster; the
+    # rest render as labelled placeholder cards so the shelf never
+    # shows one film's frame under another film's metrics.
+    shelf_posters = {
+        "tibetan-girl-documentary": "tibetan-girl",
+        "mug-table-continuity": "mug-table",
+    }
+    shelf_cases = []
+    for summary in casebook.list_cases():
+        case = casebook.load_case(summary["id"])
+        stem = shelf_posters.get(case["id"])
+        poster = video = None
+        if stem:
+            poster_path = STUDIO / "assets" / "showcase" / f"{stem}.jpg"
+            video_path = STUDIO / "assets" / "showcase" / f"{stem}.mp4"
+            if poster_path.is_file():
+                poster = f"assets/showcase/{stem}.jpg"
+            if video_path.is_file():
+                video = f"assets/showcase/{stem}.mp4"
+        shelf_cases.append({
+            "id": case["id"],
+            "title": case["title"],
+            "genres": case["genres"],
+            "tags": case["tags"],
+            "evidence_verdict": case["evidence"]["verdict"],
+            "metrics": {k: str(v) for k, v in
+                        case["evidence"]["metrics"].items()},
+            "poster": poster,
+            "video": video,
+            "placeholder": poster is None,
+        })
+
+    shelf_looks = [{
+        "id": lk["id"],
+        "name": lk["name"],
+        "description": lk["description"],
+        "palette": lk["palette"],
+        "genres": lk["genres"],
+    } for lk in motion.list_looks()]
+
+    category_labels_zh = {
+        "hook-title": "Hook 标题",
+        "data-chart": "数据图表",
+        "chapter-card": "转场章节卡",
+        "product-ui": "产品 UI",
+        "steps-proof": "步骤证明",
+        "end-cta": "结尾 CTA",
+    }
+    shelf_categories = []
+    for cat in motion.CATEGORIES:
+        templates = motion.list_templates(cat)
+        shelf_categories.append({
+            "id": cat,
+            "label_zh": category_labels_zh[cat],
+            "count": len(templates),
+            "templates": [t["id"] for t in templates],
+        })
+
+    # A real match table, computed by the package at build time from
+    # a probe storyboard — the shelf shows actual v2.0 output, and
+    # regenerating after any matcher change updates it with zero
+    # hand-written rows.
+    probe_idea = ("a free local tool turns one line into a "
+                  "storyboard in seconds")
+    probe_board = core.make_storyboard(
+        probe_idea, total_seconds=30, shots=5, genre="tech")
+    shelf_motion_sample = {
+        "idea_en": probe_idea,
+        "idea_zh": "一个免费的本地工具，一句话几秒出分镜",
+        "table": motion.match_motion(probe_board),
+    }
+
+    shelf = {
+        "cases": shelf_cases,
+        "looks": shelf_looks,
+        "categories": shelf_categories,
+        "motion_sample": shelf_motion_sample,
+        "template_total": len(motion.TEMPLATES),
+    }
+
     return {
         "source": {
             "repo": "lis022892-dot/promptforge-ai",
@@ -570,6 +658,7 @@ def build() -> dict:
         "board": board,
         "grammar": grammar,
         "narrative": narrative_data,
+        "shelf": shelf,
     }
 
 

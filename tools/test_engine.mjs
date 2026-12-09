@@ -866,11 +866,32 @@ async function genTests() {
   const stPlain = PF.shareText(E, { idea: "a cat sleeps in a sun patch", trackId: "healing", model: "seedance", aspect: "16:9", duration: 10 }, 1, 18);
   ok(!stPlain.includes("narrative"), "share text without narrative score unchanged");
 
-  // Engine data is v1.9.0 with the narrative payload (32 genres)
-  ok(E.source.version === "1.9.0", "engine data source is v1.9.0");
+  // Engine data is v2.0.0 with the narrative payload (32 genres)
+  ok(E.source.version === "2.0.0", "engine data source is v2.0.0");
   ok(E.genre_order.length === 32, "32 genres in engine data");
   ok(E.narrative && E.narrative.genre_seeds.history.value_name === "legacy", "v1.8 genre seeds exported");
   ok(E.narrative && E.narrative.genre_seeds.healing.value_name === "closeness", "narrative data exported");
+
+  // v2.0 output shelf: cases, looks, categories, real motion match
+  const shelf = E.shelf;
+  ok(shelf && shelf.cases.length === 6, "shelf carries 6 production cases");
+  ok(shelf.cases.every(c => c.evidence_verdict && Object.keys(c.metrics).length > 0),
+    "every shelf case carries measured evidence");
+  ok(shelf.cases.filter(c => c.poster).length === 2 &&
+     shelf.cases.filter(c => c.placeholder).length === 4,
+    "shelf posters only where the real film ships; rest labelled placeholders");
+  ok(shelf.looks.length === 7 && shelf.looks.some(l => l.id === "ember-dark"),
+    "shelf carries 7 looks incl. ember-dark");
+  ok(shelf.categories.length === 6 && shelf.template_total === 24,
+    "shelf motion catalog: 6 categories, 24 templates");
+  const sample = shelf.motion_sample.table;
+  ok(sample.look === "ember-dark" && sample.matches.length === 5,
+    "shelf motion sample: 5 shots under ember-dark");
+  ok(sample.matches[0].category === "hook-title" &&
+     sample.matches[4].category === "end-cta",
+    "shelf motion sample arcs hook -> CTA");
+  ok(sample.matches.every(m => m.look === sample.look && m.reason),
+    "shelf motion sample: one look, every row reasoned");
 }
 
 genTests().then(() => {

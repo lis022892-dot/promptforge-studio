@@ -623,7 +623,8 @@
       var m;
       while ((m = re.exec(text)) !== null) {
         var windowText = text.slice(Math.max(0, m.index - 24), m.index).toLowerCase();
-        if (windowText.indexOf("no ") !== -1 || windowText.indexOf("never") !== -1 ||
+        if (windowText.indexOf("no ") !== -1 || windowText.indexOf("not ") !== -1 ||
+            windowText.indexOf("never") !== -1 || windowText.indexOf("nothing") !== -1 ||
             windowText.indexOf("without") !== -1) continue;
         penalty += pen.cost;
         misses.push(pen.name);

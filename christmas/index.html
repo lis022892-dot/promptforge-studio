@@ -547,14 +547,15 @@ function stopCam(){
 camBtn.addEventListener("click",startCam);
 
 /* ---------- render loop ---------- */
-var clock=new THREE.Clock();
+var clock=new THREE.Clock();var lastNowMs=performance.now();
 var initState=qs.get("state");
 setState(STATES.indexOf(initState)>=0?initState:"tree",false);
 cards.forEach(function(m,k){var ct=cardTargets(curState);m.position.set(ct[k][0],ct[k][1],ct[k][2]);m.userData.from.copy(m.position);m.userData.to.copy(m.position);});
 function tick(){
   requestAnimationFrame(tick);
   var dt=Math.min(clock.getDelta(),0.05),t=clock.elapsedTime;
-  transT=performance.now()/1000-transStartT;
+  var nowMs=performance.now();var realDt=Math.min((nowMs-lastNowMs)/1000,0.5);lastNowMs=nowMs;
+  transT=nowMs/1000-transStartT;
   if(demoMode&&!camOn&&performance.now()-lastInteract>4200){
     demoIdx=(demoIdx+1)%4;setState(STATES[demoIdx],false);
   }
@@ -602,9 +603,10 @@ function tick(){
   rotVel*=0.965;
   if(curState==="text"||curState==="wall"){
     var targetRot=Math.round(group.rotation.y/(Math.PI*2))*Math.PI*2;
-    group.rotation.y+=(targetRot-group.rotation.y)*0.045+rotVel*0.25;
+    var easeF=1-Math.exp(-realDt*3.4);
+    group.rotation.y+=(targetRot-group.rotation.y)*easeF+rotVel*0.25;
   }else{
-    group.rotation.y+=rotVel+0.0022*rotSpeedMul;
+    group.rotation.y+=rotVel+0.0022*rotSpeedMul*(realDt*60);
   }
   tiltX+=(tiltXT-tiltX)*0.06;tiltZ+=(tiltZT-tiltZ)*0.06;
   tiltGroup.rotation.x=tiltX;tiltGroup.rotation.z=tiltZ;
@@ -616,8 +618,10 @@ function tick(){
   sGeo.attributes.position.needsUpdate=true;
   renderer.render(scene,camera);
 }
+function fitCamera(){var a=innerWidth/innerHeight;camera.aspect=a;camera.position.z=(a<0.9)?15.2:12.4;camera.updateProjectionMatrix();}
+fitCamera();
 tick();
-addEventListener("resize",function(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+addEventListener("resize",function(){fitCamera();renderer.setSize(innerWidth,innerHeight);});
 window.__treeReady=true;
 })();
 </script>

@@ -299,6 +299,11 @@ kbd{background:var(--panel-3);border:1px solid var(--line);border-bottom-width:2
 .samplesbox summary:hover{border-color:var(--ember)}
 .sampleshint{margin-left:auto;font-size:12.5px;font-weight:600;color:var(--muted)}
 .samplesbox[open] .sampleshint{opacity:.6}
+#shelfCases.clamped > *:nth-child(n+4){display:none}
+#shelfLooks.clamped > *:nth-child(n+5){display:none}
+#tracks.clamped > *:nth-child(n+7){display:none}
+.expandbtn{display:block;width:100%;margin-top:var(--s3);padding:10px;border:1px solid var(--line);border-radius:var(--r-l);background:linear-gradient(170deg,var(--panel-2),var(--panel));color:var(--ember);font-weight:700;font-size:13.5px;cursor:pointer}
+.expandbtn:hover{border-color:var(--ember)}
 .shelflookline{margin:var(--s2) 0;font-size:13px;color:var(--ink-2);font-variant-numeric:tabular-nums}
 .shelftablewrap{overflow-x:auto}
 .shelftable{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}

@@ -72,6 +72,8 @@
   <label>雪花大小 <input id="snowSize" type="range" min="40" max="220" value="100"></label>
   <label>旋转速度 <input id="rotSpeed" type="range" min="0" max="300" value="100"></label>
   <div class="row" style="justify-content:flex-start"><button id="resetBtn">重置场景</button></div>
+  <h3>摄像头</h3>
+  <label>显示摄像头画面 <input id="showPreview" type="checkbox"></label>
   <h3>照片管理</h3>
   <div class="row" style="justify-content:flex-start">
     <label class="fileBtn">上传照片（可多选）<input id="photoFiles" type="file" accept="image/*" multiple hidden></label>
@@ -87,6 +89,7 @@
     <button data-state="cloud">✋ 散开星云</button>
     <button data-state="text">✌ 文字光环</button>
     <button data-state="wall">🖼 照片墙</button>
+    <label class="fileBtn">📷 放照片<input id="quickPhoto" type="file" accept="image/*" multiple hidden></label>
     <button id="panelBtn">⚙ 定制</button>
   </div>
   <div class="row">
@@ -95,7 +98,7 @@
     <button id="linkBtn">生成定制链接</button>
   </div>
   <div id="status">拖动画面可旋转 · 摄像头需在 HTTPS 或本地打开并允许权限</div>
-  <div class="hint">手势：握拳=圣诞树 · 张掌=星云 · 1指/比V=文字光环（转腕倾斜）· 3指=照片墙 · 捏合=聚合/散开切换 · 手左右移=旋转</div>
+  <div class="hint">手势：握拳=圣诞树 · 张掌=星云 · 1指/比V=文字光环（转腕倾斜）· 3指=照片墙 · 捏合=聚合/散开切换 · 手左右移=旋转 · 也可以把图片直接拖进页面放进照片墙</div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
@@ -372,11 +375,24 @@ function renderPhotoList(){
     box.appendChild(d);
   });
 }
-$("photoFiles").addEventListener("change",function(e){
-  Array.prototype.forEach.call(e.target.files,function(f){
-    var u=URL.createObjectURL(f);photoURLs.push(u);loadPhoto(u);
+function addPhotoFiles(files){
+  var n=0;
+  Array.prototype.forEach.call(files,function(f){
+    if(!/^image\//.test(f.type))return;
+    var u=URL.createObjectURL(f);photoURLs.push(u);loadPhoto(u);n++;
   });
-  setStatus("照片已加入（本机预览；生成链接请用照片直链）");
+  if(n){setState("wall");setStatus("已放入 "+n+" 张照片，照片墙展示中（本机预览；生成链接请用照片直链）");}
+  return n;
+}
+$("photoFiles").addEventListener("change",function(e){addPhotoFiles(e.target.files);});
+$("quickPhoto").addEventListener("change",function(e){addPhotoFiles(e.target.files);});
+addEventListener("dragover",function(e){e.preventDefault();});
+addEventListener("drop",function(e){
+  e.preventDefault();
+  if(e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files.length)addPhotoFiles(e.dataTransfer.files);
+});
+$("showPreview").addEventListener("change",function(){
+  previewWrap.style.display=(camOn&&this.checked)?"block":"none";
 });
 $("photoUrl").addEventListener("keydown",function(e){
   if(e.key!=="Enter")return;var u=e.target.value.trim();if(!u)return;
@@ -533,7 +549,7 @@ async function startCam(){
     hands=new Hands({locateFile:function(f){return "https://cdn.jsdelivr.net/npm/@mediapipe/hands/"+f;}});
     hands.setOptions({maxNumHands:1,modelComplexity:0,minDetectionConfidence:0.6,minTrackingConfidence:0.5});
     hands.onResults(onResults);
-    camOn=true;previewWrap.style.display="block";gestureLabel.style.display="block";camBtn.textContent="关闭摄像头";
+    camOn=true;previewWrap.style.display=$("showPreview").checked?"block":"none";gestureLabel.style.display="block";camBtn.textContent="关闭摄像头";
     statusBar.textContent="手势检测：已开启，把手放进画面试试握拳 / 张掌 / 比 V / 3 指 / 捏合";
     setStatus("摄像头已开：握拳变树、张掌散开、比 V 出文字光环、3 指出照片墙");
     camLoop();

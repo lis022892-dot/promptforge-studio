@@ -45,6 +45,21 @@
     <h3 class="shelfsub" data-i18n="shelfMotionTitle">Motion catalog · a real match, computed by the engine</h3>
     <div class="shelfcats" id="shelfCats"></div>
     <div class="shelfmatch" id="shelfMotion"></div>
+    <details class="samplesbox">
+      <summary><span data-i18n="shelfSamplesTitle">Samples · dance & beauty</span> <span class="sampleshint" data-i18n="sampleExpandHint">Expand</span></summary>
+      <div class="shelfgrid" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:var(--s4)">
+        <div class="shelfcard">
+          <video src="assets/samples/dance_sample.mp4" poster="assets/samples/dance_poster.jpg" muted loop playsinline controls preload="none" style="width:100%;border-radius:12px;aspect-ratio:9/16;object-fit:cover"></video>
+          <h4 data-i18n="sampleDanceTitle">Dance replication · beat-synced</h4>
+          <p data-i18n="sampleDanceSub">A viral dance rebuilt shot-for-shot: measured beats, a clean first frame, two generated segments stitched on the strong beat.</p>
+        </div>
+        <div class="shelfcard">
+          <img src="assets/samples/beauty_sample.jpg" alt="Beauty first-frame sample" loading="lazy" style="width:100%;border-radius:12px;aspect-ratio:9/16;object-fit:cover">
+          <h4 data-i18n="sampleBeautyTitle">Beauty lock · clean first frame</h4>
+          <p data-i18n="sampleBeautySub">The locked first frame behind the dance: refined features, catchlights and glam makeup held identical across every beat.</p>
+        </div>
+      </div>
+    </details>
   </section>
 
   <p class="step" data-i18n="step1">1 · Pick a track</p>
@@ -283,7 +298,6 @@
 <script src="data/engine-data.js"></script>
 <script src="engine.js"></script>
 <script src="generate.js"></script>
-<script src="i18n-ja.js"></script>
-  <script src="app.js"></script>
+<script src="app.js"></script>
 </body>
 </html>

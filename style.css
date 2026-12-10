@@ -293,6 +293,12 @@ kbd{background:var(--panel-3);border:1px solid var(--line);border-bottom-width:2
 .looksw span{width:22px;height:22px;border-radius:6px;border:1px solid rgba(128,128,128,.35)}
 .shelfcats{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:var(--s3)}
 .shelfmatch{background:linear-gradient(170deg,var(--panel-2),var(--panel));border:1px solid var(--line);border-radius:var(--r-l);padding:var(--s4)}
+.samplesbox{margin-top:var(--s5)}
+.samplesbox summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:var(--s3);font-size:15px;font-weight:750;color:var(--ember);letter-spacing:.01em;padding:var(--s3) var(--s4);border:1px solid var(--line);border-radius:var(--r-l);background:linear-gradient(170deg,var(--panel-2),var(--panel))}
+.samplesbox summary::-webkit-details-marker{display:none}
+.samplesbox summary:hover{border-color:var(--ember)}
+.sampleshint{margin-left:auto;font-size:12.5px;font-weight:600;color:var(--muted)}
+.samplesbox[open] .sampleshint{opacity:.6}
 .shelflookline{margin:var(--s2) 0;font-size:13px;color:var(--ink-2);font-variant-numeric:tabular-nums}
 .shelftablewrap{overflow-x:auto}
 .shelftable{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}

@@ -866,8 +866,8 @@ async function genTests() {
   const stPlain = PF.shareText(E, { idea: "a cat sleeps in a sun patch", trackId: "healing", model: "seedance", aspect: "16:9", duration: 10 }, 1, 18);
   ok(!stPlain.includes("narrative"), "share text without narrative score unchanged");
 
-  // Engine data is v2.2.0 with the narrative payload (32 genres)
-  ok(E.source.version === "2.2.0", "engine data source is v2.2.0");
+  // Engine data is v2.3.0 with the narrative payload (32 genres)
+  ok(E.source.version === "2.3.0", "engine data source is v2.3.0");
   ok(E.genre_order.length === 32, "32 genres in engine data");
   ok(E.narrative && E.narrative.genre_seeds.history.value_name === "legacy", "v1.8 genre seeds exported");
   ok(E.narrative && E.narrative.genre_seeds.healing.value_name === "closeness", "narrative data exported");
@@ -880,8 +880,9 @@ async function genTests() {
   ok(shelf.cases.filter(c => c.poster).length === 2 &&
      shelf.cases.filter(c => c.placeholder).length === 4,
     "shelf posters only where the real film ships; rest labelled placeholders");
-  ok(shelf.looks.length === 7 && shelf.looks.some(l => l.id === "ember-dark"),
-    "shelf carries 7 looks incl. ember-dark");
+  ok(shelf.looks.length === 13 && shelf.looks.some(l => l.id === "ember-dark")
+    && shelf.looks.some(l => l.id === "line-boil"),
+    "shelf carries 13 looks incl. ember-dark and line-boil");
   ok(shelf.categories.length === 6 && shelf.template_total === 24,
     "shelf motion catalog: 6 categories, 24 templates");
   const sample = shelf.motion_sample.table;

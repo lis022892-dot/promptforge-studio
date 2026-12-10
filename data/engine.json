@@ -4527,7 +4527,7 @@
     "commit": "7e4c966",
     "generated_by": "tools/build_data.py (imports the PromptForge package)",
     "repo": "lis022892-dot/promptforge-ai",
-    "version": "2.4.0"
+    "version": "2.4.1"
   },
   "tracks": [
     {

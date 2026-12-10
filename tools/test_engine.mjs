@@ -866,8 +866,8 @@ async function genTests() {
   const stPlain = PF.shareText(E, { idea: "a cat sleeps in a sun patch", trackId: "healing", model: "seedance", aspect: "16:9", duration: 10 }, 1, 18);
   ok(!stPlain.includes("narrative"), "share text without narrative score unchanged");
 
-  // Engine data is v2.4.0 with the narrative payload (32 genres)
-  ok(E.source.version === "2.4.0", "engine data source is v2.4.0");
+  // Engine data is v2.4.1 with the narrative payload (32 genres)
+  ok(E.source.version === "2.4.1", "engine data source is v2.4.1");
 
   // v2.4 realism layer: packs exported, JS/Python parity on probes
   ok(E.realism && Object.keys(E.realism.packs).length === 8,

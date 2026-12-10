@@ -3024,6 +3024,359 @@
       "turn": 0.7
     }
   },
+  "realism": {
+    "anti_fake": "Realism discipline: nothing is catalogue-perfect — the set is slightly untidy the way a used space is, with one scuffed or worn detail in frame; colour changes feather out with no visible edge and never sit on the surface as a flat patch; the light list is exhaustive — no light source appears that the list does not name; one single continuous frame throughout, no split screen, no panels, no duplicated figures; the subject's two sides are not mirror-identical — small natural asymmetry in expression, hair and posture.",
+    "checks": [
+      {
+        "compact_repair": "Contact: the tool touches the surface, pressure dimples it briefly.",
+        "name": "prop contact stated",
+        "pattern": "press|pat|tap|touch|contact|stroke|sweep|scrape|rub|apply|meets the|against (the|her|his|its)|贴|按压|轻拍|涂抹|接触",
+        "repair": "Contact: the tool meets the surface with visible contact — pressure briefly deforms the surface and material transfers only where contact happens."
+      },
+      {
+        "compact_repair": "Build: result accumulates over repeated light passes, edges feathered.",
+        "name": "gradual build",
+        "pattern": "gradual|builds|build up|layer|pass(es)?\\b|barely visible|first pass|stages|deepens|accumulat|渐进|逐步|一层|慢慢",
+        "repair": "Gradual build: the result accumulates over repeated light passes; the first pass changes little, edges feather out."
+      },
+      {
+        "compact_repair": "Check: pause, compare both sides, one correcting pass.",
+        "name": "check-and-adjust loop",
+        "pattern": "mirror|check|compare|adjust|correct|inspect|second pass|step(s)? back|镜子|检查|对比|调整|修正",
+        "repair": "Check and adjust: the subject pauses to inspect the result, compares both sides, and makes one small correcting pass."
+      },
+      {
+        "compact_repair": "Material: colour feathers out, sheen continues across it, no edge line.",
+        "name": "material behaviour",
+        "pattern": "feather|melts? (into|invisibly)|sheen (continue|across)|under the skin|blood colour|compression dimple|no visible edge|settles where|羽化|融进|光泽连续",
+        "repair": "Material behaviour: colour and finish feather out with no visible edge; sheen and highlight continue uninterrupted across the worked area."
+      },
+      {
+        "compact_repair": "Symmetry: the other side matched with the same passes.",
+        "name": "symmetry completion",
+        "pattern": "other (cheek|side|hand)|both sides|match(es|ing)? the|symmetr|另一侧|两边|对称",
+        "repair": "Symmetry: the other side is matched with the same number of passes so both sides carry the same weight."
+      },
+      {
+        "compact_repair": "Set: slightly untidy, one scuffed detail, dust settled naturally.",
+        "name": "lived-in set detail",
+        "pattern": "untidy|scuffed|worn|dust|lived-in|slightly (messy|untidy)|凌乱|磨损|灰尘|生活气",
+        "repair": "Set: slightly untidy the way a used space is, one scuffed or worn detail in frame, dust settled where physics puts it."
+      },
+      {
+        "compact_repair": "Light list exhaustive: no source beyond the named lights.",
+        "name": "light discipline",
+        "pattern": "light list|exhaustive|no (other|extra) (light|fill)|only .*light|光源清单|没有.*光源",
+        "repair": "Light discipline: the light list is exhaustive; no light source appears that the list does not name."
+      },
+      {
+        "compact_repair": "Weight: contact compresses, cloth lags, actions settle with breath.",
+        "name": "motion weight",
+        "pattern": "compression|deforms|lag|inertia|breath|settle|压缩|惯性|呼吸|沉降",
+        "repair": "Motion weight: contact briefly compresses the surface, hair and cloth lag behind each movement, every action settles with an exhale."
+      }
+    ],
+    "compact": "Realism: real process — prepare, load the tool and shed the excess, repeated light contacts that build the result gradually, pause to check and adjust, match both sides; material changes feather out with sheen continuous across them, contact briefly deforms the surface; set slightly untidy, light list exhaustive, one single frame, no split screen or duplicated figures.",
+    "generic_chain": {
+      "build": "Gradual build: the result accumulates in stages — the first pass changes little, later passes deepen it; edges are worked last and feathered so no hard border shows.",
+      "check": "Check and adjust: the subject pauses to inspect the result from a second angle, compares sides or stages, and makes one small correcting pass before finishing.",
+      "contact": "Contact pattern: the tool meets the material with visible physics — pressure deforms the surface briefly, material transfers where contact happens and only there, and the effect builds over repeated contacts rather than appearing complete at once.",
+      "load": "Tool handling: the tool is loaded or readied and the excess shed before it touches the work; grip and posture change between the heavy and the fine parts of the task.",
+      "material": "Material behaviour: surfaces keep their own sheen and texture through the change; light reacts on the worked area the same way it reacts on the untouched area; dust, moisture or residue from the work settles where physics puts it.",
+      "prep": "Preparation: the subject sets up before acting — tools and materials within reach, workspace cleared just enough, one small preparatory movement (a grip adjusted, a surface wiped, a stance tested)."
+    },
+    "one_sided_pattern": "cheek|one side|left|right|单侧|一侧|左|右",
+    "packs": {
+      "cooking": {
+        "chain": {
+          "build": "Gradual build: colour develops in stages — pale, then golden at the edges, then deep where the heat is strongest; sauce thickens slowly and coats the spatula before it coats the food.",
+          "check": "Check and adjust: a taste from the spatula edge, a pinch more salt, the heat lowered a notch, one ingredient fished out and pressed to test doneness.",
+          "contact": "Contact pattern: the spatula scrapes the pan bottom so nothing sticks; steam bursts up when wet ingredients hit the oil and settles as the water cooks off; sizzling is loudest at first contact and quiets as the surface dries.",
+          "load": "Tool handling: the pan is heated first and the oil swirled to coat it; ingredients go in in order of cooking time, never all at once.",
+          "material": "Material behaviour: oil shimmers and runs to the low side of the pan; steam condenses on cooler surfaces; browning is uneven, deeper at contact points, never a uniform colour wash.",
+          "prep": "Preparation: ingredients washed, cut and laid out in small bowls within reach before the heat goes on; sleeves pushed up, a towel over one shoulder."
+        },
+        "cues": [
+          "cooking",
+          "cook ",
+          "frying",
+          "stir-fry",
+          "recipe",
+          "kitchen",
+          "simmer",
+          "bake",
+          "做饭",
+          "炒菜",
+          "烹饪",
+          "下厨",
+          "煎",
+          "炖"
+        ],
+        "label_en": "Cooking",
+        "label_zh": "烹饪"
+      },
+      "crafts": {
+        "chain": {
+          "build": "Gradual build: shape emerges over repeated passes; early passes are rough and fast, later passes slower and lighter; the finish is built in thin layers, each left to settle before the next.",
+          "check": "Check and adjust: the work is held up to the light, turned over, a thumb runs along the edge feeling for burrs, and one spot gets an extra pass.",
+          "contact": "Contact pattern: material comes off in small amounts — shavings, dust, a thread pulling through with slight resistance; the surface changes where the tool passed and stays rough where it has not.",
+          "load": "Tool handling: the tool is tested on a scrap edge first; grip changes between the power stroke and the finishing stroke.",
+          "material": "Material behaviour: dust settles on horizontal surfaces and on the worker's hands; fresh cuts are lighter than weathered surfaces; glue and paint skin over at the edges first.",
+          "prep": "Preparation: the workpiece is clamped or held steady before any tool touches it; tools laid out in the order they will be used, offcuts swept to one side."
+        },
+        "cues": [
+          "repair",
+          "fixing",
+          "woodwork",
+          "sewing",
+          "knitting",
+          "pottery",
+          "painting a",
+          "craft",
+          "维修",
+          "手工",
+          "缝纫",
+          "木工",
+          "陶艺",
+          "修理"
+        ],
+        "label_en": "Crafts & repair",
+        "label_zh": "手工维修"
+      },
+      "drinks": {
+        "chain": {
+          "build": "Gradual build: colour deepens from pale gold to dark as extraction runs; crema forms at the edges first and closes toward the centre.",
+          "check": "Check and adjust: a sip from the spoon, the grind adjusted one notch, the next pour slowed where the stream ran thin.",
+          "contact": "Contact pattern: the first pour blooms the grounds and they swell and bubble before settling; foam folds into the liquid in ribbons that thin as they spread.",
+          "load": "Tool handling: water poured in a slow spiral from the centre out, the kettle never lifted high enough to splash; milk steamed until the pitcher is just too hot to hold comfortably.",
+          "material": "Material behaviour: liquid surfaces stay level while the vessel moves; foam clings to the cup wall above the liquid line; condensation beads on cold glass and runs down in single drops.",
+          "prep": "Preparation: the cup is warmed first; beans weighed and ground, grounds levelled with a tap of the portafilter on the counter."
+        },
+        "cues": [
+          "coffee",
+          "espresso",
+          "latte",
+          "pour-over",
+          "tea",
+          "cocktail",
+          "brewing",
+          "咖啡",
+          "手冲",
+          "拉花",
+          "泡茶",
+          "调酒"
+        ],
+        "label_en": "Drinks & coffee",
+        "label_zh": "饮品咖啡"
+      },
+      "gardening": {
+        "chain": {
+          "build": "Gradual build: the soil surface changes from dry and pale to dark and settled; drips keep falling from leaf tips after the watering stops.",
+          "check": "Check and adjust: a leaf turned over to inspect the underside, a stem straightened and firmed with two fingers.",
+          "contact": "Contact pattern: water darkens the soil where it lands and the dark patch spreads slowly outward; leaves bounce back after being brushed and settle with a lag.",
+          "load": "Tool handling: the watering can is filled and carried with both hands when full; shears are wiped between cuts.",
+          "material": "Material behaviour: wet soil clings to tools and fingertips; water beads on waxy leaves and runs off matte ones; cut stems weep a clear bead.",
+          "prep": "Preparation: soil loosened and checked with a finger for moisture before anything is planted or watered."
+        },
+        "cues": [
+          "garden",
+          "planting",
+          "watering",
+          "pruning",
+          "seedling",
+          "园艺",
+          "种花",
+          "浇水",
+          "修剪",
+          "盆栽"
+        ],
+        "label_en": "Gardening & plants",
+        "label_zh": "园艺种植"
+      },
+      "instrument": {
+        "chain": {
+          "build": "Gradual build: the phrase grows from the first tentative notes; dynamics rise through the body before they rise in volume.",
+          "check": "Check and adjust: a wrong note is absorbed without stopping; the player glances at the score at the phrase turn and recovers the line.",
+          "contact": "Contact pattern: strings vibrate visibly after being struck and the vibration decays; keys and pedals move with weight, the body swaying slightly behind the beat rather than on it.",
+          "load": "Tool handling: fingers find their positions by feel, eyes on the music or the far wall, not staring at the hands.",
+          "material": "Material behaviour: polished wood and strings catch the light only at grazing angles; resonance shows in sympathetic shimmer on untouched strings.",
+          "prep": "Preparation: a moment of tuning or settling — a string checked, shoulders dropped, breath taken before the first note."
+        },
+        "cues": [
+          "piano",
+          "guitar",
+          "violin",
+          "playing the",
+          "musician",
+          "钢琴",
+          "吉他",
+          "小提琴",
+          "演奏",
+          "弹琴"
+        ],
+        "label_en": "Musical instruments",
+        "label_zh": "乐器演奏"
+      },
+      "makeup": {
+        "chain": {
+          "build": "Gradual build: the first pass is barely visible; colour and coverage build over two to three passes, the puff edge feathering the border upward so no edge line ever shows.",
+          "check": "Check and adjust: she pauses, tilts her face toward the mirror light to compare both sides, adds one correcting tap where the colour is light, then matches the other cheek with the same number of taps so both sides carry the same weight.",
+          "contact": "Contact pattern: quick light pats, three to four small taps along the cheekbone with the wrist turning the puff slightly between taps; each tap makes a tiny soft compression dimple in the cheek skin that releases as the puff lifts. Pressed powder is matte and dry: no powder cloud or dust escapes the puff when it presses — the deposit is a thin matte veil that slightly dulls the skin sheen exactly where the puff touched, and loose powder only ever shows as a faint smudge on the compact rim where the excess was tapped off.",
+          "load": "Tool loading: the puff is tapped twice into the compact to load it, then tapped once on the compact edge to knock off the excess — never pressed straight from a full load onto skin.",
+          "material": "Material behaviour: blush lives under the skin surface like natural blood colour — sheer, rose-beige, low saturation, strongest at the cheekbone centre and melting invisibly into the surrounding skin; skin sheen and the travelling highlight continue uninterrupted across it; foundation evens tone where it is patted and leaves the skin's own sheen on the nose bridge and forehead.",
+          "prep": "Preparation: hair tucked behind the ear on the working side so it cannot fall into the product; the free hand holds a small round mirror up at face height, and her eyes keep checking the reflection while she works."
+        },
+        "cues": [
+          "makeup",
+          "blush",
+          "powder puff",
+          "foundation",
+          "lipstick",
+          "eyeshadow",
+          "mascara",
+          "vanity",
+          "cushion compact",
+          "化妆",
+          "腮红",
+          "粉扑",
+          "粉底",
+          "口红",
+          "眼影",
+          "梳妆"
+        ],
+        "label_en": "Makeup & grooming",
+        "label_zh": "美妆理容"
+      },
+      "painting": {
+        "chain": {
+          "build": "Gradual build: washes go down light and deepen in layers; details arrive last, after the big shapes have settled.",
+          "check": "Check and adjust: the artist steps back, squints, turns the page, and softens one edge with a clean damp brush.",
+          "contact": "Contact pattern: paint leaves the brush where pressure is highest and thins where the stroke lifts; wet edges stay glossy and darken as they dry; paper buckles slightly where it gets wet.",
+          "load": "Tool handling: the brush is loaded, then touched to the palette edge to shed the excess; the hand rests lightly, strokes come from the wrist and shoulder, not the fingers alone.",
+          "material": "Material behaviour: pigment granulates and settles into paper texture; colours bleed further into wet areas than dry ones; dried passages are matte where wet ones shone.",
+          "prep": "Preparation: colours mixed on the palette first and tested on a corner; the brush rinsed and blotted before the first stroke."
+        },
+        "cues": [
+          "painting",
+          "drawing",
+          "sketching",
+          "watercolour",
+          "watercolor",
+          "canvas",
+          "画画",
+          "绘画",
+          "素描",
+          "水彩"
+        ],
+        "label_en": "Painting & drawing",
+        "label_zh": "绘画"
+      },
+      "sports": {
+        "chain": {
+          "build": "Gradual build: effort accumulates — breathing deepens, sweat appears at the hairline first, movements lose a fraction of their snap as fatigue builds.",
+          "check": "Check and adjust: a glance at form between reps, stance reset, one repetition done slower to correct the line.",
+          "contact": "Contact pattern: impact deforms briefly — ball compresses, shoe sole grips and releases, dust or chalk puffs at the contact point; follow-through carries past the target.",
+          "load": "Tool handling: grip and footing are set before force is applied; the eyes fix the target before the body commits.",
+          "material": "Material behaviour: fabric darkens where sweat reaches it; chalk and dust hang in the light after impact and settle slowly.",
+          "prep": "Preparation: a short warm-up — joints rolled, breath settled, stance tested with a small bounce before the first real effort."
+        },
+        "cues": [
+          "training",
+          "workout",
+          "running",
+          "basketball",
+          "football",
+          "tennis",
+          "boxing",
+          "训练",
+          "跑步",
+          "篮球",
+          "足球",
+          "网球",
+          "拳击",
+          "健身"
+        ],
+        "label_en": "Sport & training",
+        "label_zh": "运动训练"
+      }
+    },
+    "penalties": [
+      {
+        "cost": 25,
+        "name": "split-screen wording",
+        "pattern": "split[- ]screen|triptych|collage|side[- ]by[- ]side panels|three panels|分屏|三联|拼贴"
+      },
+      {
+        "cost": 15,
+        "name": "catalogue-perfect set",
+        "pattern": "perfectly arranged|pristine display|catalogue[- ]perfect|showroom|flawless display|整齐陈列|完美无瑕的陈列"
+      },
+      {
+        "cost": 15,
+        "name": "instant transformation",
+        "pattern": "instantly (transform|becomes|turns)|suddenly (perfect|complete)|in one (press|touch|stroke) (it|the|her|his)|瞬间(变|完成)|一下子就"
+      },
+      {
+        "cost": 15,
+        "name": "painted-on patch wording",
+        "pattern": "saturated (pink|red) (patch|block)|painted[- ]on|flat (colour|color) (patch|block)|色块|贴上去的"
+      },
+      {
+        "cost": 15,
+        "name": "powder cloud from a matte puff",
+        "pattern": "(powder|dust) (cloud|plume|burst|puff of)|cloud of (powder|dust)|wisp of (powder|dust)|粉尘(飞|飘|扬)|粉末飞散"
+      }
+    ],
+    "probe": {
+      "fake_score": {
+        "base_score": 12,
+        "hits": [
+          "prop contact stated"
+        ],
+        "inapplicable": [],
+        "max": 100,
+        "misses": [
+          "gradual build",
+          "check-and-adjust loop",
+          "material behaviour",
+          "symmetry completion",
+          "lived-in set detail",
+          "light discipline",
+          "motion weight",
+          "split-screen wording",
+          "catalogue-perfect set",
+          "instant transformation",
+          "painted-on patch wording",
+          "powder cloud from a matte puff"
+        ],
+        "pack": "makeup",
+        "penalty": 85,
+        "score": 0
+      },
+      "makeup_block": "Real process staging: Preparation: hair tucked behind the ear on the working side so it cannot fall into the product; the free hand holds a small round mirror up at face height, and her eyes keep checking the reflection while she works. Tool loading: the puff is tapped twice into the compact to load it, then tapped once on the compact edge to knock off the excess — never pressed straight from a full load onto skin. Contact pattern: quick light pats, three to four small taps along the cheekbone with the wrist turning the puff slightly between taps; each tap makes a tiny soft compression dimple in the cheek skin that releases as the puff lifts. Pressed powder is matte and dry: no powder cloud or dust escapes the puff when it presses — the deposit is a thin matte veil that slightly dulls the skin sheen exactly where the puff touched, and loose powder only ever shows as a faint smudge on the compact rim where the excess was tapped off. Gradual build: the first pass is barely visible; colour and coverage build over two to three passes, the puff edge feathering the border upward so no edge line ever shows. Check and adjust: she pauses, tilts her face toward the mirror light to compare both sides, adds one correcting tap where the colour is light, then matches the other cheek with the same number of taps so both sides carry the same weight. Material behaviour: blush lives under the skin surface like natural blood colour — sheer, rose-beige, low saturation, strongest at the cheekbone centre and melting invisibly into the surrounding skin; skin sheen and the travelling highlight continue uninterrupted across it; foundation evens tone where it is patted and leaves the skin's own sheen on the nose bridge and forehead.\nRealism discipline: nothing is catalogue-perfect — the set is slightly untidy the way a used space is, with one scuffed or worn detail in frame; colour changes feather out with no visible edge and never sit on the surface as a flat patch; the light list is exhaustive — no light source appears that the list does not name; one single continuous frame throughout, no split screen, no panels, no duplicated figures; the subject's two sides are not mirror-identical — small natural asymmetry in expression, hair and posture.",
+      "real_score": {
+        "base_score": 100,
+        "hits": [
+          "prop contact stated",
+          "gradual build",
+          "check-and-adjust loop",
+          "material behaviour",
+          "symmetry completion",
+          "lived-in set detail",
+          "light discipline",
+          "motion weight"
+        ],
+        "inapplicable": [],
+        "max": 100,
+        "misses": [],
+        "pack": "makeup",
+        "penalty": 0,
+        "score": 100
+      }
+    },
+    "prop_pattern": "puff|brush|spatula|knife|tool|compact|pan|kettle|shears|粉扑|刷|刀|工具|粉饼",
+    "threshold": 80
+  },
   "shelf": {
     "cases": [
       {
@@ -4174,7 +4527,7 @@
     "commit": "7e4c966",
     "generated_by": "tools/build_data.py (imports the PromptForge package)",
     "repo": "lis022892-dot/promptforge-ai",
-    "version": "2.3.0"
+    "version": "2.4.0"
   },
   "tracks": [
     {

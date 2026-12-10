@@ -866,8 +866,38 @@ async function genTests() {
   const stPlain = PF.shareText(E, { idea: "a cat sleeps in a sun patch", trackId: "healing", model: "seedance", aspect: "16:9", duration: 10 }, 1, 18);
   ok(!stPlain.includes("narrative"), "share text without narrative score unchanged");
 
-  // Engine data is v2.3.0 with the narrative payload (32 genres)
-  ok(E.source.version === "2.3.0", "engine data source is v2.3.0");
+  // Engine data is v2.4.0 with the narrative payload (32 genres)
+  ok(E.source.version === "2.4.0", "engine data source is v2.4.0");
+
+  // v2.4 realism layer: packs exported, JS/Python parity on probes
+  ok(E.realism && Object.keys(E.realism.packs).length === 8,
+    "realism exports 8 process packs");
+  ok(E.realism.packs.makeup.chain.contact.includes("no powder cloud"),
+    "makeup pack carries matte-puff physics");
+  const probe = E.realism.probe;
+  const jsBlock = PF.realismBlock(E, "a makeup transformation with a powder puff and blush");
+  ok(jsBlock === probe.makeup_block, "realism block parity with Python");
+  const fakeText = "A beautiful woman sits at a perfectly arranged vanity display. She presses a powder puff to her cheek and instantly becomes fully made up, a saturated pink patch on each cheek, a small cloud of powder rising. Split screen panels show her face from three angles.";
+  const jsFake = PF.realismScore(E, fakeText, "makeup transformation");
+  ok(jsFake.score === probe.fake_score.score &&
+     JSON.stringify(jsFake.misses) === JSON.stringify(probe.fake_score.misses),
+    "realism fake-probe parity with Python");
+  ok(jsFake.misses.includes("powder cloud from a matte puff"),
+    "powder-cloud physics penalised");
+  const built = PF.build(E, { idea: "a makeup transformation at a vanity, powder puff and blush", trackId: "beauty", model: "seedance", aspect: "16:9", duration: 10 });
+  ok(built.text.includes("Real process staging") && built.text.includes("mirror"),
+    "built prompt carries real process staging");
+  ok(built.realismAfter && built.realismAfter.score >= E.realism.threshold,
+    "built prompt clears the realism threshold");
+  ok(built.realismAfter.pack === "makeup", "makeup pack detected in build");
+  const builtKling = PF.build(E, { idea: "a makeup transformation at a vanity", trackId: "beauty", model: "kling", aspect: "16:9", duration: 10 });
+  ok(builtKling.text.includes("Realism: real process") &&
+     builtKling.realismAfter.score >= E.realism.threshold,
+    "kling build uses compact realism and clears the threshold");
+  ok(builtKling.warnings.some(w => w.includes("2500")),
+    "kling ceiling still warned by dialect validation");
+  const stR = PF.shareText(E, { idea: "makeup", trackId: "healing", model: "seedance", aspect: "16:9", duration: 10 }, 1, 18, 100, 92);
+  ok(stR.includes("realism 92/100"), "share text carries realism score");
   ok(E.genre_order.length === 32, "32 genres in engine data");
   ok(E.narrative && E.narrative.genre_seeds.history.value_name === "legacy", "v1.8 genre seeds exported");
   ok(E.narrative && E.narrative.genre_seeds.healing.value_name === "closeness", "narrative data exported");

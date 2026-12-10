@@ -137,6 +137,15 @@
       dimCausality: "causality",
       narrClean: "No findings — spine, turn, hook and causality all hold.",
       narrRetell: "Stranger retell — compare against the finished film:",
+      realTitle: "Gate R — realism & fake tells",
+      realVerdictPass: "The process holds — contact, gradual build and check-and-adjust are all staged.",
+      realVerdictWarn: "Mostly real, with fake tells worth fixing before you generate.",
+      realVerdictBad: "This would read as fake — the process mechanics are missing. The repairs below are already in your prompt.",
+      realPack: "Process pack",
+      realPackGeneric: "generic process",
+      realBefore: "Your raw line scored {n}/100 on realism.",
+      realClean: "No fake tells — every applicable signal is present.",
+      realNote: "The prompt stages the real activity's process — preparation, tool loading, contact, gradual build, check-and-adjust — so the generated clip moves the way a person who knows the craft would expect.",
       narrBeatLabel: "narrative beat",
       boardTitle: "Storyboard — shot grammar",
       grammarClean: "Storyboard grammar v2: clean — axis locked, every cut motivated, pacing follows the energy curve.",
@@ -192,7 +201,7 @@
       st3t: "Camera anchor", st3p: "A real camera body, lens, focal length and aperture — plus the camera's own imperfections: focus breathing, exposure drift, soft highlight roll-off.",
       st4t: "Camera rules", st4p: "One continuous shot, breath-like float, one slow move. Movement is a rule, not a vibe.",
       st5t: "Per-second beats", st5p: "Three beats chained by named snapshots (SNAP-00 → SNAP-03). Each action is cut at 33–50% of its movement and completed from the next viewpoint, so stitched segments read as one motion. The last beat ends quiet and held.",
-      howCheck: "Then the checklist: 18 verifiable items — camera body, lens, focal length, imperfections, beats, movement rule, quiet ending, audio rule, text guardrail, aspect, camera imperfections, style exclusions, cut points, named negatives, end-state chain, no empty filler words, a composition anchor in the subject’s own shape, and the material-motion rule (moving matter moves; fast-cut stills ≤0.6s). Your raw line is scored too, so you can see exactly what was missing. Beside it sits Gate N, the narrative gate: every storyboard carries a story spine (want, obstacle, stakes, one turn, a mirrored opening/final image) and per-shot beat roles, and five deterministic rules score spine, turn, hook and causality 0–100 — dead shots and unclosed loops are flagged before you spend a generation. Finally, the dialect layer checks your target model's documented limits — duration windows, aspect support, character caps, negative-field rules — and warns instead of silently rewriting.",
+      howCheck: "Then the checklist: 18 verifiable items — camera body, lens, focal length, imperfections, beats, movement rule, quiet ending, audio rule, text guardrail, aspect, camera imperfections, style exclusions, cut points, named negatives, end-state chain, no empty filler words, a composition anchor in the subject’s own shape, and the material-motion rule (moving matter moves; fast-cut stills ≤0.6s). Your raw line is scored too, so you can see exactly what was missing. Beside it sits Gate N, the narrative gate: every storyboard carries a story spine (want, obstacle, stakes, one turn, a mirrored opening/final image) and per-shot beat roles, and five deterministic rules score spine, turn, hook and causality 0–100 — dead shots and unclosed loops are flagged before you spend a generation. Gate R, the realism gate, stages the real activity's process (preparation, tool loading, contact, gradual build, check-and-adjust) and scores fake tells 0–100, repairing misses until the prompt would move the way a person who knows the craft expects. Finally, the dialect layer checks your target model's documented limits — duration windows, aspect support, character caps, negative-field rules — and warns instead of silently rewriting.",
       faqTitle: "Questions",
       q1: "Is it free? Do I need an API key?", a1: "Polishing is free and needs no key — the engine is deterministic template logic that runs entirely in your browser, so the same input always produces the same prompt. The optional Generate panel is the one exception: it uses your own API key (fal.ai, Volcengine Ark, Alibaba Bailian or MiniMax), stored only in this browser and sent only to the provider you picked when you press Generate. The provider bills your account per generation; PromptForge has no server and never sees your key.",
       q2: "Is my idea uploaded anywhere?", a2: "Polishing uploads nothing — your idea, recent polishes and settings stay in this browser's local storage, clearable in one click. Only if you use the Generate panel does the prompt (and your API key, as an authorization header) go to the provider you chose, to run the generation you asked for.",
@@ -350,6 +359,15 @@
       dimCausality: "因果",
       narrClean: "无发现——脊柱、转折、钩子、因果全部成立。",
       narrRetell: "陌生人复述——成片后拿这句话对：",
+      realTitle: "Gate R — 真实感与假感筛查",
+      realVerdictPass: "流程成立——接触、渐进累积、检查修正都已调度到位。",
+      realVerdictWarn: "大体真实，有几处假感，生成前值得修。",
+      realVerdictBad: "这样会显假——真实流程缺失。下面几条修复已经写进你的提示词。",
+      realPack: "流程包",
+      realPackGeneric: "通用流程",
+      realBefore: "你的原稿真实感得分 {n}/100。",
+      realClean: "无假感——所有适用信号齐全。",
+      realNote: "提示词按真实活动的流程调度——准备、工具上载、接触、渐进累积、检查修正——让生成片段像懂行的人做出来的一样。",
       narrBeatLabel: "叙事节拍",
       boardTitle: "分镜 — 镜头语法",
       grammarClean: "分镜语法 v2：全部通过——轴线锁定、每个切点都有动机、节奏按能量曲线走。",
@@ -405,7 +423,7 @@
       st3t: "相机锚定", st3p: "真实相机机身、镜头、焦距、光圈——加上相机自身的缺陷：焦点呼吸、曝光漂移、高光柔和滚降。",
       st4t: "运镜规则", st4p: "一个连续镜头、呼吸感浮动、只做一次缓慢移动。运镜是规则，不是感觉。",
       st5t: "逐秒分镜", st5p: "三个节拍用命名快照衔接（SNAP-00 → SNAP-03）。每个动作在动作进程的 33–50% 处切开、由下一个视角完成，拼接后读作一个连续动作。最后一拍安静收尾、定格保持。",
-      howCheck: "然后过清单：18 项可验证条目——相机机身、镜头、焦距、缺陷细节、分镜节拍、运镜规则、留白结尾、音频规则、文字护栏、画幅、相机缺陷、风格排除、动作切点、具名负面词、状态链、无空洞填充词、锚点须主体原生形状、材质决定动静（快切静帧≤0.6s）。你的原稿也会被打分，缺什么一眼看清。旁边还有叙事门 Gate N：每份分镜都带一条故事脊柱（欲望、障碍、赌注、一次转折、首尾镜像画面）和逐镜节拍角色，五条确定性规则给脊柱、转折、钩子、因果打 0–100 分——死镜和没闭合的回路，在你花生成次数之前就被标出来。最后方言层按目标模型的官方限制核查——时长窗口、画幅支持、字数上限、负面词字段规则——只警告，不偷偷改写。",
+      howCheck: "然后过清单：18 项可验证条目——相机机身、镜头、焦距、缺陷细节、分镜节拍、运镜规则、留白结尾、音频规则、文字护栏、画幅、相机缺陷、风格排除、动作切点、具名负面词、状态链、无空洞填充词、锚点须主体原生形状、材质决定动静（快切静帧≤0.6s）。你的原稿也会被打分，缺什么一眼看清。旁边还有叙事门 Gate N：每份分镜都带一条故事脊柱（欲望、障碍、赌注、一次转折、首尾镜像画面）和逐镜节拍角色，五条确定性规则给脊柱、转折、钩子、因果打 0–100 分——死镜和没闭合的回路，在你花生成次数之前就被标出来。真实感门 Gate R 按真实活动的流程调度（准备、工具上载、接触、渐进累积、检查修正），给假感打 0–100 分并修复缺项，让提示词像懂行的人做出来的一样。最后方言层按目标模型的官方限制核查——时长窗口、画幅支持、字数上限、负面词字段规则——只警告，不偷偷改写。",
       faqTitle: "常见问题",
       q1: "免费吗？需要 API key 吗？", a1: "润色免费，也不需要 key——引擎是确定性的模板逻辑，完全在你的浏览器里运行，同样的输入永远得到同样的提示词。唯一的例外是可选的「在这里生成」面板：它用你自己的 API key（fal.ai、火山方舟、阿里百炼或 MiniMax），key 只存在这个浏览器里，只在你点生成时发给你选的服务商。费用由服务商从你的账号扣；PromptForge 没有服务器，永远看不到你的 key。",
       q2: "我的想法会被上传吗？", a2: "润色不上传任何内容——你的想法、最近润色和设置都只存在这个浏览器的本地存储里，一键可清。只有当你用「在这里生成」面板时，提示词（和作为授权头的 API key）才会发给你选的服务商，去跑你要求的那次生成。",
@@ -437,6 +455,21 @@
     }
   };
 
+  var REAL_ZH = {
+    "prop contact stated": "道具接触已写明",
+    "gradual build": "渐进累积",
+    "check-and-adjust loop": "检查修正回路",
+    "material behaviour": "材质行为",
+    "symmetry completion": "双侧配平",
+    "lived-in set detail": "布景有生活气",
+    "light discipline": "光源纪律",
+    "motion weight": "动作重量感",
+    "split-screen wording": "分屏措辞（扣分）",
+    "catalogue-perfect set": "陈列式完美布景（扣分）",
+    "instant transformation": "瞬间变装（扣分）",
+    "painted-on patch wording": "贴色块措辞（扣分）",
+    "powder cloud from a matte puff": "哑光粉扑扬粉尘（扣分）"
+  };
   var CHECK_ZH = {
     "real camera body named": "相机机身已锚定",
     "lens named": "镜头已命名",
@@ -1555,9 +1588,12 @@
     $("shareScore").innerHTML = esc(state.lang === "zh" ? "提示词清单" : "Prompt checklist") +
       " <b>" + r.lintBefore.score + " → " + r.lintAfter.score + "/" + LINT_MAX + "</b>" +
       (nr.score !== null && nr.score !== undefined
-        ? " · " + esc(state.lang === "zh" ? "叙事" : "Narrative") + " <b>" + nr.score + "/100</b>" : "");
+        ? " · " + esc(state.lang === "zh" ? "叙事" : "Narrative") + " <b>" + nr.score + "/100</b>" : "") +
+      (r.realismAfter
+        ? " · " + esc(state.lang === "zh" ? "真实感" : "Realism") + " <b>" + r.realismAfter.score + "/100</b>" : "");
     $("copied").textContent = "";
     renderNarrative(nr, r.board);
+    renderRealism(r);
     renderBoard();
     renderSegbar();
   }
@@ -1600,6 +1636,51 @@
       : "<li class=\"sev-info\">" + esc(t("narrClean")) + "</li>";
     $("narrRetell").textContent = nr.retell
       ? t("narrRetell") + " " + nr.retell : "";
+  }
+
+  function renderRealism(r) {
+    var card = $("realCard");
+    var after = r.realismAfter, before = r.realismBefore;
+    if (!after) { card.classList.add("hidden"); return; }
+    card.classList.remove("hidden");
+    $("realScore").textContent = after.score;
+    $("realRing").style.setProperty("--p", after.score);
+    var threshold = E.realism ? E.realism.threshold : 80;
+    var verdictKey = after.score >= threshold ? "realVerdictPass"
+      : after.score >= 50 ? "realVerdictWarn" : "realVerdictBad";
+    var verdictEl = $("realVerdict");
+    verdictEl.textContent = t(verdictKey);
+    verdictEl.className = "narrverdict " +
+      (after.score >= threshold ? "ok" : after.score >= 50 ? "warn" : "bad");
+    var pack = E.realism && E.realism.packs[after.pack];
+    var packLabel = pack
+      ? (state.lang === "zh" ? pack.label_zh : pack.label_en)
+      : t("realPackGeneric");
+    $("realPack").textContent = t("realPack") + ": " + packLabel +
+      (before ? " · " + t("realBefore").replace("{n}", before.score) : "");
+    var rows = after.hits.map(function (name) {
+      return { name: name, ok: true };
+    }).concat(after.misses.map(function (name) {
+      return { name: name, ok: false };
+    }));
+    $("realChecks").innerHTML = rows.map(function (row, i) {
+      var name = state.lang === "zh" ? (REAL_ZH[row.name] || row.name) : row.name;
+      return "<li style=\"animation-delay:" + (i * 35) + "ms\"><span>" + esc(name) +
+        "</span><span class=\"" + (row.ok ? "ok" : "no") + "\">" +
+        (row.ok ? "✓" : "✗") + "</span></li>";
+    }).join("");
+    var repairs = PF.realismScore && E.realism
+      ? after.misses.filter(function (name) {
+          return E.realism.checks.some(function (c) { return c.name === name; });
+        })
+      : [];
+    $("realFindings").innerHTML = repairs.length
+      ? repairs.map(function (name) {
+          var check = E.realism.checks.find(function (c) { return c.name === name; });
+          return "<li><span class=\"sev-warning\">[" + esc(name) + "]</span> " +
+            esc(check ? check.repair : "") + "</li>";
+        }).join("")
+      : "<li class=\"sev-info\">" + esc(t("realClean")) + "</li>";
   }
 
   function polish(scroll) {
@@ -1674,7 +1755,8 @@
     if (!lastResult) return;
     copyText(PF.shareText(E, lastResult.opts, lastResult.lintBefore.score,
       lastResult.lintAfter.score,
-      lastResult.narrative ? lastResult.narrative.score : null), $("copied"));
+      lastResult.narrative ? lastResult.narrative.score : null,
+      lastResult.realismAfter ? lastResult.realismAfter.score : null), $("copied"));
   };
   $("dlTxt").onclick = function () { if (lastResult) download("promptforge-prompt.txt", lastResult.text); };
   $("contGo").onclick = continueFilm;

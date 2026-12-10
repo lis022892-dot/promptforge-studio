@@ -562,8 +562,94 @@
       quality: C.quality,
       guardrails: (g.beauty ? C.guardrails + "; " + C.beauty_guardrails : C.guardrails) +
         (dance ? "; " + DANCE_GUARDRAILS : ""),
-      post_note: E.shotcard.post_note
+      post_note: E.shotcard.post_note,
+      realism_block: realismBlock(E, opts.idea, {
+        compact: opts.model === "kling", realism: opts.realism
+      }),
+      realism_pack: E.realism ? (detectProcess(E, opts.idea) || "generic") : null
     };
+  }
+
+  // ---- realism layer (port of realism.py, v2.4) ---------------------------
+  // Real-world process mechanics + fake-tell screen. All sentences,
+  // patterns and packs come from E.realism (generated from the
+  // Python package), so site and package cannot drift.
+  function detectProcess(E, idea) {
+    if (!E.realism) return null;
+    var low = String(idea || "").toLowerCase();
+    var best = null, bestHits = 0;
+    Object.keys(E.realism.packs).forEach(function (key) {
+      var hits = E.realism.packs[key].cues.filter(function (cue) {
+        return low.indexOf(cue.toLowerCase()) !== -1;
+      }).length;
+      if (hits > bestHits) { best = key; bestHits = hits; }
+    });
+    return best;
+  }
+
+  function realismBlock(E, idea, opts) {
+    opts = opts || {};
+    if (!E.realism || opts.realism === false) return null;
+    if (opts.compact) return E.realism.compact;
+    var key = detectProcess(E, idea);
+    var chain = key ? E.realism.packs[key].chain : E.realism.generic_chain;
+    var parts = ["prep", "load", "contact", "build", "check", "material"]
+      .map(function (part) { return chain[part]; });
+    return "Real process staging: " + parts.join(" ") + "\n" + E.realism.anti_fake;
+  }
+
+  function realismScore(E, text, idea) {
+    if (!E.realism) return null;
+    var R = E.realism;
+    var haystack = String(idea || "") + "\n" + String(text || "");
+    var hasProp = new RegExp(R.prop_pattern, "i").test(haystack);
+    var oneSided = new RegExp(R.one_sided_pattern, "i").test(haystack);
+    var hits = [], misses = [], inapplicable = [], applicable = 0;
+    R.checks.forEach(function (check) {
+      if (check.name === "prop contact stated" && !hasProp) {
+        inapplicable.push(check.name); return;
+      }
+      if (check.name === "symmetry completion" && !oneSided) {
+        inapplicable.push(check.name); return;
+      }
+      applicable += 1;
+      if (new RegExp(check.pattern, "i").test(text)) hits.push(check.name);
+      else misses.push(check.name);
+    });
+    var base = applicable ? Math.round(100 * hits.length / applicable) : 100;
+    var penalty = 0;
+    R.penalties.forEach(function (pen) {
+      var re = new RegExp(pen.pattern, "gi");
+      var m;
+      while ((m = re.exec(text)) !== null) {
+        var windowText = text.slice(Math.max(0, m.index - 24), m.index).toLowerCase();
+        if (windowText.indexOf("no ") !== -1 || windowText.indexOf("never") !== -1 ||
+            windowText.indexOf("without") !== -1) continue;
+        penalty += pen.cost;
+        misses.push(pen.name);
+        break;
+      }
+    });
+    return {
+      score: Math.max(0, Math.min(100, base - penalty)), max: 100,
+      hits: hits, misses: misses, inapplicable: inapplicable,
+      base_score: base, penalty: penalty,
+      pack: detectProcess(E, haystack) || "generic"
+    };
+  }
+
+  function realismRepairs(E, misses, compact) {
+    if (!E.realism) return [];
+    var byName = {};
+    E.realism.checks.forEach(function (check) {
+      byName[check.name] = compact ? check.compact_repair : check.repair;
+    });
+    return misses.filter(function (name) { return byName[name]; })
+      .map(function (name) { return byName[name]; });
+  }
+
+  function realismLines(p) {
+    return p.realism_block ? [p.realism_block] : [];
   }
 
   function lightLine(p) {
@@ -598,7 +684,7 @@
     ].concat(danceLines(p)).concat([
       lightLine(p),
       defectLine(p)
-    ]).concat(extraLines(p)).concat([
+    ]).concat(realismLines(p)).concat(extraLines(p)).concat([
       "Atmosphere & quality: " + p.camera_anchor + ". " + p.grade,
       "Colour palette: " + p.colour_palette + ".",
       "Style reference: " + p.style_reference + ".",
@@ -627,7 +713,7 @@
     ].concat(danceLines(p)).concat([
       lightLine(p),
       defectLine(p)
-    ]).concat(extraLines(p)).concat([
+    ]).concat(realismLines(p)).concat(extraLines(p)).concat([
       "Atmosphere & quality: " + p.camera_anchor + ". " + p.grade,
       "Colour palette: " + p.colour_palette + ".",
       "Style reference: " + p.style_reference + ".",
@@ -711,6 +797,11 @@
     var base = E.board.negative.split(",").map(function (s) { return s.trim(); });
     var excl = p.exclusions.map(function (x) { return x.replace(/^not\s+/i, ""); });
     var guard = ["logos", "readable text", "watermark"];
+    if (E.realism && p.realism_block) {
+      guard = guard.concat(["split screen", "panels", "duplicated figures",
+        "painted-on colour patch", "instant transformation",
+        "powder cloud"]);
+    }
     if (E.genres[p.genre].beauty) {
       guard = guard.concat(["acne", "pimples", "blemishes", "enlarged pores",
         "rough skin texture", "skin imperfections"]);
@@ -2202,7 +2293,7 @@
     return board;
   }
 
-  function shareText(E, opts, before, after, narrativeScore) {
+  function shareText(E, opts, before, after, narrativeScore, realismScoreValue) {
     var track = E.tracks.find(function (t) { return t.id === opts.trackId; });
     var modelName = opts.model && E.dialects[opts.model]
       ? E.dialects[opts.model].display.split(" (")[0] : "any model";
@@ -2210,8 +2301,10 @@
     var lintMax = E.lint.checks.length + E.lint.functional.length;
     var narrPart = narrativeScore === null || narrativeScore === undefined
       ? "" : " · narrative " + narrativeScore + "/100";
+    var realPart = realismScoreValue === null || realismScoreValue === undefined
+      ? "" : " · realism " + realismScoreValue + "/100";
     return "Turned one line into a shootable AI video prompt (" + before + " → " + after +
-      "/" + lintMax + " on the PromptForge checklist" + narrPart + "):\n\n“" + idea + "”\n\n" +
+      "/" + lintMax + " on the PromptForge checklist" + narrPart + realPart + "):\n\n“" + idea + "”\n\n" +
       "Track: " + track.name_en + " · Model: " + modelName + " · " + opts.aspect +
       " · " + opts.duration + "s\n\n" +
       "Polish yours free (runs in your browser, no key):\n" +
@@ -2239,6 +2332,29 @@
     if (!opts.variant) opts.variant = track.variant;
     var p = buildParts(E, opts);
     var text = buildPromptText(p);
+    // Realism repair loop (v2.4): below threshold, append the
+    // missing process-mechanics sentences (compact for Kling,
+    // respecting its character ceiling), max 2 rounds.
+    var realismBefore = realismScore(E, opts.idea, opts.idea);
+    var realismAfter = realismScore(E, text, opts.idea);
+    var realismRounds = 0;
+    if (realismAfter && opts.realism !== false) {
+      var limit = (opts.model && E.dialects[opts.model])
+        ? E.dialects[opts.model].max_prompt_chars : null;
+      while (realismAfter.score < E.realism.threshold && realismRounds < 2) {
+        var grew = false;
+        realismRepairs(E, realismAfter.misses, opts.model === "kling")
+          .forEach(function (sentence) {
+            if (!limit || text.length + 1 + sentence.length <= limit) {
+              text += "\n" + sentence;
+              grew = true;
+            }
+          });
+        if (!grew) break;
+        realismAfter = realismScore(E, text, opts.idea);
+        realismRounds += 1;
+      }
+    }
     var board = buildBoard(E, opts, p);
     return {
       opts: opts,
@@ -2246,6 +2362,9 @@
       text: text,
       lintAfter: lintPrompt(E, text),
       lintBefore: lintPrompt(E, opts.idea),
+      realismBefore: realismBefore,
+      realismAfter: realismAfter,
+      realismRounds: realismRounds,
       warnings: validateModel(E, opts, text, p),
       negativeField: (opts.model && E.dialects[opts.model] &&
         E.dialects[opts.model].negative_mode === "separate_field")
@@ -2288,6 +2407,9 @@
       return (s[(board && board.genre) || "general"] || s.general || []).slice();
     },
     lintPrompt: lintPrompt,
+    realismScore: realismScore,
+    realismBlock: realismBlock,
+    detectProcess: detectProcess,
     narrativeCheck: narrativeCheck,
     buildNarrative: buildNarrative,
     narrativePromptLine: narrativePromptLine,

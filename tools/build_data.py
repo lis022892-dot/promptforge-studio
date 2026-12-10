@@ -33,7 +33,7 @@ PROMPTFORGE_REPO = PROMPTFORGE_SRC.parent
 sys.path.insert(0, str(PROMPTFORGE_SRC))
 
 import promptforge  # noqa: E402
-from promptforge import casebook, cinematic, core, dialects, motion, narrative, shotcard  # noqa: E402
+from promptforge import casebook, cinematic, core, dialects, motion, narrative, realism, shotcard  # noqa: E402
 
 # ---------------------------------------------------------------------------
 # Site-owned track layer: 12 user-facing tracks over the 32 genres
@@ -657,6 +657,66 @@ def build() -> dict:
         "template_total": len(motion.TEMPLATES),
     }
 
+    # Realism layer (v2.4): process packs, anti-fake clauses, the
+    # fake-tell screen patterns and repair sentences — all read
+    # from realism.py so the site engine and the package can never
+    # drift. Probe outputs pin JS/Python parity in test_engine.mjs.
+    _fake_probe = ("A beautiful woman sits at a perfectly arranged "
+                   "vanity display. She presses a powder puff to her "
+                   "cheek and instantly becomes fully made up, a "
+                   "saturated pink patch on each cheek, a small cloud "
+                   "of powder rising. Split screen panels show her "
+                   "face from three angles.")
+    _real_probe = ("She tucks her hair behind her ear and holds a "
+                   "small round mirror up. The puff is tapped twice "
+                   "into the compact, excess knocked off on the edge. "
+                   "Quick light pats along the cheekbone: the first "
+                   "pass is barely visible, colour builds gradually "
+                   "and feathers out with no visible edge, sheen "
+                   "continues across the blush like blood colour "
+                   "under the skin. She checks the mirror, compares "
+                   "both sides and matches the other cheek. The "
+                   "vanity is slightly untidy, a scuffed compact case "
+                   "in frame. Light list is exhaustive: one soft key "
+                   "only. Contact briefly compresses the cheek; she "
+                   "settles with an exhale.")
+    realism_data = {
+        "threshold": realism.REALISM_THRESHOLD,
+        "packs": {
+            key: {
+                "label_en": pack["label_en"],
+                "label_zh": pack["label_zh"],
+                "cues": pack["cues"],
+                "chain": {part: pack[part] for part in
+                          ("prep", "load", "contact", "build",
+                           "check", "material")},
+            }
+            for key, pack in realism.PROCESS_PACKS.items()
+        },
+        "generic_chain": realism._GENERIC_PROCESS,
+        "anti_fake": realism._ANTI_FAKE_CLAUSES,
+        "compact": realism._COMPACT_REALISM,
+        "checks": [
+            {"name": name, "pattern": js_pattern(pat), "repair": sentence,
+             "compact_repair": realism._COMPACT_REPAIRS[name]}
+            for name, pat, sentence in realism._REALISM_CHECKS
+        ],
+        "penalties": [
+            {"name": name, "pattern": js_pattern(pat), "cost": cost}
+            for name, pat, cost in realism._PENALTIES
+        ],
+        "prop_pattern": js_pattern(realism._PROP_RE),
+        "one_sided_pattern": r"cheek|one side|left|right|单侧|一侧|左|右",
+        "probe": {
+            "makeup_block": realism.realism_block(
+                "a makeup transformation with a powder puff and blush"),
+            "fake_score": realism.realism_score(_fake_probe,
+                                                "makeup transformation"),
+            "real_score": realism.realism_score(_real_probe,
+                                                "makeup transformation"),
+        },
+    }
+
     return {
         "source": {
             "repo": "lis022892-dot/promptforge-ai",
@@ -684,6 +744,7 @@ def build() -> dict:
         "narrative": narrative_data,
         "shelf": shelf,
         "motion_design": motion_design,
+        "realism": realism_data,
     }
 
 

@@ -866,8 +866,8 @@ async function genTests() {
   const stPlain = PF.shareText(E, { idea: "a cat sleeps in a sun patch", trackId: "healing", model: "seedance", aspect: "16:9", duration: 10 }, 1, 18);
   ok(!stPlain.includes("narrative"), "share text without narrative score unchanged");
 
-  // Engine data is v2.4.1 with the narrative payload (32 genres)
-  ok(E.source.version === "2.4.1", "engine data source is v2.4.1");
+  // Engine data is v2.5.0 with the narrative payload (32 genres)
+  ok(E.source.version === "2.5.0", "engine data source is v2.5.0");
 
   // v2.4 realism layer: packs exported, JS/Python parity on probes
   ok(E.realism && Object.keys(E.realism.packs).length === 8,
@@ -904,18 +904,19 @@ async function genTests() {
 
   // v2.0 output shelf: cases, looks, categories, real motion match
   const shelf = E.shelf;
-  ok(shelf && shelf.cases.length === 6, "shelf carries 6 production cases");
+  ok(shelf && shelf.cases.length === 11, "shelf carries 11 production cases");
   ok(shelf.cases.every(c => c.evidence_verdict && Object.keys(c.metrics).length > 0),
     "every shelf case carries measured evidence");
-  ok(shelf.cases.filter(c => c.poster).length === 6 &&
-     shelf.cases.filter(c => c.placeholder).length === 0 &&
-     shelf.cases.every(c => c.video),
-    "shelf posters only where the real film ships; all six films ship");
-  ok(shelf.looks.length === 13 && shelf.looks.some(l => l.id === "ember-dark")
-    && shelf.looks.some(l => l.id === "line-boil"),
-    "shelf carries 13 looks incl. ember-dark and line-boil");
-  ok(shelf.categories.length === 6 && shelf.template_total === 24,
-    "shelf motion catalog: 6 categories, 24 templates");
+  ok(shelf.cases.filter(c => c.poster && c.video).length === 6 &&
+     shelf.cases.filter(c => c.placeholder).length === 5 &&
+     shelf.cases.filter(c => c.placeholder).every(c => !c.poster && !c.video),
+    "shelf posters only where the real film ships; v2.5 technique cases are labelled placeholders");
+  ok(shelf.looks.length === 14 && shelf.looks.some(l => l.id === "ember-dark")
+    && shelf.looks.some(l => l.id === "line-boil")
+    && shelf.looks.some(l => l.id === "isometric-section"),
+    "shelf carries 14 looks incl. ember-dark, line-boil and isometric-section");
+  ok(shelf.categories.length === 6 && shelf.template_total === 28,
+    "shelf motion catalog: 6 categories, 28 templates");
   const sample = shelf.motion_sample.table;
   ok(sample.look === "ember-dark" && sample.matches.length === 5,
     "shelf motion sample: 5 shots under ember-dark");
@@ -924,6 +925,68 @@ async function genTests() {
     "shelf motion sample arcs hook -> CTA");
   ok(sample.matches.every(m => m.look === sample.look && m.reason),
     "shelf motion sample: one look, every row reasoned");
+
+  // v2.5 parametric camera: focal table, spec-text parity, lens line
+  const ft = E.cameras.focal_table;
+  ok(ft && ft.film_gauge === 35 &&
+     JSON.stringify(ft.bands.map(b => b.focal_mm)) === JSON.stringify([24, 35, 50, 85]),
+    "focal table carries 24/35/50/85mm bands on a 35mm film gauge");
+  ok(ft.bands.every(b => b.fov_deg > 0 && b.hfov_deg > b.fov_deg),
+    "focal bands carry vertical and horizontal FOV");
+  ok(PF.cameraSpecText({ focal_mm: 35, fov_deg: 37.8, dolly: { from_m: 3, to_m: 1.8 } }) === ft.probe.dolly_text,
+    "camera spec text parity: dolly");
+  ok(PF.cameraSpecText({ focal_mm: 50, fov_deg: 27, zoom: { from_x: 1, to_x: 1.6 } }) === ft.probe.zoom_text,
+    "camera spec text parity: zoom");
+  const healCam = PF.build(E, { idea: "a boy rides a bicycle along the sea", trackId: "healing", model: "seedance", aspect: "16:9", duration: 10 });
+  ok(healCam.text.includes("35mm lens (37.8° vertical field of view)"),
+    "lens spec states focal length and vertical FOV");
+  ok(healCam.text.includes("push-ins are physical dollies") && healCam.text.includes("(not a lens zoom)"),
+    "push-in genre declares dolly, not zoom");
+  const prodCam = PF.build(E, { idea: "wireless earbuds click into their case", trackId: "product", model: "seedance", aspect: "16:9", duration: 10 });
+  ok(prodCam.text.includes(ft.probe.anchor_lines.alexa),
+    "no-move genre lens line matches the package probe verbatim");
+  ok(PF.moveDeclaration("slow zoom-in on the label") !== null &&
+     PF.moveDeclaration("slow zoom-in on the label").includes("lens zooms"),
+    "explicit zoom language declares lens zoom");
+  ok(PF.moveDeclaration("locked wide, held") === null,
+    "locked move needs no dolly/zoom declaration");
+
+  // v2.5 physics vocabulary: bands exported, sentence in pack builds
+  const phys = E.realism.physics;
+  ok(phys && phys.restitution_bands.length > 0 && phys.friction_bands.length > 0 &&
+     phys.gravity_scale.some(g => g.name === "earth" && g.scale === 1),
+    "physics table carries restitution/friction bands and earth gravity");
+  ok(phys.default_text.includes("restitution 0.2") && phys.default_text.includes("friction 0.5"),
+    "physics default sentence carries numeric bands");
+  const physBuilt = PF.build(E, { idea: "a makeup transformation at a vanity, powder puff and blush", trackId: "beauty", model: "seedance", aspect: "16:9", duration: 10 });
+  ok(physBuilt.text.includes("Physics: gravity x1 (earth); restitution 0.2") &&
+     physBuilt.text.includes("friction 0.5 (wood floor)"),
+    "pack-active build appends the quantified physics sentence");
+  ok(!builtKling.text.includes("Physics:"),
+    "compact Kling build keeps the short realism form (no physics sentence)");
+  const genericBuilt = PF.build(E, { idea: "a quiet moment by the sea", trackId: "healing", model: "seedance", aspect: "16:9", duration: 10 });
+  ok(!genericBuilt.text.includes("Physics:"),
+    "no process pack, no physics sentence");
+
+  // v2.5 motion vocabulary: new easings, stagger, inertia, bounce springs
+  const md = E.motion_design;
+  ok(md.easings.anticipate && md.easings.lift && md.easings["back-out"],
+    "easings include anticipate, lift and back-out");
+  ok(md.stagger && md.stagger.from.includes("center") && md.stagger.probe.total_ms === 320,
+    "stagger orchestration exported with probe");
+  ok(md.inertia && md.inertia.power === 0.8 && md.inertia.time_constant_ms === 325,
+    "inertia fling parameters exported");
+  ok(md.spring_bounce && md.spring_bounce.probe.zeta === 0.7 &&
+     md.spring_bounce.zeta_map["0"] === 1,
+    "duration+bounce spring mapping exported");
+
+  // v2.5 technique cards: five recipes on the shelf payload
+  ok(Array.isArray(E.techniques) && E.techniques.length === 5 &&
+     E.techniques.some(t => t.id === "product-reveal") &&
+     E.techniques.some(t => t.id === "isometric-section"),
+    "five technique cards exported incl. product-reveal and isometric-section");
+  ok(E.techniques.every(t => t.name && t.id && Array.isArray(t.genres)),
+    "every technique card carries name, id and genres");
 }
 
 genTests().then(() => {

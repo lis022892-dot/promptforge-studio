@@ -422,6 +422,99 @@
     return "Widescreen 16:9";
   }
 
+  // ---- parametric camera spec (v2.5, port of cameramoves.py) --------------
+  // Focal length from the anchor card, vertical FOV from the
+  // filmGauge model, dolly-vs-zoom declared from the move language
+  // actually in play. Spec text mirrors camera_spec_text() exactly;
+  // probe texts in E.cameras.focal_table pin the parity.
+  function focalFromAnchor(anchorText) {
+    var m = /(\d+(?:\.\d+)?)mm focal/.exec(String(anchorText || ""));
+    return m ? parseFloat(m[1]) : 35;
+  }
+
+  function vfovDeg(focalMm) {
+    // Python round(x, 1) via pyRound on tenths (half-to-even).
+    return pyRound(2 * Math.atan(12 / focalMm) * 180 / Math.PI * 10) / 10;
+  }
+
+  function fmtG(x) {
+    var n = Number(x);
+    return isFinite(n) ? String(n) : String(x);
+  }
+
+  function cameraSpecText(spec) {
+    var parts = [];
+    if (spec.focal_mm) {
+      parts.push(spec.fov_deg
+        ? fmtG(spec.focal_mm) + "mm lens (" + fmtG(spec.fov_deg) + "° vertical field of view)"
+        : fmtG(spec.focal_mm) + "mm lens");
+    }
+    if (spec.move_declaration) parts.push(spec.move_declaration);
+    if (spec.dolly) {
+      parts.push("camera " + (spec.dolly.to_m < spec.dolly.from_m ? "dollies in" : "dollies out") +
+        " from " + fmtG(spec.dolly.from_m) + "m to " + fmtG(spec.dolly.to_m) +
+        "m — a physical move, perspective deepens as it travels (not a zoom)");
+    }
+    if (spec.zoom) {
+      parts.push("lens " + (spec.zoom.to_x > spec.zoom.from_x ? "zooms in" : "zooms out") +
+        " " + fmtG(spec.zoom.from_x) + "x to " + fmtG(spec.zoom.to_x) +
+        "x — focal length changes, camera position and perspective stay put (not a dolly)");
+    }
+    if (spec.orbit_deg) parts.push("orbits " + fmtG(Math.abs(spec.orbit_deg)) + "° around the subject");
+    if (spec.tilt_deg) parts.push("tilts " + fmtG(Math.abs(spec.tilt_deg)) + "° " + (spec.tilt_deg > 0 ? "down" : "up"));
+    if (spec.pan) parts.push("pans " + spec.pan);
+    if (spec.damping) {
+      parts.push("movement settles with inertia damping (factor " + fmtG(spec.damping) +
+        ") — eases to rest, never stops dead");
+    }
+    return parts.length ? parts.join("; ") : "locked camera, no move";
+  }
+
+  // Dolly-or-zoom declaration from the move language in play
+  // (genre signature moves + the camera-motion contract). Push
+  // language without a zoom word declares a physical dolly; an
+  // explicit zoom word declares the lens zoom. One of the two is
+  // always stated when push/pull language exists — never both.
+  function moveDeclaration(moveText) {
+    var t = String(moveText || "").toLowerCase();
+    var hasZoom = /\bzoom\b/.test(t);
+    var hasPush = /dolly|push[- ]?in|pushes in|moves closer|推近|推进|推镜|拉近/.test(t);
+    var hasPull = /pull[- ]?back|pulls back|拉远|拉开|退远/.test(t);
+    var parts = [];
+    if (hasZoom && !hasPush) {
+      parts.push("push-ins are lens zooms — focal length changes while the camera position and perspective stay put (not a dolly)");
+    } else if (hasPush) {
+      parts.push("push-ins are physical dollies — the camera travels in and perspective deepens as it moves (not a lens zoom)");
+    }
+    if (hasPull) {
+      parts.push("pull-backs are physical dollies out — the camera travels back and perspective relaxes (not a zoom-out)");
+    }
+    return parts.length ? parts.join("; ") : null;
+  }
+
+  function cameraSpecLine(E, anchorText, genre, cameraMotion) {
+    var ft = E.cameras && E.cameras.focal_table;
+    if (!ft) return null;
+    var focal = focalFromAnchor(anchorText);
+    var spec = {
+      focal_mm: focal,
+      fov_deg: vfovDeg(focal),
+      damping: ft.damping_factor_default != null ? ft.damping_factor_default : 0.05
+    };
+    var g = E.genres[genre] || {};
+    var decl = moveDeclaration(((g.camera_moves || []).join(" ")) + " " + (cameraMotion || ""));
+    if (decl) spec.move_declaration = decl;
+    return "Lens spec: " + cameraSpecText(spec) + "; the float never stops dead";
+  }
+
+  // Quantified physics sentence (v2.5): the package's own default
+  // spec text from E.realism.physics, appended when a real process
+  // pack is active. Compact (Kling) builds keep the short form.
+  function physicsLine(E, packKey) {
+    if (!E.realism || !E.realism.physics || !packKey || packKey === "generic") return null;
+    return E.realism.physics.default_text || null;
+  }
+
   function buildParts(E, opts) {
     ensureDance(E);
     var track = E.tracks.find(function (t) { return t.id === opts.trackId; }) || E.tracks[0];
@@ -521,6 +614,11 @@
       states: propArc(E, propFixed, cont ? cont.propState : null)
     };
 
+    var cameraMotion = variant === "pov" ? C.camera_motion_pov : C.camera_motion;
+    var cameraLine = cameraSpecLine(E, E.cameras[cameraName], genre, cameraMotion);
+    var realismPack = E.realism ? (detectProcess(E, opts.idea) || "generic") : null;
+    var physics = opts.model === "kling" ? null : physicsLine(E, realismPack);
+
     return {
       idea: opts.idea,
       track: track,
@@ -548,7 +646,8 @@
       dialogue_lines: dialogue,
       character: character,
       reference_scope: character ? C.reference_scope : null,
-      camera_motion: variant === "pov" ? C.camera_motion_pov : C.camera_motion,
+      camera_motion: cameraMotion,
+      camera_line: cameraLine,
       camera_imperfections: C.camera_imperfections,
       beats: beatList,
       beat_ranges: beatRanges(opts.duration).map(function (r) { return r[0] + "-" + r[1] + "s"; }),
@@ -566,7 +665,8 @@
       realism_block: realismBlock(E, opts.idea, {
         compact: opts.model === "kling", realism: opts.realism
       }),
-      realism_pack: E.realism ? (detectProcess(E, opts.idea) || "generic") : null
+      realism_pack: realismPack,
+      physics_line: physics
     };
   }
 
@@ -650,7 +750,10 @@
   }
 
   function realismLines(p) {
-    return p.realism_block ? [p.realism_block] : [];
+    var out = [];
+    if (p.realism_block) out.push(p.realism_block);
+    if (p.physics_line) out.push(p.physics_line);
+    return out;
   }
 
   function lightLine(p) {
@@ -689,7 +792,7 @@
       "Atmosphere & quality: " + p.camera_anchor + ". " + p.grade,
       "Colour palette: " + p.colour_palette + ".",
       "Style reference: " + p.style_reference + ".",
-      "Camera rules: " + p.camera_motion + ". Camera imperfections kept in, not polished out: " + p.camera_imperfections + ".",
+      "Camera rules: " + p.camera_motion + (p.camera_line ? ". " + p.camera_line : "") + ". Camera imperfections kept in, not polished out: " + p.camera_imperfections + ".",
       "Storyboard:"
     ]).concat(p.beats.map(function (b) { return "  " + b; })).concat([
       p.audio_line,
@@ -718,7 +821,7 @@
       "Atmosphere & quality: " + p.camera_anchor + ". " + p.grade,
       "Colour palette: " + p.colour_palette + ".",
       "Style reference: " + p.style_reference + ".",
-      "Camera rules: " + p.camera_motion + ". Camera imperfections kept in, not polished out: " + p.camera_imperfections + ".",
+      "Camera rules: " + p.camera_motion + (p.camera_line ? ". " + p.camera_line : "") + ". Camera imperfections kept in, not polished out: " + p.camera_imperfections + ".",
       "Shot " + (i + 1) + " (" + p.beat_ranges[i] + "): " + beatBody,
       p.audio_line,
       "Subtitles & language: no burned-in subtitles, no on-screen text; spoken lines, if any, in the scene’s natural language.",
@@ -2411,6 +2514,11 @@
     realismScore: realismScore,
     realismBlock: realismBlock,
     detectProcess: detectProcess,
+    cameraSpecText: cameraSpecText,
+    cameraSpecLine: cameraSpecLine,
+    moveDeclaration: moveDeclaration,
+    focalFromAnchor: focalFromAnchor,
+    physicsLine: physicsLine,
     narrativeCheck: narrativeCheck,
     buildNarrative: buildNarrative,
     narrativePromptLine: narrativePromptLine,

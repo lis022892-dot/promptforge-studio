@@ -34,6 +34,8 @@
       shelfWatch: "Watch the film ↓",
       shelfVerdict: "Evidence",
       shelfTemplates: "templates",
+      shelfTechTitle: "Technique cards · machine-checkable shot recipes",
+      shelfEasingsTitle: "Easings · named curves from the engine",
       shelfIdeaLab: "Probe idea",
       shelfShot: "Shot",
       shelfFill: "fill",
@@ -264,6 +266,8 @@
       shelfWatch: "看成片 ↓",
       shelfVerdict: "证据",
       shelfTemplates: "个模板",
+      shelfTechTitle: "技法卡 · 可机检的镜头配方",
+      shelfEasingsTitle: "缓动 · 引擎具名曲线",
       shelfIdeaLab: "探针选题",
       shelfShot: "拍",
       shelfFill: "待填",
@@ -861,6 +865,37 @@
         table.summary.shots + " shots · " + table.summary.fallbacks + " fallback · " +
         shelf.template_total + " " + esc(t("shelfTemplates")) + "</p>" +
       "<div class=\"shelftablewrap\"><table class=\"shelftable\">" + rows + "</table></div>";
+    // Technique cards (v2.5): machine-checkable shot recipes from
+    // PF_ENGINE.techniques (package data, generated — card bodies
+    // stay in the package's English like case verdicts).
+    var techEl = $("shelfTechniques");
+    var techs = (window.PF_ENGINE && window.PF_ENGINE.techniques) || [];
+    if (techEl) {
+      techEl.innerHTML = techs.map(function (tc) {
+        var summary = tc.beats ? tc.beats[0].rule
+          : (tc.method || (tc.rules && tc.rules[0]) || "");
+        var genres = (tc.genres || []).map(function (gn) {
+          return "<span class=\"scchip\">" + esc(gn) + "</span>";
+        }).join("");
+        return "<article class=\"shelfcard\"><h4>" + esc(tc.name) + "</h4>" +
+          "<code>" + esc(tc.id) + "</code>" +
+          "<p>" + esc(summary) + "</p>" +
+          "<div class=\"scchips\">" + genres + "</div></article>";
+      }).join("");
+      makeExpandable(techEl, 3);
+    }
+
+    // Named easings (v2.5): every curve the engine can stamp,
+    // straight from motion_design.easings.
+    var easeEl = $("shelfEasings");
+    if (easeEl) {
+      var easings = (window.PF_ENGINE.motion_design &&
+        window.PF_ENGINE.motion_design.easings) || {};
+      easeEl.innerHTML = Object.keys(easings).map(function (name) {
+        return "<span class=\"scchip\"><code>" + esc(name) + "</code></span>";
+      }).join("");
+    }
+
     makeExpandable(casesEl, 3);
     makeExpandable(looksEl, 4);
   }

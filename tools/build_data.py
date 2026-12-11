@@ -33,7 +33,7 @@ PROMPTFORGE_REPO = PROMPTFORGE_SRC.parent
 sys.path.insert(0, str(PROMPTFORGE_SRC))
 
 import promptforge  # noqa: E402
-from promptforge import casebook, cinematic, core, dialects, motion, narrative, realism, shotcard  # noqa: E402
+from promptforge import cameramoves, casebook, cinematic, core, dialects, motion, narrative, realism, shotcard, techniques  # noqa: E402
 
 # ---------------------------------------------------------------------------
 # Site-owned track layer: 12 user-facing tracks over the 32 genres
@@ -651,6 +651,25 @@ def build() -> dict:
         "probe_shot_spec": probe_board["shots"][0]["motion_design"],
         "probe_prompt_sentence": motion.motion_prompt_text(
             probe_board["shots"][0]["motion_design"]),
+        # v2.5 motion vocabulary: stagger orchestration, inertia
+        # fling generator and the duration+bounce spring form, with
+        # probe outputs pinning JS/Python parity.
+        "stagger": {
+            "from": list(motion.STAGGER_FROM),
+            "when": list(motion.STAGGER_WHEN),
+            "budgets_ms": motion.STAGGER_BUDGETS_MS,
+            "probe": motion.stagger_spec(80, 5, "center"),
+        },
+        "inertia": {
+            **motion.INERTIA,
+            "probe": motion.inertia_spec(120),
+        },
+        "spring_bounce": {
+            "range": [-1, 1],
+            "zeta_map": {"%g" % b: motion.bounce_to_zeta(b)
+                         for b in (-0.5, 0.0, 0.3, 0.8)},
+            "probe": motion.duration_spring(0.6, 0.3),
+        },
     }
 
     shelf = {
@@ -719,7 +738,51 @@ def build() -> dict:
             "real_score": realism.realism_score(_real_probe,
                                                 "makeup transformation"),
         },
+        # v2.5 physics vocabulary: quantified gravity / restitution
+        # / friction / damping bands plus the package's own default
+        # spec and prompt sentence, so the site's physics line is
+        # package wording, never retyped.
+        "physics": {
+            "gravity_ms2": realism._PHYSICS["gravity_ms2"],
+            "gravity_scale": realism._PHYSICS["gravity_scale"],
+            "restitution_bands": realism.RESTITUTION_BANDS,
+            "friction_bands": realism.FRICTION_BANDS,
+            "damping_feel": realism.DAMPING_FEEL,
+            "body_types": realism._PHYSICS["body_types"],
+            "note": realism._PHYSICS["note"],
+            "default_spec": realism.physics_spec(),
+            "default_text": realism.physics_prompt_text(
+                realism.physics_spec()),
+        },
     }
+
+    # Parametric camera table (v2.5): focal<->FOV bands from the
+    # package's filmGauge model, plus probe spec texts and the
+    # per-anchor camera lines the package itself generates, so the
+    # site's lens-spec sentence can be parity-checked.
+    focal_table = {
+        "film_gauge": cameramoves._FOCAL_DATA["film_gauge"],
+        "sensor_mm": {"width": 36, "height": 24},
+        "damping_factor_default": cameramoves.DAMPING_FACTOR_DEFAULT,
+        "bands": cameramoves.FOCAL_BANDS,
+        "note": cameramoves._FOCAL_DATA["note"],
+        "probe": {
+            "dolly_text": cameramoves.camera_spec_text(
+                cameramoves.build_camera_spec(
+                    focal_mm=35, dolly={"from_m": 3.0, "to_m": 1.8})),
+            "zoom_text": cameramoves.camera_spec_text(
+                cameramoves.build_camera_spec(
+                    focal_mm=50, zoom={"from_x": 1.0, "to_x": 1.6})),
+            "anchor_lines": {
+                name: cinematic._parts(
+                    "sample idea", "healing", 10, "16:9", name,
+                    None)["camera_line"]
+                for name in cinematic.CAMERAS
+            },
+        },
+    }
+    cameras_payload = dict(cinematic.CAMERAS)
+    cameras_payload["focal_table"] = focal_table
 
     return {
         "source": {
@@ -731,7 +794,8 @@ def build() -> dict:
         "tracks": TRACKS,
         "genres": genres,
         "genre_order": list(cinematic.GENRE_PACKS.keys()),
-        "cameras": cinematic.CAMERAS,
+        "cameras": cameras_payload,
+        "techniques": techniques.list_techniques(),
         "dialects": dialect_data,
         "shotcard": {
             "defect_categories": shotcard.DEFECT_CATEGORIES,

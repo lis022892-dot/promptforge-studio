@@ -210,6 +210,12 @@
       q5: "Why not just ask an LLM to write my prompt?", a5: "An LLM draft is a good start and an unreliable finish: it forgets the audio rule, invents durations the model cannot accept, and scores itself generously. This engine applies the same production checklist every time, verifies its own output item by item, and flags model-limit violations instead of hiding them.",
       q6: "What is the storyboard .json?", a6: "The same plan in PromptForge's storyboard format: three shots with start/end states, snapshot ids, cut points, restrictions and per-shot narrative beats, plus the film's narrative spine. Feed it to the PromptForge CLI for QC checklists, narrative-check, subtitles and batch work.",
       footBuilt: "Built on the open-source",
+      ctaStart: "Start polishing — free", ctaGithub: "GitHub — star the engine", ctaPypi: "pip install promptforge-video",
+      footTag: "One line in, a shootable AI video prompt out — forged locally, scored honestly.",
+      footProject: "Project", footResources: "Resources", footCommunity: "Community",
+      footShelf: "Output shelf", footFilms: "Made with PromptForge", footHow: "How it works", footFaq: "Questions",
+      footIssues: "Issues & ideas", footReleases: "Releases", footStudioRepo: "Studio source",
+      footLicense: "MIT license · fonts: Clash Display & Satoshi via Fontshare",
       before: "Your raw line scored {n} / {max} — every missing item below is now in the prompt.",
       beforeFull: "Your raw line already scores {n} / {max}.",
       restore: "restore",
@@ -434,6 +440,12 @@
       q5: "为什么不直接让大模型帮我写？", a5: "大模型起草快、收尾不可靠：会忘音频规则、编模型不支持的时长、给自己打分还宽松。这个引擎每次都执行同一套生产清单、逐项自检产出、把模型限制违规摆到台面上，而不是藏起来。",
       q6: "分镜 .json 是什么？", a6: "同一份计划的 PromptForge 分镜格式：三个镜头，带首尾状态、快照编号、切点、限制清单和逐镜叙事节拍，外加全片的故事脊柱。可以喂给 PromptForge CLI 做质检清单、叙事检查、字幕和批量处理。",
       footBuilt: "基于开源项目",
+      ctaStart: "开始润色——免费", ctaGithub: "GitHub——给引擎点星", ctaPypi: "pip install promptforge-video",
+      footTag: "一句话进，可拍的 AI 视频提示词出——本地锻造，诚实打分。",
+      footProject: "项目", footResources: "资源", footCommunity: "社区",
+      footShelf: "产出货架", footFilms: "用 PromptForge 拍的片", footHow: "工作原理", footFaq: "常见问题",
+      footIssues: "反馈与想法", footReleases: "版本发布", footStudioRepo: "Studio 源码",
+      footLicense: "MIT 许可 · 字体：Clash Display 与 Satoshi（Fontshare）",
       before: "你的原稿 {n} / {max}——下面缺的每一项，现在都补进提示词了。",
       beforeFull: "你的原稿已经 {n} / {max}。",
       restore: "恢复",
@@ -1722,7 +1734,12 @@
   }
 
   function copyText(text, doneEl) {
-    function done() { if (doneEl) doneEl.textContent = t("copied"); }
+    function done() {
+      if (doneEl) {
+        doneEl.textContent = t("copied");
+        doneEl.classList.remove("pop"); void doneEl.offsetWidth; doneEl.classList.add("pop");
+      }
+    }
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(done, function () { fallback(); });
     } else fallback();

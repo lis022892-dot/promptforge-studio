@@ -13,6 +13,10 @@
 <meta property="og:image" content="https://lis022892-dot.github.io/promptforge-studio/assets/og-card.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23e8823a'/%3E%3Cpath d='M9 21.5 20.5 10l2.5 2.5L11.5 24H9v-2.5zM17 6l9 9-2.6 2.6-9-9z' fill='%23241a0e'/%3E%3C/svg%3E">
+<!-- Fonts: Clash Display + Satoshi via Fontshare (Indian Type Foundry), free for commercial use under ITF Free Font License / SIL OFL. Latin only; CJK falls back to system stacks in style.css. -->
+<link rel="preconnect" href="https://api.fontshare.com">
+<link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
+<link href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&f[]=satoshi@400,500,700,900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("pf-theme")||"vivid"}catch(e){document.documentElement.dataset.theme="vivid"}</script>
 </head>
@@ -33,6 +37,11 @@
   <p class="kicker" data-i18n="kicker">One job, done properly: prompt polishing</p>
   <h1 data-i18n="h1">Turn one line into a shootable AI video prompt</h1>
   <p class="sub" data-i18n="sub">Pick a track, write a rough direction, and the engine rebuilds it as a five-stage production prompt — named lights before imperfections, a snapshot chain across beats, 33–50% action cut points, and guardrails — then scores it against an 18-point checklist, runs the narrative gate (Gate N) over its story spine, and checks it against your target model's documented limits.</p>
+  <div class="ctarow">
+    <a class="cta cta-primary" href="#toolstart"><span data-i18n="ctaStart">Start polishing — free</span><span class="cta-arrow" aria-hidden="true">→</span></a>
+    <a class="cta cta-ghost" href="https://github.com/lis022892-dot/promptforge-ai" target="_blank" rel="noopener"><span data-i18n="ctaGithub">GitHub — star the engine</span></a>
+    <a class="cta cta-ghost" href="https://pypi.org/project/promptforge-video/" target="_blank" rel="noopener"><span data-i18n="ctaPypi">pip install promptforge-video</span></a>
+  </div>
   <div class="proof">
     <div><b>18/18</b><span data-i18n="proof1">checklist score, verified by tests</span></div>
     <div><b>4 models</b><span data-i18n="proof2">Seedance · Kling · Veo · Sora dialects</span></div>
@@ -69,7 +78,7 @@
     </details>
   </section>
 
-  <p class="step" data-i18n="step1">1 · Pick a track</p>
+  <p class="step" id="toolstart" data-i18n="step1">1 · Pick a track</p>
   <div class="tracks" id="tracks"></div>
 
   <p class="step"><span data-i18n="step2">2 · Fine-tune</span> <span class="opt" data-i18n="step2opt">(genre pack, model, format)</span></p>
@@ -305,13 +314,36 @@
     <details><summary data-i18n="q6">What is the storyboard .json?</summary><p data-i18n="a6">The same plan in PromptForge's storyboard format: three shots with start/end states, snapshot ids, cut points, restrictions and per-shot narrative beats, plus the film's narrative spine. Feed it to the PromptForge CLI for QC checklists, narrative-check, subtitles and batch work.</p></details>
   </section>
 
-  <footer>
-    <div><span data-i18n="footBuilt">Built on the open-source</span> <a href="https://github.com/lis022892-dot/promptforge-ai">PromptForge AI</a> · <span id="footVer"></span> · MIT</div>
-    <nav>
-      <a href="https://github.com/lis022892-dot/promptforge-ai">GitHub</a>
-      <a href="https://pypi.org/project/promptforge-video/">PyPI: promptforge-video</a>
-      <a href="https://github.com/lis022892-dot/promptforge-ai/blob/main/docs/MCP.md">MCP server</a>
+  <footer class="sitefoot">
+    <div class="footbrand">
+      <div class="footmark"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="#241a0e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4.5 19.5 9.5"/><path d="M12 7l5 5"/><path d="M13.5 5.5 18.5 10.5 8 21H4v-4L13.5 5.5z" fill="#241a0e" stroke="none"/></svg></span><span class="footword">PromptForge <em>Studio</em></span></div>
+      <p class="foottag" data-i18n="footTag">One line in, a shootable AI video prompt out — forged locally, scored honestly.</p>
+    </div>
+    <nav class="footcols" aria-label="Footer">
+      <div class="footcol">
+        <h4 data-i18n="footProject">Project</h4>
+        <a href="https://github.com/lis022892-dot/promptforge-ai" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://pypi.org/project/promptforge-video/" target="_blank" rel="noopener">PyPI</a>
+        <a href="https://github.com/lis022892-dot/promptforge-ai/blob/main/docs/MCP.md" target="_blank" rel="noopener">MCP server</a>
+      </div>
+      <div class="footcol">
+        <h4 data-i18n="footResources">Resources</h4>
+        <a href="#shelf" data-i18n="footShelf">Output shelf</a>
+        <a href="#showcase" data-i18n="footFilms">Made with PromptForge</a>
+        <a href="#how" data-i18n="footHow">How it works</a>
+        <a href="#faq" data-i18n="footFaq">Questions</a>
+      </div>
+      <div class="footcol">
+        <h4 data-i18n="footCommunity">Community</h4>
+        <a href="https://github.com/lis022892-dot/promptforge-ai/issues" target="_blank" rel="noopener" data-i18n="footIssues">Issues & ideas</a>
+        <a href="https://github.com/lis022892-dot/promptforge-ai/releases" target="_blank" rel="noopener" data-i18n="footReleases">Releases</a>
+        <a href="https://github.com/lis022892-dot/promptforge-studio" target="_blank" rel="noopener" data-i18n="footStudioRepo">Studio source</a>
+      </div>
     </nav>
+    <div class="footmeta">
+      <span><span data-i18n="footBuilt">Built on the open-source</span> <a href="https://github.com/lis022892-dot/promptforge-ai">PromptForge AI</a> · <span id="footVer"></span></span>
+      <span data-i18n="footLicense">MIT license · fonts: Clash Display & Satoshi via Fontshare</span>
+    </div>
   </footer>
 </div>
 

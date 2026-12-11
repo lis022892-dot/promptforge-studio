@@ -468,3 +468,62 @@ select:focus,input[type=password]:focus{outline:none;border-color:var(--ember);b
   background:linear-gradient(to right, oklch(0.78 0.17 55 / .5), oklch(0.66 0.21 18 / .18), transparent);
 }
 :root[data-theme="vivid"] ::selection{background:oklch(0.7 0.2 30 / .5)}
+
+/* ---- design polish pass (2026-12-11, after studying Hallmark +
+   Jakub Krehel's interface skills): craft floor for both themes ---- */
+html,body{overflow-x:clip}
+a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible,
+.chip:focus-visible,.track:focus-visible,.stage:focus-visible{
+  outline:2px solid var(--ember);outline-offset:2px}
+.shelfimg,.sccard video,.sccard img,.samplesbox img,.samplesbox video{
+  outline:1px solid oklch(1 0 0 / .1);outline-offset:-1px}
+.btn:active,.chip:active,.themebtn:active,.go:active,.track:active,.langbtn:active{
+  transform:scale(.96);transition:transform .15s cubic-bezier(.2,0,0,1)}
+.sub,.shelfcard p,.proof span{text-wrap:pretty}
+.kicker{letter-spacing:.05em}
+@media (hover:none){
+  .langbtn:hover,.track:hover,.chip:hover,.go:hover,.btn:hover,.stage:hover,
+  .scjump:hover{transform:none}
+}
+/* vivid refinements: warmer plum depth (less blue-violet), layered
+   shadows, concentric image radius, ember-led headline */
+:root[data-theme="vivid"]{
+  --bg:oklch(0.115 0.026 298);
+  --bg-2:oklch(0.15 0.028 296);
+  --panel:oklch(0.185 0.026 294 / .72);
+  --panel-2:oklch(0.215 0.028 292 / .78);
+  --panel-3:oklch(0.26 0.03 290 / .85);
+  --steel:oklch(0.78 0.1 255);
+}
+:root[data-theme="vivid"] body{
+  background:
+    radial-gradient(1100px 620px at 12% -8%, oklch(0.56 0.2 32 / .24), transparent 62%),
+    radial-gradient(950px 560px at 88% -4%, oklch(0.46 0.15 315 / .2), transparent 60%),
+    radial-gradient(800px 700px at 50% 115%, oklch(0.44 0.13 350 / .13), transparent 65%),
+    var(--bg);
+}
+:root[data-theme="vivid"] h1{
+  background:linear-gradient(105deg, var(--ink) 22%, oklch(0.86 0.13 62) 58%, oklch(0.74 0.2 22) 88%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+:root[data-theme="vivid"] .proof div,
+:root[data-theme="vivid"] .card,
+:root[data-theme="vivid"] .shelfcard,
+:root[data-theme="vivid"] .sccard,
+:root[data-theme="vivid"] .shelfmatch{
+  box-shadow:0 1px 2px oklch(0 0 0 / .3), 0 12px 32px oklch(0 0 0 / .34), 0 1px 0 oklch(1 0 0 / .07) inset;
+}
+:root[data-theme="vivid"] .shelfimg,
+:root[data-theme="vivid"] .sccard video{
+  border-radius:calc(var(--r-l) - var(--s4));
+}
+@media (hover:hover){
+  :root[data-theme="vivid"] .shelfcard:hover,
+  :root[data-theme="vivid"] .sccard:hover{
+    box-shadow:0 2px 4px oklch(0 0 0 / .3), 0 18px 44px oklch(0 0 0 / .42), 0 8px 30px oklch(0.7 0.2 35 / .2), 0 1px 0 oklch(1 0 0 / .09) inset;
+  }
+}
+@media (hover:none){
+  :root[data-theme="vivid"] .shelfcard:hover,
+  :root[data-theme="vivid"] .sccard:hover{transform:none}
+}

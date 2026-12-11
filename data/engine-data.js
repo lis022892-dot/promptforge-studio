@@ -3394,8 +3394,8 @@ window.PF_ENGINE = {
           "roughness": "0.032",
           "specs": "704x1248, 48fps, 10.0s"
         },
-        "placeholder": true,
-        "poster": null,
+        "placeholder": false,
+        "poster": "assets/showcase/milk-wave.jpg",
         "tags": [
           "slow-motion",
           "liquid",
@@ -3404,7 +3404,7 @@ window.PF_ENGINE = {
           "foley"
         ],
         "title": "牛奶浪慢动作广告镜头",
-        "video": null
+        "video": "assets/showcase/milk-wave.mp4"
       },
       {
         "evidence_verdict": "ready (pass 8, fail 0, unchecked 3); v2 Gate A PASS after the seam rework",
@@ -3419,8 +3419,8 @@ window.PF_ENGINE = {
           "specs": "720x1280, 48fps, 15.0s",
           "v1_seam_frame_diff_ratio": "8.0"
         },
-        "placeholder": true,
-        "poster": null,
+        "placeholder": false,
+        "poster": "assets/showcase/watersleeve.jpg",
         "tags": [
           "beat-sync",
           "water-sleeves",
@@ -3428,7 +3428,7 @@ window.PF_ENGINE = {
           "single-source-audio"
         ],
         "title": "中国古典舞水袖（节拍同步）",
-        "video": null
+        "video": "assets/showcase/watersleeve.mp4"
       },
       {
         "evidence_verdict": "ready (pass 8, fail 0, unchecked 3); segment 2 took three draws, ending on a near-empty frame with an arm remnant at the right edge in the last ~0.7s",
@@ -3465,8 +3465,8 @@ window.PF_ENGINE = {
           "segment2_draws": "3",
           "specs": "15s vertical, 24fps"
         },
-        "placeholder": true,
-        "poster": null,
+        "placeholder": false,
+        "poster": "assets/showcase/tibetan-pov.jpg",
         "tags": [
           "pov",
           "first-person",
@@ -3475,7 +3475,7 @@ window.PF_ENGINE = {
           "continuous-drift"
         ],
         "title": "西藏日照金山 POV",
-        "video": null
+        "video": "assets/showcase/tibetan-pov.mp4"
       },
       {
         "evidence_verdict": "ready, pending user final check; both dialogue lines Whisper-verbatim (0.85-2.95s and 6.53-8.01s), Gate A PASS",
@@ -3491,8 +3491,8 @@ window.PF_ENGINE = {
           "seam_frame_match_diff": "1.81",
           "specs": "1248x704, 24fps, 11.208s"
         },
-        "placeholder": true,
-        "poster": null,
+        "placeholder": false,
+        "poster": "assets/showcase/cafe-morning.jpg",
         "tags": [
           "dialogue",
           "native-sync-speech",
@@ -3500,7 +3500,7 @@ window.PF_ENGINE = {
           "two-shot"
         ],
         "title": "咖啡厅晨光对白短片",
-        "video": null
+        "video": "assets/showcase/cafe-morning.mp4"
       },
       {
         "evidence_verdict": "ready; both seams within 2 frames after re-trim, Gate A PASS, dialogue Whisper-verbatim, prop and eyeline audits passed",

@@ -368,3 +368,103 @@ select:focus,input[type=password]:focus{outline:none;border-color:var(--ember);b
   select,input[type=password]{min-height:48px}
   .checkrow{min-height:44px}
 }
+
+/* ---- theme switch: 简洁版 (simple, the original) / 新版 (vivid) ---- */
+.topbtns{display:flex;align-items:center;gap:10px}
+.themeseg{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:3px}
+.themebtn{background:transparent;border:0;color:var(--ink-3);border-radius:999px;padding:5px 13px;cursor:pointer;font-size:12.5px;font-family:var(--sans);transition:color .18s var(--ease),background .18s var(--ease)}
+.themebtn:hover{color:var(--ink)}
+.themebtn.on{color:var(--ember-ink);background:linear-gradient(140deg,var(--ember),var(--ember-2));font-weight:700;box-shadow:0 3px 10px var(--glow)}
+
+/* 新版 vivid: forge fire turned up — violet-ink depth, ember→rose
+   gradients, glass panels, glow on interaction. Same tokens, louder. */
+:root[data-theme="vivid"]{
+  --bg:oklch(0.115 0.03 285);
+  --bg-2:oklch(0.15 0.032 282);
+  --panel:oklch(0.185 0.03 280 / .72);
+  --panel-2:oklch(0.215 0.032 278 / .78);
+  --panel-3:oklch(0.26 0.034 276 / .85);
+  --ink:oklch(0.96 0.01 285);
+  --ink-2:oklch(0.84 0.018 282);
+  --ink-3:oklch(0.72 0.02 280);
+  --ember:oklch(0.78 0.17 55);
+  --ember-2:oklch(0.66 0.21 18);
+  --ember-ink:oklch(0.18 0.05 40);
+  --steel:oklch(0.78 0.14 265);
+  --line:oklch(1 0 0 / 0.12);
+  --line-2:oklch(1 0 0 / 0.22);
+  --glow:oklch(0.7 0.2 35 / 0.45);
+  --r-s:12px; --r-m:16px; --r-l:22px;
+}
+:root[data-theme="vivid"] body{
+  background:
+    radial-gradient(1100px 620px at 12% -8%, oklch(0.55 0.19 30 / .22), transparent 62%),
+    radial-gradient(950px 560px at 88% -4%, oklch(0.5 0.17 285 / .26), transparent 60%),
+    radial-gradient(800px 700px at 50% 115%, oklch(0.45 0.14 340 / .14), transparent 65%),
+    var(--bg);
+  background-attachment:fixed;
+}
+:root[data-theme="vivid"] .bgfx::before{
+  background:
+    radial-gradient(640px 340px at 16% 0%, oklch(0.72 0.19 40 / .30), transparent 70%),
+    radial-gradient(820px 420px at 84% -6%, oklch(0.62 0.18 285 / .30), transparent 70%),
+    radial-gradient(520px 300px at 55% 12%, oklch(0.66 0.16 345 / .16), transparent 70%);
+  filter:blur(10px);
+  animation:vividDrift 18s var(--ease) infinite alternate;
+}
+@keyframes vividDrift{from{transform:translate3d(-1.5%,0,0) scale(1)}to{transform:translate3d(1.5%,1.2%,0) scale(1.05)}}
+@media (prefers-reduced-motion:reduce){:root[data-theme="vivid"] .bgfx::before{animation:none}}
+:root[data-theme="vivid"] .top{
+  background:linear-gradient(to bottom, oklch(0.115 0.03 285 / .85), oklch(0.115 0.03 285 / .45) 70%, transparent);
+}
+:root[data-theme="vivid"] h1{
+  background:linear-gradient(105deg, var(--ink) 20%, oklch(0.85 0.14 60) 55%, oklch(0.74 0.2 20) 82%, oklch(0.78 0.15 300));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+:root[data-theme="vivid"] .brand .mark{
+  background:linear-gradient(140deg, oklch(0.8 0.17 60), oklch(0.64 0.22 15));
+  box-shadow:0 6px 22px var(--glow), 0 0 0 1px oklch(1 0 0 / .12) inset;
+}
+:root[data-theme="vivid"] .kicker{
+  border-color:oklch(0.78 0.17 55 / .5);
+  background:linear-gradient(120deg, oklch(0.78 0.17 55 / .16), oklch(0.66 0.21 18 / .12));
+  box-shadow:0 4px 18px oklch(0.7 0.2 35 / .18);
+}
+:root[data-theme="vivid"] .proof div,
+:root[data-theme="vivid"] .card,
+:root[data-theme="vivid"] .shelfcard,
+:root[data-theme="vivid"] .sccard,
+:root[data-theme="vivid"] .shelfmatch{
+  background:linear-gradient(165deg, oklch(0.24 0.035 280 / .82), oklch(0.17 0.03 282 / .78));
+  border:1px solid oklch(1 0 0 / .13);
+  box-shadow:0 10px 34px oklch(0 0 0 / .38), 0 1px 0 oklch(1 0 0 / .07) inset;
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+}
+:root[data-theme="vivid"] .shelfcard,
+:root[data-theme="vivid"] .sccard{
+  transition:transform .25s var(--ease), border-color .25s var(--ease), box-shadow .25s var(--ease);
+}
+:root[data-theme="vivid"] .shelfcard:hover,
+:root[data-theme="vivid"] .sccard:hover{
+  transform:translateY(-4px);
+  border-color:oklch(0.78 0.17 55 / .55);
+  box-shadow:0 18px 44px oklch(0 0 0 / .45), 0 8px 30px oklch(0.7 0.2 35 / .22), 0 1px 0 oklch(1 0 0 / .09) inset;
+}
+:root[data-theme="vivid"] .shelfimg,
+:root[data-theme="vivid"] .sccard video{
+  border-color:oklch(1 0 0 / .16);
+  box-shadow:0 8px 24px oklch(0 0 0 / .4);
+}
+:root[data-theme="vivid"] .chip.on,
+:root[data-theme="vivid"] .btn.primary{
+  background:linear-gradient(135deg, oklch(0.8 0.17 60), oklch(0.64 0.22 15));
+  box-shadow:0 6px 20px var(--glow);
+}
+:root[data-theme="vivid"] .scchip{
+  background:linear-gradient(140deg, oklch(0.26 0.04 280 / .9), oklch(0.2 0.035 282 / .9));
+  border-color:oklch(1 0 0 / .14);
+}
+:root[data-theme="vivid"] .step::after{
+  background:linear-gradient(to right, oklch(0.78 0.17 55 / .5), oklch(0.66 0.21 18 / .18), transparent);
+}
+:root[data-theme="vivid"] ::selection{background:oklch(0.7 0.2 30 / .5)}

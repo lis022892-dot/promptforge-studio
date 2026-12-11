@@ -559,6 +559,10 @@ def build() -> dict:
     shelf_posters = {
         "tibetan-girl-documentary": "tibetan-girl",
         "mug-table-continuity": "mug-table",
+        "milk-wave-slow-motion": "milk-wave",
+        "chinese-dance-watersleeve": "watersleeve",
+        "tibetan-pov-golden-mountain": "tibetan-pov",
+        "cafe-morning-dialogue": "cafe-morning",
     }
     shelf_cases = []
     for summary in casebook.list_cases():

@@ -907,9 +907,10 @@ async function genTests() {
   ok(shelf && shelf.cases.length === 6, "shelf carries 6 production cases");
   ok(shelf.cases.every(c => c.evidence_verdict && Object.keys(c.metrics).length > 0),
     "every shelf case carries measured evidence");
-  ok(shelf.cases.filter(c => c.poster).length === 2 &&
-     shelf.cases.filter(c => c.placeholder).length === 4,
-    "shelf posters only where the real film ships; rest labelled placeholders");
+  ok(shelf.cases.filter(c => c.poster).length === 6 &&
+     shelf.cases.filter(c => c.placeholder).length === 0 &&
+     shelf.cases.every(c => c.video),
+    "shelf posters only where the real film ships; all six films ship");
   ok(shelf.looks.length === 13 && shelf.looks.some(l => l.id === "ember-dark")
     && shelf.looks.some(l => l.id === "line-boil"),
     "shelf carries 13 looks incl. ember-dark and line-boil");

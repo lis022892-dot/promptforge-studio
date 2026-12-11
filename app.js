@@ -229,7 +229,9 @@
       examples: "Try:",
       variantStd: "Standard", variantPov: "POV", variantTalk: "Talking head",
       seconds: "s",
-      langBtn: "中文"
+      langBtn: "中文",
+      themeSimple: "Simple",
+      themeVivid: "Vivid"
     },
     zh: {
       kicker: "只专攻一件事：提示词润色",
@@ -451,7 +453,9 @@
       examples: "试试：",
       variantStd: "标准", variantPov: "POV 第一视角", variantTalk: "口播",
       seconds: "秒",
-      langBtn: "EN"
+      langBtn: "EN",
+      themeSimple: "简洁版",
+      themeVivid: "新版"
     }
   };
 
@@ -1741,6 +1745,15 @@
   }
 
   // ---- wiring ---------------------------------------------------------------
+  function setTheme(name) {
+    document.documentElement.dataset.theme = name;
+    try { localStorage.setItem("pf-theme", name); } catch (e) {}
+    $("themeSimple").classList.toggle("on", name === "simple");
+    $("themeVivid").classList.toggle("on", name === "vivid");
+  }
+  $("themeSimple").onclick = function () { setTheme("simple"); };
+  $("themeVivid").onclick = function () { setTheme("vivid"); };
+  setTheme(document.documentElement.dataset.theme === "simple" ? "simple" : "vivid");
   $("langBtn").onclick = function () {
     state.lang = state.lang === "zh" ? "en" : "zh";
     render(); writeHash();

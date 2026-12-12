@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PromptForge Studio — Turn one line into a shootable AI video prompt</title>
-<meta name="description" content="Free AI video prompt polisher: five-stage structure, snapshot continuity, 33–50% action cut points, prop state chains, a beat-synced dance track and per-model dialect checks for Seedance, Kling, Veo and Sora. Polishing runs in your browser with no API key; optional in-page generation uses your own fal.ai, Volcengine Ark, Alibaba Bailian or MiniMax key, stored only on your device.">
+<meta name="description" content="Free AI video and still-image prompt forge: five-stage video prompts with snapshot continuity, 33–50% action cut points, prop state chains and per-model dialect checks for Seedance, Kling, Veo and Sora — plus an image prompt workshop that renders one line into Midjourney, FLUX, SDXL, GPT Image and Seedream dialects. Polishing runs in your browser with no API key; optional in-page generation uses your own key, stored only on your device.">
 <link rel="canonical" href="https://lis022892-dot.github.io/promptforge-studio/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="PromptForge Studio — one line in, a shootable AI video prompt out">
@@ -18,6 +18,7 @@
 <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
 <link href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&f[]=satoshi@400,500,700,900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="image.css">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("pf-theme")||"vivid"}catch(e){document.documentElement.dataset.theme="vivid"}</script>
 </head>
 <body>
@@ -82,6 +83,12 @@
     </details>
   </section>
 
+  <div class="modebar" role="tablist" aria-label="Tool mode">
+    <button class="modebtn on" id="modeVideo" type="button" role="tab" aria-selected="true"><span data-img="modeVideo">Video prompts</span></button>
+    <button class="modebtn" id="modeImage" type="button" role="tab" aria-selected="false"><span data-img="modeImage">Image prompts</span></button>
+  </div>
+
+  <div id="videoTool">
   <p class="step" id="toolstart" data-i18n="step1">1 · Pick a track</p>
   <div class="tracks" id="tracks"></div>
 
@@ -288,6 +295,117 @@
       </div>
     </div>
   </div>
+  </div><!-- /videoTool -->
+
+  <section id="imageTool" class="hidden" aria-label="Image prompt workshop">
+    <p class="step" data-img="imgStep">Image prompt workshop — one line to a shootable still</p>
+    <p class="imgstep-sub" data-img="imgStepSub">The same forge discipline as the video engine, aimed at a single frame: named lights before imperfections, a real lens, material detail, then rendered in the dialect of the image model you actually use. Copy it straight into your generator.</p>
+    <div class="panel">
+      <div class="row" id="imgExamples" style="margin-bottom:12px"></div>
+      <label class="imglabel" for="imgIdea" data-img="imgIdeaLabel">Your idea — one line is enough</label>
+      <textarea id="imgIdea" data-img-ph="imgIdeaPh" placeholder="e.g. a girl in a cream cardigan by the sea at golden hour"></textarea>
+      <span class="imglabel" data-img="imgStyleLabel">Style preset</span>
+      <div class="imgchips" id="imgStyles"></div>
+      <span class="imglabel" data-img="imgLookLabel">Look — colour grade (from the engine shelf)</span>
+      <div class="imgchips" id="imgLooks"></div>
+      <span class="imglabel" data-img="imgLightLabel">Lighting</span>
+      <div class="imgchips" id="imgLights"></div>
+      <span class="imglabel" data-img="imgLensLabel">Lens</span>
+      <div class="imgchips" id="imgLenses"></div>
+      <span class="imglabel" data-img="imgAspectLabel">Aspect ratio</span>
+      <div class="imgchips" id="imgAspects"></div>
+      <div class="row" style="margin-top:20px">
+        <button class="go" id="imgBuild" type="button" data-img="imgBuild">Forge image prompts</button>
+        <span class="note imgstatus" id="imgStatus" style="margin-top:0"></span>
+      </div>
+    </div>
+
+    <div class="panel hidden" id="imgOutWrap" style="margin-top:var(--s4)">
+      <div class="imgchips" id="imgDialects" role="tablist" aria-label="Image model dialect"></div>
+      <p class="imgtip" id="imgDialectTip"></p>
+      <label class="imglabel" for="imgOut" data-img="imgOutLabel">Prompt — editable, copy-ready</label>
+      <textarea id="imgOut"></textarea>
+      <div id="imgNegWrap">
+        <label class="imglabel" for="imgNeg" data-img="imgNegLabel">Negative prompt</label>
+        <textarea id="imgNeg"></textarea>
+      </div>
+      <div class="row" style="margin-top:14px">
+        <button class="btn primary" id="imgCopy" type="button" data-img="imgCopy">Copy prompt</button>
+        <button class="btn" id="imgCopyNeg" type="button" data-img="imgCopyNeg">Copy negative</button>
+        <button class="btn" id="imgDl" type="button" data-img="imgDl">Download .txt</button>
+        <button class="btn" id="imgToVideo" type="button" data-img="imgToVideo">Use as video first frame</button>
+        <span class="note" id="imgCopiedNote" style="margin-top:0"></span>
+        <span class="note" id="imgEditedNote" style="margin-top:0"></span>
+      </div>
+    </div>
+
+    <div class="panel hidden" id="imgCheckCard" style="margin-top:var(--s4)">
+      <div class="imgcheckhead">
+        <h3 data-img="imgCheckTitle">Image checklist</h3>
+        <span class="imgcheckscore" id="imgCheckScore">–</span>
+      </div>
+      <p class="imgtip" data-img="imgCheckSub">Lightweight, deterministic — the still-frame cousin of the 18-point video checklist.</p>
+      <ul class="imgchecks" id="imgChecks"></ul>
+    </div>
+
+    <div class="panel hidden" id="imgPreviewCard" style="margin-top:var(--s4)">
+      <h3 style="margin-top:0" data-img="imgPreviewTitle">Preview render (optional)</h3>
+      <p class="imgtip" style="margin-top:0" data-img="imgPreviewSub">Render the generic-dialect prompt once to see if it lands. Images come from the free Pollinations service, generated in your browser — the free tier allows about 1 image per 45 seconds per IP and may queue; generated images are yours to use under Pollinations' terms.</p>
+      <div class="cols" style="margin-top:var(--s3)">
+        <div class="field">
+          <label for="imgModel" data-img="imgModelLabel">Preview model</label>
+          <select id="imgModel"><option value="sana">sana</option></select>
+        </div>
+        <div class="field">
+          <label data-img="imgSeedLabel">Seed</label>
+          <div class="imgseedrow">
+            <label class="note" style="margin-top:0"><input type="checkbox" id="imgSeedRandom" checked> <span data-img="imgSeedRandom">Random seed</span></label>
+            <input type="number" id="imgSeed" value="42" min="0" disabled>
+          </div>
+        </div>
+      </div>
+      <div class="row" style="margin-top:var(--s4)">
+        <button class="btn primary" id="imgGen" type="button">Render a preview</button>
+        <button class="btn hidden" id="imgRetry" type="button">Retry now</button>
+        <button class="btn hidden" id="imgCancel" type="button" data-img="imgCancel">Cancel</button>
+      </div>
+      <div class="imgprog hidden" id="imgProg"><i></i></div>
+      <div class="imgresult hidden" id="imgResult">
+        <figure><img id="imgOutImg" alt="Generated preview image"></figure>
+        <p class="imgmeta" id="imgMeta"></p>
+        <div class="row">
+          <button class="btn primary" id="imgDlImg" type="button" data-img="imgDlImg">Download image</button>
+          <button class="btn" id="imgCopyPrompt2" type="button" data-img="imgCopyPrompt">Copy prompt</button>
+          <button class="btn" id="imgToVideo2" type="button" data-img="imgToVideo">Use as video first frame</button>
+        </div>
+      </div>
+      <details class="imgkeybox">
+        <summary data-img="imgKeySummary">Have a Pollinations API key? (optional)</summary>
+        <p class="imgtip" data-img="imgKeyNote">Paste your own key to lift the free rate limit. It is stored only in this browser (localStorage) and sent only to Pollinations when you render. PromptForge has no server and never sees it.</p>
+        <div class="imgkeyrow">
+          <input type="password" id="imgKey" autocomplete="off" placeholder="Pollinations API key (kept on this device only)">
+          <button class="btn primary" id="imgKeySave" type="button" data-img="imgKeySave">Save key</button>
+          <button class="btn hidden" id="imgKeyClear" type="button" data-img="imgKeyClear">Remove</button>
+        </div>
+        <p class="note" id="imgKeyStatus"></p>
+        <p class="note"><a href="https://enter.pollinations.ai/?ref=image" target="_blank" rel="noopener" data-img="imgGetKey">Get a free key at enter.pollinations.ai →</a></p>
+      </details>
+      <h4 style="margin:var(--s5) 0 0" data-img="imgGallery">Preview gallery (this browser only)</h4>
+      <p class="note" id="imgGalleryEmpty" data-img="imgGalleryEmpty">No previews yet — renders stay in this browser, nothing is uploaded.</p>
+      <div class="imggal" id="imgGallery"></div>
+    </div>
+  </section>
+
+  <div class="imglight hidden" id="imgLight" role="dialog" aria-label="Preview image">
+    <div class="box">
+      <img id="imgLightImg" alt="Preview image, enlarged">
+      <div class="row">
+        <button class="btn primary" id="imgLightDl" type="button" data-img="imgDlImg">Download image</button>
+        <button class="btn" id="imgLightVideo" type="button" data-img="imgToVideo">Use as video first frame</button>
+        <button class="btn" id="imgLightClose" type="button" data-img="imgClose">Close</button>
+      </div>
+    </div>
+  </div>
 
   <section class="info reveal" id="showcase">
     <h2 data-i18n="scTitle">Made with PromptForge</h2>
@@ -316,6 +434,7 @@
     <details><summary data-i18n="q4">Can I use the output commercially?</summary><p data-i18n="a4">The prompts are yours. The generator you paste them into has its own terms — check those for commercial use of the resulting video.</p></details>
     <details><summary data-i18n="q5">Why not just ask an LLM to write my prompt?</summary><p data-i18n="a5">An LLM draft is a good start and an unreliable finish: it forgets the audio rule, invents durations the model cannot accept, and scores itself generously. This engine applies the same production checklist every time, verifies its own output item by item, and flags model-limit violations instead of hiding them.</p></details>
     <details><summary data-i18n="q6">What is the storyboard .json?</summary><p data-i18n="a6">The same plan in PromptForge's storyboard format: three shots with start/end states, snapshot ids, cut points, restrictions and per-shot narrative beats, plus the film's narrative spine. Feed it to the PromptForge CLI for QC checklists, narrative-check, subtitles and batch work.</p></details>
+    <details><summary>Can it write prompts for still images too?</summary><p>Yes — switch to the Image prompts tab above. One line becomes a structured still prompt (subject, composition, named lights, lens, material detail, grade) rendered in six dialects: generic, Midjourney, FLUX, SDXL, GPT Image and 即梦/Seedream, each with its own negative handling and a 10-point still-frame checklist. An optional preview render uses the free Pollinations service from your browser (about 1 image per 45 seconds per IP on the free tier; your own Pollinations key lifts the limit and never leaves your device except to Pollinations). Any image prompt can be sent to the video tab as a first-frame reference.</p></details>
   </section>
 
   <footer class="sitefoot">
@@ -355,5 +474,6 @@
 <script src="engine.js"></script>
 <script src="generate.js"></script>
 <script src="app.js"></script>
+<script src="image.js"></script>
 </body>
 </html>

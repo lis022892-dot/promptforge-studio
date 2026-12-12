@@ -184,3 +184,6 @@ textarea:focus{border-color:var(--ember);outline:none}
   .wrap{padding:var(--s4) var(--s3) var(--s7)}
   .lb-prev{left:6px}.lb-next{right:6px}
 }
+
+.loading,.loadfail{grid-column:1/-1;text-align:center;padding:48px 16px;color:var(--muted,#9a938a);font-size:15px}
+.loadfail button{margin-left:8px;padding:6px 14px;border-radius:8px;border:1px solid var(--ember,#e08a3c);background:transparent;color:var(--ember,#e08a3c);font-size:14px}

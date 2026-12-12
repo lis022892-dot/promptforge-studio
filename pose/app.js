@@ -80,36 +80,56 @@ const t = v.trim();
 if (t.startsWith("[")) { try { return JSON.parse(t.replace(/'/g, '"')); } catch (e) { /* fallthrough */ } }
 return t.split(/[、,/，\s]+/).filter(Boolean);
 }
+function expandUrl(v) { return typeof v === "string" && v && !v.startsWith("http") ? CDN_A + v : v; }
 function normalize(raw) {
-const poses = (raw.poses || []).map(p => ({
+const poses = (raw.poses || []).map(p => {
+const o = {
 id: p.id, system: p.system ?? p["体系"], poseNo: p.poseNo ?? p["姿势编号"],
 category: p.category ?? p["分类"], name: p.name ?? p["姿势名称"], angle: p.angle ?? p["角度"],
-thumb: p.thumb, full: p.full,
-depthThumb: p.depthThumb ?? p.depth_thumb, depthFull: p.depthFull ?? p.depth_full,
-search: p.search, sfw: toBool(p.sfw),
-}));
-const costumes = (raw.costumes || []).map(c => ({
+thumb: expandUrl(p.thumb), full: expandUrl(p.full),
+depthThumb: expandUrl(p.depthThumb ?? p.depth_thumb), depthFull: expandUrl(p.depthFull ?? p.depth_full),
+sfw: toBool(p.sfw),
+};
+o.search = p.search || [o.id, o.system, o.category, o.name, o.angle].join(" ");
+return o;
+});
+const costumes = (raw.costumes || []).map(c => {
+const o = {
 id: c.id, source: c.source ?? c["来源"], category: c.category ?? c["分类"],
 name: c.name ?? c["名称"], tags: toTags(c.tags ?? c["标签"]),
-enKeywords: c.enKeywords ?? c.en_keywords, thumb: c.thumb, full: c.full,
-search: c.search, sfw: toBool(c.sfw),
-}));
-const portraits = (raw.portraits || []).map(p => ({
+enKeywords: c.enKeywords ?? c.en_keywords, thumb: expandUrl(c.thumb), full: expandUrl(c.full),
+sfw: toBool(c.sfw),
+};
+o.search = c.search || [o.id, o.source, o.category, o.name, o.tags.join(" "), o.enKeywords].join(" ");
+return o;
+});
+const portraits = (raw.portraits || []).map(p => {
+const o = {
 id: p.id, zone: p.zone ?? p["分区"], hairLen: p.hairLen ?? p["发长"],
 hairStyle: p.hairStyle ?? p["发型"], title: p.title ?? p["标题"],
 featured: toBool(p.featured ?? p["精选"]), hot: toBool(p.hot ?? p["热门"]),
-thumb: p.thumb, full: p.full, search: p.search,
-}));
+thumb: expandUrl(p.thumb), full: expandUrl(p.full),
+};
+o.search = p.search || [o.id, o.zone, o.hairLen, o.hairStyle, o.title].join(" ");
+return o;
+});
 return { poses, costumes, portraits, meta: raw.meta };
 }
 async function loadData() {
-const [poses, costumes, portraits, meta] = await Promise.all([
-loadJSON("data/poses.json", []), loadJSON("data/costumes.json", []),
-loadJSON("data/portraits.json", []), loadJSON("data/meta.json", null),
+/* 渐进加载：先姿势库+元数据渲染首屏，服装/人像后台续载，避免手机上长时间空白 */
+const [poses, meta] = await Promise.all([
+loadJSON("data/poses.json", []), loadJSON("data/meta.json", null),
 ]);
-state.data = normalize({ poses, costumes, portraits, meta });
+state.data = normalize({ poses, costumes: [], portraits: [], meta });
 const attr = meta && (meta.attribution || meta["署名"]);
 if (typeof attr === "string") $("#attribution").textContent = attr;
+}
+async function loadRest() {
+const [costumes, portraits] = await Promise.all([
+loadJSON("data/costumes.json", []), loadJSON("data/portraits.json", []),
+]);
+const n = normalize({ poses: [], costumes, portraits, meta: null });
+state.data.costumes = n.costumes; state.data.portraits = n.portraits;
 }
 
 /* ---------- 筛选芯片 ---------- */
@@ -702,13 +722,18 @@ readHash();
 bindEvents();
 await loadData();
 $("#poseSearch").value = state.pose.q;
+refreshPoseFilters(); renderPoses(true);
+paintCompose();
+switchTab(state.tab);
+if (!state.data.poses.length) {
+$("#poseGrid").innerHTML = '<div class="loadfail">姿势数据没加载出来，网络可能不稳。<button onclick="location.reload()">点这里重试</button></div>';
+toast("数据加载失败，请检查网络后重试");
+}
+loadRest().then(() => {
 $("#costumeSearch").value = state.costume.q;
 $("#portraitSearch").value = state.portrait.q;
-refreshPoseFilters(); renderPoses(true);
 refreshCostumeFilters(); renderCostumes(true);
 refreshPortraitFilters(); renderPortraits(true);
 paintCompose();
-switchTab(state.tab);
-const total = state.data.poses.length + state.data.costumes.length + state.data.portraits.length;
-if (!total) toast("数据尚未就绪（data/*.json 为空），请稍后刷新");
+});
 })();

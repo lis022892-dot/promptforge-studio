@@ -799,6 +799,18 @@
       danceStyle: "ballet", tempo: "slow",
       chips_en: ["18.9s · 2 segments", "mid-gesture cut, pose continuous", "arabesque → beauty close-up", "−15.18 LUFS / TP −1.80"],
       chips_zh: ["18.9 秒 · 两段", "动作中途切点，姿态连续", "阿拉贝斯克 → 美颜特写", "−15.18 LUFS / TP −1.80"]
+    },
+    {
+      id: "pose-spring", vert: false,
+      video: "assets/showcase/pose-spring.mp4",
+      poster: "assets/showcase/pose-spring.jpg",
+      title_en: "Pose Desk Export — side-lying spring outfit, one take",
+      title_zh: "姿势台导出 — 侧卧握踝·春季穿搭，一镜到底",
+      idea: "a young woman with medium wolf-tail curls in a green knit cardigan and lace camisole lies on her side on a sofa, upper leg raised high holding her ankle, then turns her head to camera",
+      idea_zh: "中长狼尾卷发女生穿绿色针织开衫配蕾丝吊带，侧卧沙发上抬腿握踝，随后转头看向镜头",
+      trackId: "healing", genre: "healing", aspect: "16:9", duration: 10,
+      chips_en: ["10.000s · 1280×720", "pose + outfit + portrait from the pose desk", "head-turn physiological order", "skin tone held, no face drift"],
+      chips_zh: ["10.000 秒 · 1280×720", "姿势+服装+人像出自角色参考站合成台", "转头按生理顺序", "肤色稳定、不崩脸"]
     }
   ];
 

@@ -5007,11 +5007,919 @@
       "venice": "Sony VENICE night shadows: clean darks, natural colour at low light"
     }
   },
+  "shotspec": {
+    "default_bpm": 120.0,
+    "default_trajectory": "push_orbit",
+    "element_cues": {
+      "camera_roll": [
+        "roll",
+        "tilt",
+        "dutch",
+        "sideways",
+        "倾斜"
+      ],
+      "close_fabric": [
+        "jeans",
+        "denim",
+        "waistband",
+        "fabric",
+        "cloth",
+        "shirt",
+        "dress",
+        "sleeve",
+        "牛仔",
+        "裤",
+        "衣"
+      ],
+      "hands_closeup": [
+        "hand",
+        "finger",
+        "waistband",
+        "手"
+      ],
+      "mirror": [
+        "mirror",
+        "镜"
+      ],
+      "phone_selfie": [
+        "selfie",
+        "phone",
+        "自拍",
+        "手机"
+      ],
+      "text_surface": [
+        "text",
+        "sign",
+        "label",
+        "book",
+        "screen",
+        "poster",
+        "字",
+        "牌"
+      ],
+      "water": [
+        "water",
+        "river",
+        "rain",
+        "pour",
+        "sea",
+        "wave",
+        "水",
+        "雨"
+      ],
+      "window_frame": [
+        "window",
+        "窗"
+      ]
+    },
+    "element_negatives": {
+      "camera_roll": "no auto-leveled horizon — the roll is intentional and the frame must not correct it; no black corners appear at the frame edges",
+      "close_fabric": "no texture drift on close fabric — weave, stitching and seams stay stable and legible at close range",
+      "hands_closeup": "no extra fingers — fingers rest on the surface and never sink into seams, cloth or skin",
+      "mirror": "the reflection must match the subject's motion exactly — no lag, no independent movement in the mirror",
+      "phone_selfie": "no phone body blocking the frame — at most a thin sliver of phone edge may show at the frame border",
+      "text_surface": "no garbled text — any visible writing stays legible and correctly spelled",
+      "water": "no reversed or uphill water flow — water obeys gravity in every frame",
+      "window_frame": "no bent or warped window frames — every frame line stays straight while the camera moves"
+    },
+    "element_order": [
+      "window_frame",
+      "camera_roll",
+      "close_fabric",
+      "mirror",
+      "phone_selfie",
+      "water",
+      "text_surface",
+      "hands_closeup"
+    ],
+    "generic_negatives": [
+      "extra fingers",
+      "deformed hands",
+      "face changing within the shot",
+      "flicker",
+      "watermark",
+      "text artifacts",
+      "low quality"
+    ],
+    "indoor_cues": [
+      "hotel room",
+      "bedroom",
+      "bathroom",
+      "living room",
+      "kitchen",
+      "apartment",
+      "indoor",
+      "interior",
+      "office",
+      "cafe",
+      "café",
+      "room",
+      "window selfie",
+      "室内",
+      "房间",
+      "酒店",
+      "卧室"
+    ],
+    "light_zones": {
+      "ambient": "ambient zone — even, stable light; the subject's brightness holds while the background shifts",
+      "crossing": "crossing between zones — brightness and colour temperature shift gradually with the camera's position, never in a jump",
+      "interior": "room interior — softer, more neutral light; skin cools a step compared with the window side",
+      "window_side": "window side — bright, slightly warm daylight; skin reads warm and luminous here"
+    },
+    "person_nouns": [
+      "woman",
+      "man",
+      "girl",
+      "boy",
+      "person",
+      "cat",
+      "dog",
+      "child",
+      "dancer",
+      "singer",
+      "chef",
+      "athlete",
+      "model",
+      "character"
+    ],
+    "probe": {
+      "bpm": 115,
+      "findings": [],
+      "idea": "young woman hotel room window selfie, black crop top and grey jeans, phone swings down to her hand on the waistband then arcs back to her face",
+      "seconds": 8,
+      "spec": {
+        "beat_map": {
+          "alignment": [
+            {
+              "beat_s": 1.043,
+              "boundary_moved": false,
+              "delta_s": 0.243,
+              "turn_s": 0.8
+            },
+            {
+              "beat_s": 2.087,
+              "boundary_moved": true,
+              "delta_s": 0.007,
+              "turn_s": 2.08
+            },
+            {
+              "beat_s": 3.652,
+              "boundary_moved": false,
+              "delta_s": -0.188,
+              "turn_s": 3.84
+            },
+            {
+              "beat_s": 5.217,
+              "boundary_moved": false,
+              "delta_s": -0.223,
+              "turn_s": 5.44
+            },
+            {
+              "beat_s": 6.783,
+              "boundary_moved": true,
+              "delta_s": -0.097,
+              "turn_s": 6.88
+            }
+          ],
+          "assumed": false,
+          "beats": [
+            0.0,
+            0.522,
+            1.043,
+            1.565,
+            2.087,
+            2.609,
+            3.13,
+            3.652,
+            4.174,
+            4.696,
+            5.217,
+            5.739,
+            6.261,
+            6.783,
+            7.304,
+            7.826
+          ],
+          "bpm": 115.0,
+          "interval_s": 0.5217
+        },
+        "elements": [
+          "window_frame",
+          "camera_roll",
+          "close_fabric",
+          "phone_selfie",
+          "hands_closeup"
+        ],
+        "idea": "young woman hotel room window selfie, black crop top and grey jeans, phone swings down to her hand on the waistband then arcs back to her face",
+        "indoor": true,
+        "intent": "One continuous handheld selfie whip-and-arc shot of young woman: the camera move itself is the event, readable from the first frame to the hard cut at the end.",
+        "light_sentence": "Light moves with the camera: window side → crossing between zones → room interior → crossing between zones → window side. Brightness and skin tone shift gradually across zones, never in a jump.",
+        "light_zones": [
+          {
+            "phase": "open-cropped",
+            "sentence": "window side — bright, slightly warm daylight; skin reads warm and luminous here",
+            "zone": "window_side"
+          },
+          {
+            "phase": "whip-down",
+            "sentence": "crossing between zones — brightness and colour temperature shift gradually with the camera's position, never in a jump",
+            "zone": "crossing"
+          },
+          {
+            "phase": "land-close",
+            "sentence": "room interior — softer, more neutral light; skin cools a step compared with the window side",
+            "zone": "interior"
+          },
+          {
+            "phase": "arc-out",
+            "sentence": "crossing between zones — brightness and colour temperature shift gradually with the camera's position, never in a jump",
+            "zone": "crossing"
+          },
+          {
+            "phase": "rise-find-face",
+            "sentence": "window side — bright, slightly warm daylight; skin reads warm and luminous here",
+            "zone": "window_side"
+          }
+        ],
+        "negatives": [
+          "no bent or warped window frames — every frame line stays straight while the camera moves",
+          "no auto-leveled horizon — the roll is intentional and the frame must not correct it; no black corners appear at the frame edges",
+          "no texture drift on close fabric — weave, stitching and seams stay stable and legible at close range",
+          "no phone body blocking the frame — at most a thin sliver of phone edge may show at the frame border",
+          "no extra fingers — fingers rest on the surface and never sink into seams, cloth or skin",
+          "extra fingers",
+          "deformed hands",
+          "face changing within the shot",
+          "flicker",
+          "watermark",
+          "text artifacts",
+          "low quality"
+        ],
+        "seconds": 8.0,
+        "segments": [
+          {
+            "blur": "strong motion blur on the opening frames",
+            "camera": "starts mid-motion, already swinging",
+            "content": "half of young woman's face cropped at the frame edge, hair still moving from the swing that opened the shot",
+            "end": 0.44,
+            "index": 1,
+            "light_zone": "window_side",
+            "parallax": "the near shoulder sweeps faster than the far window lines",
+            "perception": "the viewer first feels the sudden closeness, then recognises the face at the edge",
+            "phase": "open-cropped",
+            "pitch": "level",
+            "progression": "the move is just entering this phase",
+            "roll_deg": -21,
+            "start": 0.0,
+            "turn": false
+          },
+          {
+            "blur": "strong motion blur on the opening frames",
+            "camera": "starts mid-motion, already swinging",
+            "content": "half of young woman's face cropped at the frame edge, hair still moving from the swing that opened the shot",
+            "end": 0.89,
+            "index": 2,
+            "light_zone": "window_side",
+            "parallax": "the near shoulder sweeps faster than the far window lines",
+            "perception": "the viewer first feels the sudden closeness, then recognises the face at the edge",
+            "phase": "open-cropped",
+            "pitch": "level",
+            "progression": "the move completes this phase",
+            "roll_deg": -28,
+            "start": 0.44,
+            "turn": false
+          },
+          {
+            "blur": "heavy directional blur; shapes smear vertically",
+            "camera": "whips down past the torso and the free arm",
+            "content": "the frame dives past clothing and arm toward the waist, detail dissolving into blur",
+            "end": 1.33,
+            "index": 3,
+            "light_zone": "crossing",
+            "parallax": "the arm and clothing in the foreground streak past while the background lags",
+            "perception": "the viewer feels the drop before identifying what is passing",
+            "phase": "whip-down",
+            "pitch": "tilting down hard",
+            "progression": "the move is just entering this phase",
+            "roll_deg": -36,
+            "start": 0.89,
+            "turn": true
+          },
+          {
+            "blur": "heavy directional blur; shapes smear vertically",
+            "camera": "whips down past the torso and the free arm",
+            "content": "the frame dives past clothing and arm toward the waist, detail dissolving into blur",
+            "end": 1.78,
+            "index": 4,
+            "light_zone": "crossing",
+            "parallax": "the arm and clothing in the foreground streak past while the background lags",
+            "perception": "the viewer feels the drop before identifying what is passing",
+            "phase": "whip-down",
+            "pitch": "tilting down hard",
+            "progression": "the move is midway through this phase",
+            "roll_deg": -45,
+            "start": 1.33,
+            "turn": false
+          },
+          {
+            "blur": "heavy directional blur; shapes smear vertically",
+            "camera": "whips down past the torso and the free arm",
+            "content": "the frame dives past clothing and arm toward the waist, detail dissolving into blur",
+            "end": 2.09,
+            "index": 5,
+            "light_zone": "crossing",
+            "parallax": "the arm and clothing in the foreground streak past while the background lags",
+            "perception": "the viewer feels the drop before identifying what is passing",
+            "phase": "whip-down",
+            "pitch": "tilting down hard",
+            "progression": "the move completes this phase",
+            "roll_deg": -53,
+            "start": 1.78,
+            "turn": false
+          },
+          {
+            "blur": "blur clears as the hand settles; residual micro-shake remains",
+            "camera": "lands and steadies at close range",
+            "content": "extreme close-up: fabric texture, stitching and the hand coming to rest on the waistband, fingers spreading naturally",
+            "end": 2.67,
+            "index": 6,
+            "light_zone": "interior",
+            "parallax": "the near fabric fills the frame; the background is a soft, slower field",
+            "perception": "the viewer recognises the place from the seam, the stitching and the back of the hand",
+            "phase": "land-close",
+            "pitch": "looking along the body",
+            "progression": "the move is just entering this phase",
+            "roll_deg": -58,
+            "start": 2.09,
+            "turn": true
+          },
+          {
+            "blur": "blur clears as the hand settles; residual micro-shake remains",
+            "camera": "lands and steadies at close range",
+            "content": "extreme close-up: fabric texture, stitching and the hand coming to rest on the waistband, fingers spreading naturally",
+            "end": 3.11,
+            "index": 7,
+            "light_zone": "interior",
+            "parallax": "the near fabric fills the frame; the background is a soft, slower field",
+            "perception": "the viewer recognises the place from the seam, the stitching and the back of the hand",
+            "phase": "land-close",
+            "pitch": "looking along the body",
+            "progression": "the move is midway through this phase",
+            "roll_deg": -62,
+            "start": 2.67,
+            "turn": false
+          },
+          {
+            "blur": "blur clears as the hand settles; residual micro-shake remains",
+            "camera": "lands and steadies at close range",
+            "content": "extreme close-up: fabric texture, stitching and the hand coming to rest on the waistband, fingers spreading naturally",
+            "end": 3.56,
+            "index": 8,
+            "light_zone": "interior",
+            "parallax": "the near fabric fills the frame; the background is a soft, slower field",
+            "perception": "the viewer recognises the place from the seam, the stitching and the back of the hand",
+            "phase": "land-close",
+            "pitch": "looking along the body",
+            "progression": "the move completes this phase",
+            "roll_deg": -66,
+            "start": 3.11,
+            "turn": false
+          },
+          {
+            "blur": "blur clears as the hand settles; residual micro-shake remains",
+            "camera": "lands and steadies at close range",
+            "content": "extreme close-up: fabric texture, stitching and the hand coming to rest on the waistband, fingers spreading naturally",
+            "end": 4.0,
+            "index": 9,
+            "light_zone": "interior",
+            "parallax": "the near fabric fills the frame; the background is a soft, slower field",
+            "perception": "the viewer recognises the place from the seam, the stitching and the back of the hand",
+            "phase": "land-close",
+            "pitch": "looking along the body",
+            "progression": "the move completes this phase",
+            "roll_deg": -69,
+            "start": 3.56,
+            "turn": false
+          },
+          {
+            "blur": "light blur on the fastest part of the arc",
+            "camera": "arcs back out and around the side",
+            "content": "the waist fills the middle of the frame, near-horizontal, the room wheeling slowly behind",
+            "end": 4.44,
+            "index": 10,
+            "light_zone": "crossing",
+            "parallax": "the waist crosses the frame near-horizontal while the room rotates behind it",
+            "perception": "the viewer reads the body's line first, then the room reorients around it",
+            "phase": "arc-out",
+            "pitch": "rising along the body",
+            "progression": "the move is just entering this phase",
+            "roll_deg": -76,
+            "start": 4.0,
+            "turn": true
+          },
+          {
+            "blur": "light blur on the fastest part of the arc",
+            "camera": "arcs back out and around the side",
+            "content": "the waist fills the middle of the frame, near-horizontal, the room wheeling slowly behind",
+            "end": 4.89,
+            "index": 11,
+            "light_zone": "crossing",
+            "parallax": "the waist crosses the frame near-horizontal while the room rotates behind it",
+            "perception": "the viewer reads the body's line first, then the room reorients around it",
+            "phase": "arc-out",
+            "pitch": "rising along the body",
+            "progression": "the move is midway through this phase",
+            "roll_deg": -83,
+            "start": 4.44,
+            "turn": false
+          },
+          {
+            "blur": "light blur on the fastest part of the arc",
+            "camera": "arcs back out and around the side",
+            "content": "the waist fills the middle of the frame, near-horizontal, the room wheeling slowly behind",
+            "end": 5.33,
+            "index": 12,
+            "light_zone": "crossing",
+            "parallax": "the waist crosses the frame near-horizontal while the room rotates behind it",
+            "perception": "the viewer reads the body's line first, then the room reorients around it",
+            "phase": "arc-out",
+            "pitch": "rising along the body",
+            "progression": "the move completes this phase",
+            "roll_deg": -90,
+            "start": 4.89,
+            "turn": false
+          },
+          {
+            "blur": "brief blur as the face enters, then sharp",
+            "camera": "rises along the shoulder and finds the face from below",
+            "content": "the face re-enters from a low angle, hair strands still settling from the swing",
+            "end": 5.78,
+            "index": 13,
+            "light_zone": "window_side",
+            "parallax": "the shoulder slides out of the foreground as the face takes the frame",
+            "perception": "the viewer finds the eyes first, then the whole expression",
+            "phase": "rise-find-face",
+            "pitch": "tilting up",
+            "progression": "the move is just entering this phase",
+            "roll_deg": -91,
+            "start": 5.33,
+            "turn": true
+          },
+          {
+            "blur": "brief blur as the face enters, then sharp",
+            "camera": "rises along the shoulder and finds the face from below",
+            "content": "the face re-enters from a low angle, hair strands still settling from the swing",
+            "end": 6.22,
+            "index": 14,
+            "light_zone": "window_side",
+            "parallax": "the shoulder slides out of the foreground as the face takes the frame",
+            "perception": "the viewer finds the eyes first, then the whole expression",
+            "phase": "rise-find-face",
+            "pitch": "tilting up",
+            "progression": "the move is midway through this phase",
+            "roll_deg": -74,
+            "start": 5.78,
+            "turn": false
+          },
+          {
+            "blur": "brief blur as the face enters, then sharp",
+            "camera": "rises along the shoulder and finds the face from below",
+            "content": "the face re-enters from a low angle, hair strands still settling from the swing",
+            "end": 6.78,
+            "index": 15,
+            "light_zone": "window_side",
+            "parallax": "the shoulder slides out of the foreground as the face takes the frame",
+            "perception": "the viewer finds the eyes first, then the whole expression",
+            "phase": "rise-find-face",
+            "pitch": "tilting up",
+            "progression": "the move completes this phase",
+            "roll_deg": -57,
+            "start": 6.22,
+            "turn": false
+          },
+          {
+            "blur": "no blur; a faint handheld tremor remains",
+            "camera": "settles with residual wrist momentum, slightly unsteady",
+            "content": "bright face close-up, gaze near the lens, lips slightly parted, a few hair strands still moving; hard cut on the last frame, no fade",
+            "end": 7.11,
+            "index": 16,
+            "light_zone": "window_side",
+            "parallax": "the face holds steadier than the background — the subject is the stable element",
+            "perception": "the viewer stays on the gaze; the shot ends before the moment resolves",
+            "phase": "settle-face",
+            "pitch": "near level",
+            "progression": "the move is just entering this phase",
+            "roll_deg": -40,
+            "start": 6.78,
+            "turn": true
+          },
+          {
+            "blur": "no blur; a faint handheld tremor remains",
+            "camera": "settles with residual wrist momentum, slightly unsteady",
+            "content": "bright face close-up, gaze near the lens, lips slightly parted, a few hair strands still moving; hard cut on the last frame, no fade",
+            "end": 7.56,
+            "index": 17,
+            "light_zone": "window_side",
+            "parallax": "the face holds steadier than the background — the subject is the stable element",
+            "perception": "the viewer stays on the gaze; the shot ends before the moment resolves",
+            "phase": "settle-face",
+            "pitch": "near level",
+            "progression": "the move is midway through this phase",
+            "roll_deg": -29,
+            "start": 7.11,
+            "turn": false
+          },
+          {
+            "blur": "no blur; a faint handheld tremor remains",
+            "camera": "settles with residual wrist momentum, slightly unsteady",
+            "content": "bright face close-up, gaze near the lens, lips slightly parted, a few hair strands still moving; hard cut on the last frame, no fade",
+            "end": 8.0,
+            "index": 18,
+            "light_zone": "window_side",
+            "parallax": "the face holds steadier than the background — the subject is the stable element",
+            "perception": "the viewer stays on the gaze; the shot ends before the moment resolves",
+            "phase": "settle-face",
+            "pitch": "near level",
+            "progression": "the move completes this phase",
+            "roll_deg": -18,
+            "start": 7.56,
+            "turn": false
+          }
+        ],
+        "subject": "young woman",
+        "trajectory": "selfie_whip_arc",
+        "trajectory_label": "handheld selfie whip-and-arc",
+        "turns": [
+          0.8,
+          2.08,
+          3.84,
+          5.44,
+          6.88
+        ]
+      },
+      "text": "Single continuous shot, 8s, no cuts. Camera trajectory (handheld selfie whip-and-arc): starts mid-motion, already swinging; whips down past the torso and the free arm; lands and steadies at close range; arcs back out and around the side; rises along the shoulder and finds the face from below; settles with residual wrist momentum, slightly unsteady.\nCamera physics: near elements move faster than far ones (real parallax); motion blur follows camera speed and clears when the camera settles; the frame keeps its roll — never auto-leveled.\n\nTimeline:\n00.00–00.44s [open-cropped] half of young woman's face cropped at the frame edge, hair still moving from the swing that opened the shot (the move is just entering this phase). Camera: starts mid-motion, already swinging; roll -21°, level; strong motion blur on the opening frames. Parallax: the near shoulder sweeps faster than the far window lines. Perception: the viewer first feels the sudden closeness, then recognises the face at the edge.\n00.44–00.89s [open-cropped] half of young woman's face cropped at the frame edge, hair still moving from the swing that opened the shot (the move completes this phase). Camera: starts mid-motion, already swinging; roll -28°, level; strong motion blur on the opening frames. Parallax: the near shoulder sweeps faster than the far window lines. Perception: the viewer first feels the sudden closeness, then recognises the face at the edge.\n00.89–01.33s [whip-down] the frame dives past clothing and arm toward the waist, detail dissolving into blur (the move is just entering this phase). Camera: whips down past the torso and the free arm; roll -36°, tilting down hard; heavy directional blur; shapes smear vertically. Parallax: the arm and clothing in the foreground streak past while the background lags. Perception: the viewer feels the drop before identifying what is passing.\n01.33–01.78s [whip-down] the frame dives past clothing and arm toward the waist, detail dissolving into blur (the move is midway through this phase). Camera: whips down past the torso and the free arm; roll -45°, tilting down hard; heavy directional blur; shapes smear vertically. Parallax: the arm and clothing in the foreground streak past while the background lags. Perception: the viewer feels the drop before identifying what is passing.\n01.78–02.09s [whip-down] the frame dives past clothing and arm toward the waist, detail dissolving into blur (the move completes this phase). Camera: whips down past the torso and the free arm; roll -53°, tilting down hard; heavy directional blur; shapes smear vertically. Parallax: the arm and clothing in the foreground streak past while the background lags. Perception: the viewer feels the drop before identifying what is passing.\n02.09–02.67s [land-close] extreme close-up: fabric texture, stitching and the hand coming to rest on the waistband, fingers spreading naturally (the move is just entering this phase). Camera: lands and steadies at close range; roll -58°, looking along the body; blur clears as the hand settles; residual micro-shake remains. Parallax: the near fabric fills the frame; the background is a soft, slower field. Perception: the viewer recognises the place from the seam, the stitching and the back of the hand.\n02.67–03.11s [land-close] extreme close-up: fabric texture, stitching and the hand coming to rest on the waistband, fingers spreading naturally (the move is midway through this phase). Camera: lands and steadies at close range; roll -62°, looking along the body; blur clears as the hand settles; residual micro-shake remains. Parallax: the near fabric fills the frame; the background is a soft, slower field. Perception: the viewer recognises the place from the seam, the stitching and the back of the hand.\n03.11–03.56s [land-close] extreme close-up: fabric texture, stitching and the hand coming to rest on the waistband, fingers spreading naturally (the move completes this phase). Camera: lands and steadies at close range; roll -66°, looking along the body; blur clears as the hand settles; residual micro-shake remains. Parallax: the near fabric fills the frame; the background is a soft, slower field. Perception: the viewer recognises the place from the seam, the stitching and the back of the hand.\n03.56–04.00s [land-close] extreme close-up: fabric texture, stitching and the hand coming to rest on the waistband, fingers spreading naturally (the move completes this phase). Camera: lands and steadies at close range; roll -69°, looking along the body; blur clears as the hand settles; residual micro-shake remains. Parallax: the near fabric fills the frame; the background is a soft, slower field. Perception: the viewer recognises the place from the seam, the stitching and the back of the hand.\n04.00–04.44s [arc-out] the waist fills the middle of the frame, near-horizontal, the room wheeling slowly behind (the move is just entering this phase). Camera: arcs back out and around the side; roll -76°, rising along the body; light blur on the fastest part of the arc. Parallax: the waist crosses the frame near-horizontal while the room rotates behind it. Perception: the viewer reads the body's line first, then the room reorients around it.\n04.44–04.89s [arc-out] the waist fills the middle of the frame, near-horizontal, the room wheeling slowly behind (the move is midway through this phase). Camera: arcs back out and around the side; roll -83°, rising along the body; light blur on the fastest part of the arc. Parallax: the waist crosses the frame near-horizontal while the room rotates behind it. Perception: the viewer reads the body's line first, then the room reorients around it.\n04.89–05.33s [arc-out] the waist fills the middle of the frame, near-horizontal, the room wheeling slowly behind (the move completes this phase). Camera: arcs back out and around the side; roll -90°, rising along the body; light blur on the fastest part of the arc. Parallax: the waist crosses the frame near-horizontal while the room rotates behind it. Perception: the viewer reads the body's line first, then the room reorients around it.\n05.33–05.78s [rise-find-face] the face re-enters from a low angle, hair strands still settling from the swing (the move is just entering this phase). Camera: rises along the shoulder and finds the face from below; roll -91°, tilting up; brief blur as the face enters, then sharp. Parallax: the shoulder slides out of the foreground as the face takes the frame. Perception: the viewer finds the eyes first, then the whole expression.\n05.78–06.22s [rise-find-face] the face re-enters from a low angle, hair strands still settling from the swing (the move is midway through this phase). Camera: rises along the shoulder and finds the face from below; roll -74°, tilting up; brief blur as the face enters, then sharp. Parallax: the shoulder slides out of the foreground as the face takes the frame. Perception: the viewer finds the eyes first, then the whole expression.\n06.22–06.78s [rise-find-face] the face re-enters from a low angle, hair strands still settling from the swing (the move completes this phase). Camera: rises along the shoulder and finds the face from below; roll -57°, tilting up; brief blur as the face enters, then sharp. Parallax: the shoulder slides out of the foreground as the face takes the frame. Perception: the viewer finds the eyes first, then the whole expression.\n06.78–07.11s [settle-face] bright face close-up, gaze near the lens, lips slightly parted, a few hair strands still moving; hard cut on the last frame, no fade (the move is just entering this phase). Camera: settles with residual wrist momentum, slightly unsteady; roll -40°, near level; no blur; a faint handheld tremor remains. Parallax: the face holds steadier than the background — the subject is the stable element. Perception: the viewer stays on the gaze; the shot ends before the moment resolves.\n07.11–07.56s [settle-face] bright face close-up, gaze near the lens, lips slightly parted, a few hair strands still moving; hard cut on the last frame, no fade (the move is midway through this phase). Camera: settles with residual wrist momentum, slightly unsteady; roll -29°, near level; no blur; a faint handheld tremor remains. Parallax: the face holds steadier than the background — the subject is the stable element. Perception: the viewer stays on the gaze; the shot ends before the moment resolves.\n07.56–08.00s [settle-face] bright face close-up, gaze near the lens, lips slightly parted, a few hair strands still moving; hard cut on the last frame, no fade (the move completes this phase). Camera: settles with residual wrist momentum, slightly unsteady; roll -18°, near level; no blur; a faint handheld tremor remains. Parallax: the face holds steadier than the background — the subject is the stable element. Perception: the viewer stays on the gaze; the shot ends before the moment resolves.\n\nBeat map (115 BPM): beats at 0.00, 0.52, 1.04, 1.56, 2.09, 2.61, 3.13, 3.65, 4.17, 4.70, 5.22, 5.74, 6.26, 6.78, 7.30, 7.83s.\n  turn at 0.80s lands on beat 1.04s (Δ+0.24s)\n  turn at 2.08s lands on beat 2.09s (Δ+0.01s, boundary snapped to the beat)\n  turn at 3.84s lands on beat 3.65s (Δ-0.19s)\n  turn at 5.44s lands on beat 5.22s (Δ-0.22s)\n  turn at 6.88s lands on beat 6.78s (Δ-0.10s, boundary snapped to the beat)\n\nLight moves with the camera: window side → crossing between zones → room interior → crossing between zones → window side. Brightness and skin tone shift gradually across zones, never in a jump.\nLight zones: open-cropped: window side — bright, slightly warm daylight; skin reads warm and luminous here; whip-down: crossing between zones — brightness and colour temperature shift gradually with the camera's position, never in a jump; land-close: room interior — softer, more neutral light; skin cools a step compared with the window side; arc-out: crossing between zones — brightness and colour temperature shift gradually with the camera's position, never in a jump; rise-find-face: window side — bright, slightly warm daylight; skin reads warm and luminous here.\n\nNegative: no bent or warped window frames — every frame line stays straight while the camera moves; no auto-leveled horizon — the roll is intentional and the frame must not correct it; no black corners appear at the frame edges; no texture drift on close fabric — weave, stitching and seams stay stable and legible at close range; no phone body blocking the frame — at most a thin sliver of phone edge may show at the frame border; no extra fingers — fingers rest on the surface and never sink into seams, cloth or skin; extra fingers; deformed hands; face changing within the shot; flicker; watermark; text artifacts; low quality."
+    },
+    "segment_max_s": 0.6,
+    "segment_min_s": 0.3,
+    "segment_target_s": 0.45,
+    "snap_band": [
+      0.28,
+      0.62
+    ],
+    "snap_tolerance_s": 0.12,
+    "trajectories": {
+      "dolly_reveal": {
+        "cues": [
+          "reveal",
+          "behind",
+          "occluder",
+          "emerge",
+          "揭示"
+        ],
+        "elements": [],
+        "label": "dolly past an occluder, reveal",
+        "phases": [
+          {
+            "blur": "foreground edges soften with motion",
+            "content": "a foreground object fills most of the frame; only a sliver of the scene shows beyond it",
+            "light": "ambient",
+            "name": "occluded",
+            "parallax": "the occluder sweeps across fast; the scene behind it moves slowly",
+            "perception": "the viewer reads the blocker first and wonders what it hides",
+            "pitch": "level",
+            "roll": [
+              0,
+              0
+            ],
+            "share": 0.3,
+            "verbs": "tracks sideways behind a foreground occluder"
+          },
+          {
+            "blur": "blur falls away as the reveal completes",
+            "content": "{subject} comes fully into view as the foreground clears",
+            "light": "ambient",
+            "name": "reveal",
+            "parallax": "the occluder exits frame-right at speed while the revealed subject stays composed",
+            "perception": "the viewer gets the reveal as a single beat, then explores the new frame",
+            "pitch": "level",
+            "roll": [
+              0,
+              0
+            ],
+            "share": 0.4,
+            "verbs": "clears the occluder and the subject is revealed"
+          },
+          {
+            "blur": "no blur",
+            "content": "{subject} held in a clean frame, the occluder gone from view",
+            "light": "ambient",
+            "name": "hold",
+            "parallax": "all layers still; only the subject moves",
+            "perception": "the viewer rests on the subject the move promised",
+            "pitch": "level",
+            "roll": [
+              0,
+              0
+            ],
+            "share": 0.3,
+            "verbs": "settles and holds on the revealed subject"
+          }
+        ]
+      },
+      "orbit_rise": {
+        "cues": [
+          "rise",
+          "low angle",
+          "仰拍",
+          "升起"
+        ],
+        "elements": [],
+        "label": "low orbit rising to eye level",
+        "phases": [
+          {
+            "blur": "no blur",
+            "content": "{subject} from below, monumental against the space above",
+            "light": "ambient",
+            "name": "low-open",
+            "parallax": "the ground plane rushes beneath; the subject towers",
+            "perception": "the viewer feels the height difference before the detail",
+            "pitch": "tilted up",
+            "roll": [
+              0,
+              0
+            ],
+            "share": 0.3,
+            "verbs": "opens low, looking up"
+          },
+          {
+            "blur": "no blur; the rise is smooth",
+            "content": "the angle climbs to meet the subject; the space opens up behind",
+            "light": "ambient",
+            "name": "rise-orbit",
+            "parallax": "foreground drops away faster than the subject; the horizon climbs into frame",
+            "perception": "the viewer rises with the camera and meets the subject's level",
+            "pitch": "levelling as it rises",
+            "roll": [
+              0,
+              3
+            ],
+            "share": 0.45,
+            "verbs": "rises while orbiting toward eye level"
+          },
+          {
+            "blur": "no blur",
+            "content": "{subject} at eye level, direct and present",
+            "light": "ambient",
+            "name": "eye-level-hold",
+            "parallax": "layers settle; the subject is met face to face",
+            "perception": "the viewer ends level with the subject — the rise pays off",
+            "pitch": "level",
+            "roll": [
+              3,
+              0
+            ],
+            "share": 0.25,
+            "verbs": "settles at eye level and holds"
+          }
+        ]
+      },
+      "push_orbit": {
+        "cues": [
+          "orbit",
+          "circle",
+          "around",
+          "环绕"
+        ],
+        "elements": [],
+        "label": "push-in while orbiting",
+        "phases": [
+          {
+            "blur": "no blur; movement is slow and readable",
+            "content": "{subject} established in the space, room to breathe around the subject",
+            "light": "ambient",
+            "name": "open-wide",
+            "parallax": "foreground elements drift gently against the background",
+            "perception": "the viewer takes in the place first, then settles on the subject",
+            "pitch": "level",
+            "roll": [
+              0,
+              0
+            ],
+            "share": 0.25,
+            "verbs": "opens wide and begins a slow push-in"
+          },
+          {
+            "blur": "no blur; the move stays smooth",
+            "content": "the subject grows in frame as the angle changes; new surfaces of the scene come into view",
+            "light": "ambient",
+            "name": "orbit-push",
+            "parallax": "near objects cross the frame faster than the far wall — the orbit reads through this speed difference",
+            "perception": "the viewer feels the approach before noticing the angle has changed",
+            "pitch": "level, slight rise",
+            "roll": [
+              0,
+              2
+            ],
+            "share": 0.45,
+            "verbs": "pushes in while orbiting around the subject"
+          },
+          {
+            "blur": "no blur; a breath of residual drift",
+            "content": "close framing on {subject}, fine surface detail readable",
+            "light": "ambient",
+            "name": "settle-close",
+            "parallax": "parallax dies away as the camera settles; the subject holds the frame",
+            "perception": "the viewer lands on the detail the move was travelling toward",
+            "pitch": "level",
+            "roll": [
+              2,
+              0
+            ],
+            "share": 0.3,
+            "verbs": "eases to a stop at close range"
+          }
+        ]
+      },
+      "selfie_whip_arc": {
+        "cues": [
+          "selfie",
+          "phone",
+          "handheld",
+          "自拍"
+        ],
+        "elements": [
+          "phone_selfie",
+          "camera_roll",
+          "hands_closeup",
+          "close_fabric"
+        ],
+        "label": "handheld selfie whip-and-arc",
+        "phases": [
+          {
+            "blur": "strong motion blur on the opening frames",
+            "content": "half of {subject}'s face cropped at the frame edge, hair still moving from the swing that opened the shot",
+            "light": "window_side",
+            "name": "open-cropped",
+            "parallax": "the near shoulder sweeps faster than the far window lines",
+            "perception": "the viewer first feels the sudden closeness, then recognises the face at the edge",
+            "pitch": "level",
+            "roll": [
+              -18,
+              -30
+            ],
+            "share": 0.1,
+            "verbs": "starts mid-motion, already swinging"
+          },
+          {
+            "blur": "heavy directional blur; shapes smear vertically",
+            "content": "the frame dives past clothing and arm toward the waist, detail dissolving into blur",
+            "light": "crossing",
+            "name": "whip-down",
+            "parallax": "the arm and clothing in the foreground streak past while the background lags",
+            "perception": "the viewer feels the drop before identifying what is passing",
+            "pitch": "tilting down hard",
+            "roll": [
+              -30,
+              -55
+            ],
+            "share": 0.16,
+            "verbs": "whips down past the torso and the free arm"
+          },
+          {
+            "blur": "blur clears as the hand settles; residual micro-shake remains",
+            "content": "extreme close-up: fabric texture, stitching and the hand coming to rest on the waistband, fingers spreading naturally",
+            "light": "interior",
+            "name": "land-close",
+            "parallax": "the near fabric fills the frame; the background is a soft, slower field",
+            "perception": "the viewer recognises the place from the seam, the stitching and the back of the hand",
+            "pitch": "looking along the body",
+            "roll": [
+              -55,
+              -70
+            ],
+            "share": 0.22,
+            "verbs": "lands and steadies at close range"
+          },
+          {
+            "blur": "light blur on the fastest part of the arc",
+            "content": "the waist fills the middle of the frame, near-horizontal, the room wheeling slowly behind",
+            "light": "crossing",
+            "name": "arc-out",
+            "parallax": "the waist crosses the frame near-horizontal while the room rotates behind it",
+            "perception": "the viewer reads the body's line first, then the room reorients around it",
+            "pitch": "rising along the body",
+            "roll": [
+              -70,
+              -95
+            ],
+            "share": 0.2,
+            "verbs": "arcs back out and around the side"
+          },
+          {
+            "blur": "brief blur as the face enters, then sharp",
+            "content": "the face re-enters from a low angle, hair strands still settling from the swing",
+            "light": "window_side",
+            "name": "rise-find-face",
+            "parallax": "the shoulder slides out of the foreground as the face takes the frame",
+            "perception": "the viewer finds the eyes first, then the whole expression",
+            "pitch": "tilting up",
+            "roll": [
+              -95,
+              -40
+            ],
+            "share": 0.18,
+            "verbs": "rises along the shoulder and finds the face from below"
+          },
+          {
+            "blur": "no blur; a faint handheld tremor remains",
+            "content": "bright face close-up, gaze near the lens, lips slightly parted, a few hair strands still moving; hard cut on the last frame, no fade",
+            "light": "window_side",
+            "name": "settle-face",
+            "parallax": "the face holds steadier than the background — the subject is the stable element",
+            "perception": "the viewer stays on the gaze; the shot ends before the moment resolves",
+            "pitch": "near level",
+            "roll": [
+              -40,
+              -12
+            ],
+            "share": 0.14,
+            "verbs": "settles with residual wrist momentum, slightly unsteady"
+          }
+        ]
+      },
+      "whip_pan_settle": {
+        "cues": [
+          "whip",
+          "pan",
+          "snap to",
+          "甩"
+        ],
+        "elements": [
+          "camera_roll"
+        ],
+        "label": "whip pan between two points, settle",
+        "phases": [
+          {
+            "blur": "no blur; the frame is calm",
+            "content": "{subject} in a composed frame, nothing yet giving away the move",
+            "light": "ambient",
+            "name": "hold-first",
+            "parallax": "static layers; stillness makes the coming whip read harder",
+            "perception": "the viewer settles in — the calm is the setup",
+            "pitch": "level",
+            "roll": [
+              0,
+              -4
+            ],
+            "share": 0.3,
+            "verbs": "holds on the first point, tension building"
+          },
+          {
+            "blur": "full horizontal streak blur; the scene becomes colour bands",
+            "content": "the frame is pure motion — streaked colour and light, no readable shapes",
+            "light": "crossing",
+            "name": "whip",
+            "parallax": "everything streaks at once; near shapes stretch longest",
+            "perception": "the viewer feels the snap of attention changing target",
+            "pitch": "level through the whip",
+            "roll": [
+              -4,
+              -20
+            ],
+            "share": 0.2,
+            "verbs": "whips across to the second point"
+          },
+          {
+            "blur": "blur clears in the first frames; a slight overshoot then stillness",
+            "content": "the second point of interest, sharp and centred after the overshoot",
+            "light": "ambient",
+            "name": "settle-second",
+            "parallax": "the new subject locks in while the background finishes sliding",
+            "perception": "the viewer re-orients on the new subject and reads it fresh",
+            "pitch": "level",
+            "roll": [
+              -20,
+              -3
+            ],
+            "share": 0.5,
+            "verbs": "lands on the second point and settles with a small overshoot"
+          }
+        ]
+      }
+    },
+    "trajectory_order": [
+      "selfie_whip_arc",
+      "push_orbit",
+      "dolly_reveal",
+      "whip_pan_settle",
+      "orbit_rise"
+    ]
+  },
   "source": {
     "commit": "7e4c966",
     "generated_by": "tools/build_data.py (imports the PromptForge package)",
     "repo": "lis022892-dot/promptforge-ai",
-    "version": "2.5.0"
+    "version": "2.6.0"
   },
   "techniques": [
     {

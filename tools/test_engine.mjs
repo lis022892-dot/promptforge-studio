@@ -866,8 +866,8 @@ async function genTests() {
   const stPlain = PF.shareText(E, { idea: "a cat sleeps in a sun patch", trackId: "healing", model: "seedance", aspect: "16:9", duration: 10 }, 1, 18);
   ok(!stPlain.includes("narrative"), "share text without narrative score unchanged");
 
-  // Engine data is v2.5.0 with the narrative payload (32 genres)
-  ok(E.source.version === "2.5.0", "engine data source is v2.5.0");
+  // Engine data is v2.6.0 with the narrative payload (32 genres)
+  ok(E.source.version === "2.6.0", "engine data source is v2.6.0");
 
   // v2.4 realism layer: packs exported, JS/Python parity on probes
   ok(E.realism && Object.keys(E.realism.packs).length === 8,
@@ -987,6 +987,118 @@ async function genTests() {
     "five technique cards exported incl. product-reveal and isometric-section");
   ok(E.techniques.every(t => t.name && t.id && Array.isArray(t.genres)),
     "every technique card carries name, id and genres");
+
+  // v2.6 single-shot spec: trajectories/elements exported, JS/Python
+  // parity pinned by the generated probe (golden case: hotel selfie,
+  // 8s, 115 BPM -> 18 segments).
+  const SS = E.shotspec;
+  ok(SS && SS.trajectory_order.length === 5 &&
+     SS.trajectory_order[0] === "selfie_whip_arc" &&
+     SS.element_order.length === 8,
+    "shotspec exports 5 trajectories and 8 elements with order arrays");
+  const canon = x => Array.isArray(x) ? x.map(canon)
+    : (x && typeof x === "object")
+      ? Object.fromEntries(Object.keys(x).sort().map(k => [k, canon(x[k])]))
+      : x;
+  const specProbe = SS.probe;
+  const jsSpec = PF.shotSpec(E, specProbe.idea, specProbe.seconds,
+    { bpm: specProbe.bpm });
+  ok(JSON.stringify(canon(jsSpec)) === JSON.stringify(canon(specProbe.spec)),
+    "shotspec golden spec parity with Python");
+  ok(PF.formatShotSpec(E, jsSpec) === specProbe.text,
+    "shotspec golden text parity with Python");
+  ok(jsSpec.segments.length === 18 &&
+     jsSpec.trajectory === "selfie_whip_arc" &&
+     jsSpec.subject === "young woman" && jsSpec.indoor === true,
+    "golden case: 18 segments, selfie_whip_arc, subject and indoor");
+  ok(JSON.stringify(jsSpec.beat_map.beats) ===
+     JSON.stringify([0, 0.522, 1.043, 1.565, 2.087, 2.609, 3.13,
+       3.652, 4.174, 4.696, 5.217, 5.739, 6.261, 6.783, 7.304, 7.826]),
+    "golden case: 115 BPM beat table matches Python");
+  ok(jsSpec.negatives.length === 12 &&
+     jsSpec.negatives[0].startsWith("no bent or warped window frames") &&
+     jsSpec.negatives.some(n => n.startsWith("no auto-leveled horizon")) &&
+     jsSpec.negatives[jsSpec.negatives.length - 1] === "low quality",
+    "golden case: element negatives first, generic tail kept");
+  ok(PF.validateShotSpec(E, jsSpec).length === 0 &&
+     specProbe.findings.length === 0,
+    "golden case: validate_shot_spec clean both sides");
+
+  // Coverage: abutting segments, exact span, band, for every
+  // trajectory across durations; beat spacing is exact BPM math.
+  for (const traj of SS.trajectory_order) {
+    for (const secs of [3, 5, 8, 10, 15]) {
+      const sp = PF.shotSpec(E, "a dancer in a bright studio", secs,
+        { bpm: 115, trajectory: traj });
+      const segs = sp.segments;
+      ok(segs[0].start === 0 &&
+         Math.abs(segs[segs.length - 1].end - secs) <= 0.011 &&
+         segs.every((s, i) => i === 0 || s.start === segs[i - 1].end) &&
+         segs.every(s => s.end - s.start >= SS.segment_min_s - 0.02 &&
+                         s.end - s.start <= SS.segment_max_s + 0.02),
+        `shotspec coverage ${traj} ${secs}s: ${segs.length} segments abut in band`);
+      ok(PF.validateShotSpec(E, sp).length === 0,
+        `shotspec validate clean ${traj} ${secs}s`);
+    }
+  }
+  const beatSpec = PF.shotSpec(E, "a quiet moment by the sea", 10,
+    { bpm: 115 });
+  ok(beatSpec.beat_map.interval_s === 0.5217 &&
+     beatSpec.beat_map.beats.every((b, i, arr) =>
+       i === 0 || Math.abs((b - arr[i - 1]) - 60 / 115) <= 0.002) &&
+     beatSpec.beat_map.alignment.every(a =>
+       beatSpec.beat_map.beats.includes(a.beat_s) &&
+       Math.abs(a.delta_s) <= 30 / 115 + 0.002),
+    "beat map: exact 60/BPM spacing, turns on nearest beats");
+  const assumed = PF.shotSpec(E, "a quiet moment by the sea", 10);
+  ok(assumed.beat_map.assumed === true && assumed.beat_map.bpm === 120 &&
+     PF.formatShotSpec(E, assumed).includes("assumed grid"),
+    "no BPM -> marked assumed 120 BPM grid");
+
+  // Element negatives trigger on cues, stay silent otherwise.
+  const mirrorSpec = PF.shotSpec(E, "woman checking her mirror selfie", 6);
+  ok(mirrorSpec.elements.includes("mirror") &&
+     mirrorSpec.negatives.some(n => n.includes("reflection must match")),
+    "mirror cue earns the reflection negative");
+  const seaSpec = PF.shotSpec(E, "a quiet moment by the sea", 10);
+  ok(seaSpec.elements.includes("water") &&
+     !seaSpec.elements.includes("mirror") &&
+     !seaSpec.elements.includes("phone_selfie"),
+    "sea earns water only, no mirror/phone false triggers");
+  const explicit = PF.shotSpec(E, "a quiet moment", 6,
+    { elements: ["water", "window_frame"] });
+  ok(JSON.stringify(explicit.elements) ===
+       JSON.stringify(["water", "window_frame"]) &&
+     explicit.negatives[0].startsWith("no bent or warped window frames"),
+    "explicit elements kept, negatives in canonical order");
+  let threw = false;
+  try { PF.shotSpec(E, "x", 5, { trajectory: "nope" }); }
+  catch (e) { threw = true; }
+  ok(threw, "unknown trajectory throws");
+
+  // build() integration: opt-in singleShot appends the block and
+  // swaps the negative field; default output carries neither.
+  const single = PF.build(E, {
+    idea: specProbe.idea, trackId: "beauty", model: "kling",
+    aspect: "9:16", duration: 8, singleShot: true, bpm: 115
+  });
+  ok(single.shotSpec && single.shotSpec.segments.length === 18 &&
+     single.board.shot_spec === single.shotSpec &&
+     single.text.includes("Timeline:") &&
+     single.text.includes("Beat map (115 BPM)") &&
+     single.text.includes("00.00–00.44s [open-cropped]"),
+    "singleShot build appends the per-second spec block");
+  ok(single.negativeField === single.shotSpec.negatives.join("; ") &&
+     single.negativeField.includes("no bent or warped window frames"),
+    "singleShot negative field is the element-derived set");
+  const multi = PF.build(E, {
+    idea: specProbe.idea, trackId: "beauty", model: "kling",
+    aspect: "9:16", duration: 8
+  });
+  ok(!("shotSpec" in multi) && !("shot_spec" in multi.board) &&
+     !multi.text.includes("Beat map") &&
+     !multi.negativeField.includes("no bent or warped window frames"),
+    "default multi-shot build unchanged: no spec block, old negatives");
 }
 
 genTests().then(() => {

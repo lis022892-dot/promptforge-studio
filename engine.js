@@ -756,6 +756,423 @@
     return out;
   }
 
+  // ---- single-shot spec (port of shotspec.py, v2.6) --------------------
+  // The inside of one continuous shot, specified second by second:
+  // 0.3-0.6s timecoded segments on a named camera trajectory, a BPM
+  // beat map with turns aligned to beats, element-derived negatives
+  // and light-zone transitions. All tables come from E.shotspec
+  // (generated from shotspec.py); arithmetic mirrors the Python
+  // operation order so outputs match the CLI exactly — the probe in
+  // the generated data pins parity in test_engine.mjs.
+
+  function pyRoundN(x, nd) {
+    // Python round(x, nd): correct rounding of the double value,
+    // half-to-even at exact halfway points. toFixed already rounds
+    // the stored double (2.675 -> "2.67" because the double sits
+    // below the decimal), but rounds exact halves up (0.625 ->
+    // "0.63") where Python goes even (0.62) — special-case those.
+    var f = Math.pow(10, nd), s = x * f, fl = Math.floor(s);
+    if (s - fl === 0.5) return (fl % 2 === 0 ? fl : fl + 1) / f;
+    return Number(x.toFixed(nd));
+  }
+
+  function specSubject(E, idea) {
+    var text = String(idea).split(/\s+/).filter(Boolean).join(" ");
+    var head = text.split(/[,;—-]/)[0].trim();
+    var words = head ? head.split(" ") : [];
+    for (var i = 0; i < Math.min(words.length, 6); i++) {
+      var w = words[i].toLowerCase().replace(/^[.']+|[.']+$/g, "");
+      if (E.shotspec.person_nouns.indexOf(w) !== -1) {
+        return words.slice(0, i + 1).join(" ");
+      }
+    }
+    if (words.length > 5) head = words.slice(0, 5).join(" ");
+    return head || "the subject";
+  }
+
+  function specIsIndoor(E, idea) {
+    var low = String(idea).toLowerCase();
+    return E.shotspec.indoor_cues.some(function (cue) {
+      return low.indexOf(cue) !== -1;
+    });
+  }
+
+  function specSelectTrajectory(E, idea, cameraPath) {
+    var S = E.shotspec;
+    if (cameraPath) {
+      var key = String(cameraPath).trim().toLowerCase();
+      if (!S.trajectories[key]) {
+        throw new Error("unknown trajectory '" + cameraPath +
+          "'; expected one of " + S.trajectory_order.slice().sort().join(", "));
+      }
+      return key;
+    }
+    var low = String(idea).toLowerCase();
+    for (var i = 0; i < S.trajectory_order.length; i++) {
+      var name = S.trajectory_order[i];
+      var hit = S.trajectories[name].cues.some(function (cue) {
+        return low.indexOf(cue) !== -1;
+      });
+      if (hit) return name;
+    }
+    return S.default_trajectory;
+  }
+
+  function specDetectElements(E, idea, trajectory, elements) {
+    var S = E.shotspec;
+    if (elements !== null && elements !== undefined) {
+      var out = [];
+      elements.forEach(function (el) {
+        var key = String(el).trim().toLowerCase();
+        if (!S.element_negatives[key]) {
+          throw new Error("unknown element '" + el +
+            "'; expected one of " + S.element_order.slice().sort().join(", "));
+        }
+        if (out.indexOf(key) === -1) out.push(key);
+      });
+      return out;
+    }
+    var found = {};
+    S.trajectories[trajectory].elements.forEach(function (el) {
+      found[el] = true;
+    });
+    var low = String(idea).toLowerCase();
+    S.element_order.forEach(function (el) {
+      var hit = (S.element_cues[el] || []).some(function (cue) {
+        return low.indexOf(cue) !== -1;
+      });
+      if (hit) found[el] = true;
+    });
+    return S.element_order.filter(function (el) { return found[el]; });
+  }
+
+  function specDeriveNegatives(E, elements) {
+    var S = E.shotspec;
+    var specific = S.element_order
+      .filter(function (el) { return elements.indexOf(el) !== -1; })
+      .map(function (el) { return S.element_negatives[el]; });
+    return specific.concat(S.generic_negatives.slice());
+  }
+
+  function specBeatTimes(bpm, seconds, offset) {
+    if (bpm <= 0) throw new Error("bpm must be positive, got " + bpm);
+    var interval = 60.0 / Number(bpm);
+    var beats = [], t = Number(offset || 0);
+    while (t <= seconds + 1e-9) {
+      beats.push(pyRoundN(t, 3));
+      t += interval;
+    }
+    return beats;
+  }
+
+  function specSegmentCount(E, seconds) {
+    var S = E.shotspec;
+    var n = Math.max(1, Math.trunc(seconds / S.segment_target_s + 0.5));
+    while (seconds / n > S.segment_max_s) n += 1;
+    while (n > 1 && seconds / n < S.segment_min_s) n -= 1;
+    return n;
+  }
+
+  function specBuildSegments(E, idea, seconds, trajectory) {
+    var S = E.shotspec;
+    var phases = S.trajectories[trajectory].phases;
+    var totalShare = phases.reduce(function (a, p) { return a + p.share; }, 0);
+    var bounds = [], acc = 0.0;
+    phases.forEach(function (p) {
+      acc += p.share / totalShare * seconds;
+      bounds.push(pyRoundN(acc, 3));
+    });
+    bounds[bounds.length - 1] = pyRoundN(seconds, 3);
+    var turns = bounds.slice(0, -1);
+
+    var n = specSegmentCount(E, seconds);
+    var edges = [];
+    for (var i = 0; i <= n; i++) edges.push(pyRoundN(seconds * i / n, 2));
+    edges[0] = 0.0;
+    edges[n] = pyRoundN(seconds, 2);
+    var subject = specSubject(E, idea);
+    var segments = [];
+    for (var k = 0; k < n; k++) {
+      var start = edges[k], end = edges[k + 1];
+      var mid = (start + end) / 2;
+      var phaseIdx = phases.length - 1;
+      for (var j = 0; j < bounds.length; j++) {
+        if (mid <= bounds[j] + 1e-9) { phaseIdx = j; break; }
+      }
+      var phase = phases[phaseIdx];
+      var pStart = phaseIdx ? bounds[phaseIdx - 1] : 0.0;
+      var pEnd = bounds[phaseIdx];
+      var u = pEnd > pStart ? (mid - pStart) / (pEnd - pStart) : 0.0;
+      var roll = pyRound(phase.roll[0] + (phase.roll[1] - phase.roll[0]) *
+        Math.min(Math.max(u, 0.0), 1.0));
+      var progression = u < 0.34 ? "the move is just entering this phase"
+        : u < 0.67 ? "the move is midway through this phase"
+        : "the move completes this phase";
+      segments.push({
+        index: k + 1,
+        start: start,
+        end: end,
+        phase: phase.name,
+        progression: progression,
+        content: phase.content.split("{subject}").join(subject),
+        perception: phase.perception,
+        camera: phase.verbs,
+        roll_deg: roll,
+        pitch: phase.pitch,
+        blur: phase.blur,
+        parallax: phase.parallax,
+        light_zone: phase.light,
+        turn: false
+      });
+    }
+    return { segments: segments, turns: turns };
+  }
+
+  function specAlignTurns(E, segments, turns, beats) {
+    var S = E.shotspec;
+    var alignment = [];
+    if (!beats.length) return alignment;
+    turns.forEach(function (turn) {
+      var beat = beats.reduce(function (best, b) {
+        return Math.abs(b - turn) < Math.abs(best - turn) ? b : best;
+      }, beats[0]);
+      var delta = pyRoundN(beat - turn, 3);
+      var moved = false;
+      var edgeI = null;
+      for (var i = 1; i < segments.length; i++) {
+        if (edgeI === null ||
+            Math.abs(segments[i].start - turn) <
+            Math.abs(segments[edgeI].start - turn)) {
+          edgeI = i;
+        }
+      }
+      if (edgeI !== null && Math.abs(delta) <= S.snap_tolerance_s) {
+        var left = segments[edgeI - 1], right = segments[edgeI];
+        var newLeft = beat - left.start;
+        var newRight = right.end - beat;
+        if (S.snap_band[0] <= newLeft && newLeft <= S.snap_band[1] &&
+            S.snap_band[0] <= newRight && newRight <= S.snap_band[1]) {
+          left.end = pyRoundN(beat, 2);
+          right.start = pyRoundN(beat, 2);
+          moved = true;
+        }
+      }
+      if (edgeI !== null) segments[edgeI].turn = true;
+      alignment.push({
+        turn_s: turn,
+        beat_s: beat,
+        delta_s: delta,
+        boundary_moved: moved
+      });
+    });
+    return alignment;
+  }
+
+  function shotSpec(E, idea, seconds, opts) {
+    opts = opts || {};
+    var S = E.shotspec;
+    seconds = Number(seconds);
+    if (!(seconds > 0)) {
+      throw new Error("seconds must be positive, got " + seconds);
+    }
+    var trajectory = specSelectTrajectory(
+      E, idea, opts.trajectory || opts.cameraPath || null);
+    var traj = S.trajectories[trajectory];
+    var els = specDetectElements(E, idea, trajectory,
+      opts.elements === undefined ? null : opts.elements);
+    var assumedBpm = opts.bpm === null || opts.bpm === undefined;
+    var bpmValue = assumedBpm ? S.default_bpm : Number(opts.bpm);
+    var beats = specBeatTimes(bpmValue, seconds, 0.0);
+
+    var built = specBuildSegments(E, idea, seconds, trajectory);
+    var alignment = specAlignTurns(E, built.segments, built.turns, beats);
+
+    var zones = [];
+    traj.phases.forEach(function (phase) {
+      var zone = phase.light;
+      if (!zones.length || zones[zones.length - 1].zone !== zone) {
+        zones.push({ phase: phase.name, zone: zone,
+                     sentence: S.light_zones[zone] });
+      }
+    });
+    var indoor = specIsIndoor(E, idea);
+    var subject = specSubject(E, idea);
+    var lightSentence = indoor
+      ? "Light moves with the camera: " +
+        zones.map(function (z) {
+          return z.sentence.split(" — ")[0];
+        }).join(" → ") +
+        ". Brightness and skin tone shift gradually across " +
+        "zones, never in a jump."
+      : "Light holds its direction while the camera moves; " +
+        "brightness on the subject stays even across the shot.";
+
+    return {
+      idea: String(idea),
+      seconds: seconds,
+      trajectory: trajectory,
+      trajectory_label: traj.label,
+      subject: subject,
+      indoor: indoor,
+      elements: els,
+      segments: built.segments,
+      turns: built.turns,
+      beat_map: {
+        bpm: bpmValue,
+        assumed: assumedBpm,
+        interval_s: pyRoundN(60.0 / bpmValue, 4),
+        beats: beats,
+        alignment: alignment
+      },
+      negatives: specDeriveNegatives(E, els),
+      light_zones: zones,
+      light_sentence: lightSentence,
+      intent: "One continuous " + traj.label + " shot of " + subject +
+        ": the camera move itself is the event, readable from the " +
+        "first frame to the hard cut at the end."
+    };
+  }
+
+  function fmtFixed(x, nd) {
+    // Python f"{x:.{nd}f}": half-to-even on the stored double,
+    // sign kept even when the value rounds to zero (-0.00).
+    var sign = (x < 0 || Object.is(x, -0)) ? "-" : "";
+    return sign + pyRoundN(Math.abs(x), nd).toFixed(nd);
+  }
+
+  function specTc(t) {
+    return fmtFixed(t, 2).padStart(5, "0");
+  }
+
+  function formatShotSpec(E, spec) {
+    var traj = E.shotspec.trajectories[spec.trajectory];
+    var lines = [
+      "Single continuous shot, " + fmtG(spec.seconds) + "s, no cuts. " +
+        "Camera trajectory (" + traj.label + "): " +
+        traj.phases.map(function (p) { return p.verbs; }).join("; ") + ".",
+      "Camera physics: near elements move faster than far " +
+        "ones (real parallax); motion blur follows camera " +
+        "speed and clears when the camera settles; the frame " +
+        "keeps its roll — never auto-leveled.",
+      "",
+      "Timeline:"
+    ];
+    spec.segments.forEach(function (seg) {
+      lines.push(
+        specTc(seg.start) + "–" + specTc(seg.end) + "s " +
+        "[" + seg.phase + "] " + seg.content +
+        " (" + seg.progression + "). " +
+        "Camera: " + seg.camera + "; roll " +
+        (seg.roll_deg >= 0 ? "+" : "") + seg.roll_deg + "°, " +
+        seg.pitch + "; " + seg.blur + ". " +
+        "Parallax: " + seg.parallax + ". " +
+        "Perception: " + seg.perception + ".");
+    });
+    var bm = spec.beat_map;
+    lines.push("", "Beat map (" + fmtG(bm.bpm) + " BPM" +
+      (bm.assumed ? ", assumed grid — pass a BPM to lock it to a track" : "") +
+      "): beats at " +
+      bm.beats.map(function (b) { return fmtFixed(b, 2); }).join(", ") + "s.");
+    bm.alignment.forEach(function (a) {
+      lines.push(
+        "  turn at " + fmtFixed(a.turn_s, 2) + "s lands on beat " +
+        fmtFixed(a.beat_s, 2) + "s (Δ" +
+        (a.delta_s < 0 || Object.is(a.delta_s, -0) ? "-" : "+") +
+        fmtFixed(Math.abs(a.delta_s), 2) + "s" +
+        (a.boundary_moved ? ", boundary snapped to the beat" : "") + ")");
+    });
+    lines.push("", spec.light_sentence,
+      "Light zones: " +
+      spec.light_zones.map(function (z) {
+        return z.phase + ": " + z.sentence;
+      }).join("; ") + ".",
+      "",
+      "Negative: " + spec.negatives.join("; ") + ".");
+    return lines.join("\n");
+  }
+
+  function validateShotSpec(E, spec) {
+    var S = E.shotspec;
+    var findings = [];
+    function warn(rule, message, fix, level) {
+      findings.push({ level: level || "warning", rule: rule,
+                      message: message, fix: fix });
+    }
+    var segments = spec.segments || [];
+    var seconds = Number(spec.seconds || 0);
+    if (!segments.length) {
+      warn("shotspec.segments", "spec has no segments",
+           "build the spec with shotSpec()", "error");
+      return findings;
+    }
+    if (Math.abs(segments[0].start) > 1e-9) {
+      warn("shotspec.coverage",
+           "first segment starts at " + segments[0].start + "s, not 0",
+           "start the timeline at 0.00s", "error");
+    }
+    if (Math.abs(segments[segments.length - 1].end - seconds) > 0.011) {
+      warn("shotspec.coverage",
+           "last segment ends at " +
+             segments[segments.length - 1].end + "s, shot is " +
+             seconds + "s",
+           "end the timeline exactly at the shot duration", "error");
+    }
+    for (var i = 0; i + 1 < segments.length; i++) {
+      if (Math.abs(segments[i + 1].start - segments[i].end) > 1e-9) {
+        warn("shotspec.coverage",
+             "gap/overlap between segments " + segments[i].index +
+               " and " + segments[i + 1].index,
+             "abut segments: next start = previous end", "error");
+      }
+    }
+    segments.forEach(function (seg) {
+      var length = seg.end - seg.start;
+      if (!(S.segment_min_s - 0.02 <= length &&
+            length <= S.segment_max_s + 0.02)) {
+        warn("shotspec.band",
+             "segment " + seg.index + " is " + length.toFixed(2) +
+               "s, outside the " + S.segment_min_s + "-" +
+               S.segment_max_s + "s band",
+             "retime the segment grid");
+      }
+      if (!String(seg.perception || "").trim()) {
+        warn("shotspec.perception",
+             "segment " + seg.index + " has no perception line",
+             "state what the viewer reads first");
+      }
+    });
+    var bm = spec.beat_map || {};
+    var beats = bm.beats || [];
+    var bpm = bm.bpm;
+    if (bpm && beats.length >= 2) {
+      var expected = 60.0 / Number(bpm);
+      for (var k = 0; k + 1 < beats.length; k++) {
+        if (Math.abs((beats[k + 1] - beats[k]) - expected) > 0.002) {
+          warn("shotspec.beats",
+               "beat spacing " + (beats[k + 1] - beats[k]).toFixed(3) +
+                 "s != 60/" + fmtG(bpm) + " = " + expected.toFixed(3) + "s",
+               "recompute beats from the BPM", "error");
+          break;
+        }
+      }
+    }
+    (bm.alignment || []).forEach(function (a) {
+      if (beats.length && beats.indexOf(a.beat_s) === -1) {
+        warn("shotspec.alignment",
+             "turn " + a.turn_s + "s aligned to non-beat " +
+               a.beat_s + "s",
+             "align turns to actual beat timestamps", "error");
+      }
+      if (bpm && Math.abs(a.delta_s) > (60.0 / Number(bpm)) / 2 + 0.002) {
+        warn("shotspec.alignment",
+             "turn " + a.turn_s + "s is " + a.delta_s +
+               "s from its beat — not the nearest",
+             "align to the nearest beat");
+      }
+    });
+    return findings;
+  }
+
   function lightLine(p) {
     return "Light list: Setting: " + p.lights.setting + ". Key light: " + p.lights.key +
       ". Point sources: " + p.lights.points.join("; ") + ". Fill: " + p.lights.fill + ".";
@@ -2459,8 +2876,20 @@
         realismRounds += 1;
       }
     }
+    // Single-shot spec (v2.6): opt-in via opts.singleShot — the
+    // per-second timeline block is appended to the prompt text and
+    // the negative field switches to the element-derived set.
+    // Without the flag the multi-shot output is byte-identical.
+    var spec = null;
+    if (opts.singleShot) {
+      spec = shotSpec(E, opts.idea, opts.duration, {
+        bpm: opts.bpm, trajectory: opts.trajectory,
+        elements: opts.elements
+      });
+      text += "\n\n" + formatShotSpec(E, spec);
+    }
     var board = buildBoard(E, opts, p);
-    return {
+    var result = {
       opts: opts,
       parts: p,
       text: text,
@@ -2470,12 +2899,18 @@
       realismAfter: realismAfter,
       realismRounds: realismRounds,
       warnings: validateModel(E, opts, text, p),
-      negativeField: (opts.model && E.dialects[opts.model] &&
-        E.dialects[opts.model].negative_mode === "separate_field")
-        ? negativeFieldText(E, p) : null,
+      negativeField: spec ? spec.negatives.join("; ")
+        : (opts.model && E.dialects[opts.model] &&
+          E.dialects[opts.model].negative_mode === "separate_field")
+          ? negativeFieldText(E, p) : null,
       board: board,
       narrative: narrativeCheck(E, board)
     };
+    if (spec) {
+      result.shotSpec = spec;
+      board.shot_spec = spec;
+    }
+    return result;
   }
 
   var PF = {
@@ -2511,6 +2946,9 @@
       return (s[(board && board.genre) || "general"] || s.general || []).slice();
     },
     lintPrompt: lintPrompt,
+    shotSpec: shotSpec,
+    formatShotSpec: formatShotSpec,
+    validateShotSpec: validateShotSpec,
     realismScore: realismScore,
     realismBlock: realismBlock,
     detectProcess: detectProcess,

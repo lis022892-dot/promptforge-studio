@@ -33,7 +33,7 @@ PROMPTFORGE_REPO = PROMPTFORGE_SRC.parent
 sys.path.insert(0, str(PROMPTFORGE_SRC))
 
 import promptforge  # noqa: E402
-from promptforge import cameramoves, casebook, cinematic, core, dialects, motion, narrative, realism, shotcard, techniques  # noqa: E402
+from promptforge import cameramoves, casebook, cinematic, core, dialects, motion, narrative, realism, shotcard, shotspec, techniques  # noqa: E402
 
 # ---------------------------------------------------------------------------
 # Site-owned track layer: 12 user-facing tracks over the 32 genres
@@ -784,6 +784,59 @@ def build() -> dict:
     cameras_payload = dict(cinematic.CAMERAS)
     cameras_payload["focal_table"] = focal_table
 
+    # Single-shot spec layer (v2.6): named camera trajectories with
+    # phase definitions, element -> negative mapping, cue tables,
+    # light zones and the segment-band parameters — all read from
+    # shotspec.py so the site engine and the package can never
+    # drift. Trajectory/element order is semantically load-bearing
+    # (first cue match wins; negatives in canonical order), and the
+    # payload is serialised with sort_keys, so explicit order
+    # arrays ride along. Probe outputs pin JS/Python parity in
+    # test_engine.mjs.
+    _spec_probe_idea = (
+        "young woman hotel room window selfie, black crop top and "
+        "grey jeans, phone swings down to her hand on the "
+        "waistband then arcs back to her face")
+    _spec_probe = shotspec.shot_spec(_spec_probe_idea, 8, bpm=115)
+    shotspec_data = {
+        "segment_min_s": shotspec.SEGMENT_MIN_S,
+        "segment_max_s": shotspec.SEGMENT_MAX_S,
+        "segment_target_s": shotspec._SEGMENT_TARGET_S,
+        "snap_tolerance_s": shotspec._SNAP_TOLERANCE_S,
+        "snap_band": list(shotspec._SNAP_BAND),
+        "default_trajectory": shotspec.DEFAULT_TRAJECTORY,
+        "default_bpm": shotspec.DEFAULT_BPM,
+        "generic_negatives": shotspec.GENERIC_NEGATIVES,
+        "element_order": list(shotspec.ELEMENT_NEGATIVES),
+        "element_negatives": shotspec.ELEMENT_NEGATIVES,
+        "element_cues": {k: list(v) for k, v in
+                         shotspec._ELEMENT_CUES.items()},
+        "indoor_cues": list(shotspec.INDOOR_CUES),
+        "person_nouns": list(shotspec._PERSON_NOUNS),
+        "light_zones": shotspec._LIGHT_ZONES,
+        "trajectory_order": list(shotspec.TRAJECTORIES),
+        "trajectories": {
+            name: {
+                "label": traj["label"],
+                "cues": list(traj["cues"]),
+                "elements": list(traj["elements"]),
+                "phases": [
+                    {**phase, "roll": list(phase["roll"])}
+                    for phase in traj["phases"]
+                ],
+            }
+            for name, traj in shotspec.TRAJECTORIES.items()
+        },
+        "probe": {
+            "idea": _spec_probe_idea,
+            "seconds": 8,
+            "bpm": 115,
+            "spec": _spec_probe,
+            "text": shotspec.format_shot_spec(_spec_probe),
+            "findings": shotspec.validate_shot_spec(_spec_probe),
+        },
+    }
+
     return {
         "source": {
             "repo": "lis022892-dot/promptforge-ai",
@@ -813,6 +866,7 @@ def build() -> dict:
         "shelf": shelf,
         "motion_design": motion_design,
         "realism": realism_data,
+        "shotspec": shotspec_data,
     }
 
 

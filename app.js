@@ -61,6 +61,8 @@
       propLabel: "Signature prop @P01 (optional) — position-locked across shots",
       propPh: "e.g. red mug on the table corner, handle toward her",
       propFixed: "Prop stays fixed — never touched, same spot in every shot",
+      shotSpecLabel: "Single-shot per-second spec",
+      shotSpecBpmNote: "Leave empty for an assumed 120 BPM grid",
       danceStyleLabel: "Dance style",
       dsBallet: "Ballet-modern — flowing skirt, long lines",
       dsClassical: "Classical Chinese — water sleeves, waist-led spirals",
@@ -293,6 +295,8 @@
       propLabel: "标志性道具 @P01（可选）——跨镜位置锁定",
       propPh: "例：桌角的红杯子，把手朝向她",
       propFixed: "道具全程固定——没人碰它，每镜都在原地",
+      shotSpecLabel: "单镜头逐秒规格",
+      shotSpecBpmNote: "留空按 120 BPM 假定网格",
       danceStyleLabel: "舞蹈风格",
       dsBallet: "芭蕾现代舞——长裙飘逸，线条舒展",
       dsClassical: "中国古典舞——水袖翻飞，腰带全身",
@@ -472,6 +476,13 @@
       langBtn: "EN",
       themeSimple: "简洁版",
       themeVivid: "新版"
+    },
+    // Partial JA dictionary: only keys translated so far; t() falls
+    // back to EN for the rest. The language toggle is EN/ZH today —
+    // these entries are ready for when JA joins the cycle.
+    ja: {
+      shotSpecLabel: "ワンショット秒刻み仕様",
+      shotSpecBpmNote: "空欄の場合は 120 BPM の仮定グリッド"
     }
   };
 
@@ -519,7 +530,8 @@
     aspect: "16:9", duration: 10, variant: "none",
     idea: "", character: "", dialogue: "",
     forceSequence: "ground", prop: "", propFixed: false,
-    danceStyle: "ballet", tempo: ""
+    danceStyle: "ballet", tempo: "",
+    singleShot: false, bpm: "120"
   };
   var lastResult = null;
 
@@ -549,6 +561,8 @@
     if (p.get("pf") === "1") state.propFixed = true;
     if (p.get("ds") && PF.danceStyles[p.get("ds")]) state.danceStyle = p.get("ds");
     if (p.get("tp") && PF.danceTempos[p.get("tp")]) state.tempo = p.get("tp");
+    if (p.get("ss") === "1") state.singleShot = true;
+    if (p.get("bpm") && /^\d{2,3}$/.test(p.get("bpm"))) state.bpm = p.get("bpm");
   }
   function writeHash() {
     var p = new URLSearchParams();
@@ -561,6 +575,10 @@
     if (state.propFixed) p.set("pf", "1");
     if (state.danceStyle && state.danceStyle !== "ballet") p.set("ds", state.danceStyle);
     if (state.tempo) p.set("tp", state.tempo);
+    if (state.singleShot) {
+      p.set("ss", "1");
+      if (state.bpm) p.set("bpm", state.bpm);
+    }
     history.replaceState(null, "", "#" + p.toString());
   }
 
@@ -597,6 +615,8 @@
         state.forceSequence = item.forceSequence || "ground";
         state.prop = item.prop || ""; state.propFixed = !!item.propFixed;
         state.danceStyle = item.danceStyle || "ballet"; state.tempo = item.tempo || "";
+        state.singleShot = !!item.singleShot;
+        state.bpm = item.bpm === undefined ? "120" : String(item.bpm);
         syncInputs(); render(); polish(false);
       };
       var meta = document.createElement("span");
@@ -955,6 +975,9 @@
     $("propFixed").checked = !!state.propFixed;
     $("danceStyle").value = state.danceStyle;
     $("tempo").value = state.tempo;
+    $("singleShot").checked = !!state.singleShot;
+    $("bpm").value = state.bpm;
+    $("shotSpecOpts").classList.toggle("hidden", !state.singleShot);
   }
 
   function modelCardHtml() {
@@ -1624,7 +1647,10 @@
     var nb = $("negbox");
     if (r.negativeField) {
       nb.classList.remove("hidden");
-      $("negFieldName").textContent = E.dialects[state.model].negative_field;
+      // Generic mode has no dialect entry; with the single-shot spec
+      // on, negativeField carries the element-derived set even then.
+      $("negFieldName").textContent =
+        (E.dialects[state.model] && E.dialects[state.model].negative_field) || "negative";
       $("negText").textContent = r.negativeField;
     } else {
       nb.classList.add("hidden");
@@ -1743,13 +1769,25 @@
     state.propFixed = $("propFixed").checked;
     state.danceStyle = $("danceStyle").value;
     state.tempo = $("tempo").value;
-    lastResult = PF.build(E, {
+    state.singleShot = $("singleShot").checked;
+    state.bpm = $("bpm").value.trim();
+    var buildOpts = {
       idea: state.idea, trackId: state.trackId, genre: state.genre,
       model: state.model, aspect: state.aspect, duration: state.duration,
       variant: state.variant, dialogue: state.dialogue, character: state.character,
       forceSequence: state.forceSequence, prop: state.prop, propFixed: state.propFixed,
       danceStyle: state.danceStyle, tempo: state.tempo
-    });
+    };
+    // Single-shot spec is opt-in: only touch opts when the switch is
+    // on, so the default build stays byte-identical. An empty BPM
+    // field omits bpm entirely — the engine then uses its assumed
+    // 120 BPM grid and marks it as assumed.
+    if (state.singleShot) {
+      buildOpts.singleShot = true;
+      var bpmNum = parseInt(state.bpm, 10);
+      if (state.bpm && bpmNum > 0) buildOpts.bpm = bpmNum;
+    }
+    lastResult = PF.build(E, buildOpts);
     state.idea = lastResult.opts.idea;
     segments = [lastResult];
     activeSeg = 0;
@@ -1761,6 +1799,7 @@
       character: state.character, dialogue: state.dialogue,
       forceSequence: state.forceSequence, prop: state.prop, propFixed: state.propFixed,
       danceStyle: state.danceStyle, tempo: state.tempo,
+      singleShot: state.singleShot, bpm: state.bpm,
       score: lastResult.lintAfter.score, ts: Date.now()
     });
     renderHistory();
@@ -1864,12 +1903,23 @@
     if (lastResult) polish(false);
     else { syncStateFromInputs(); writeHash(); }
   });
+  $("singleShot").addEventListener("change", function () {
+    $("shotSpecOpts").classList.toggle("hidden", !$("singleShot").checked);
+    if (lastResult) polish(false);
+    else { syncStateFromInputs(); writeHash(); }
+  });
+  $("bpm").addEventListener("change", function () {
+    if (lastResult && $("singleShot").checked) polish(false);
+    else { syncStateFromInputs(); writeHash(); }
+  });
   function syncStateFromInputs() {
     state.forceSequence = $("forceSeq").value;
     state.prop = $("prop").value;
     state.propFixed = $("propFixed").checked;
     state.danceStyle = $("danceStyle").value;
     state.tempo = $("tempo").value;
+    state.singleShot = $("singleShot").checked;
+    state.bpm = $("bpm").value.trim();
   }
   $("genSaveKey").onclick = function () {
     var v = $("genKey").value.trim();

@@ -130,6 +130,14 @@
     </div>
   </div>
   <label class="checkrow"><input type="checkbox" id="propFixed"> <span data-i18n="propFixed">Prop stays fixed — never touched, same spot in every shot</span></label>
+  <label class="checkrow"><input type="checkbox" id="singleShot"> <span data-i18n="shotSpecLabel">Single-shot per-second spec</span></label>
+  <div class="cols hidden" id="shotSpecOpts" style="margin-top:12px">
+    <div class="field">
+      <label for="bpm">BPM</label>
+      <input type="number" id="bpm" min="40" max="240" step="1" value="120" placeholder="120">
+      <span class="note" data-i18n="shotSpecBpmNote" style="margin-top:4px">Leave empty for an assumed 120 BPM grid</span>
+    </div>
+  </div>
   <div class="cols hidden" id="danceOpts" style="margin-top:12px">
     <div class="field">
       <label for="danceStyle" data-i18n="danceStyleLabel">Dance style</label>

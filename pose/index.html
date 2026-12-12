@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forge 角色参考站 — 姿势 · 服装 · 人像 · 合成台</title>
+<meta name="description" content="AI 角色创作参考站：姿势库、服装库、人像库与合成台，一键拼参考图并生成中英提示词。">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23e08a3c'/%3E%3Ctext x='16' y='23' font-size='18' text-anchor='middle' fill='%23241a10' font-family='sans-serif' font-weight='bold'%3EF%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <div class="mark" aria-hidden="true">F</div>
+    <div class="brand-text">
+      <strong>Forge <span>角色参考站</span></strong>
+      <small>姿势 · 服装 · 人像 · 合成台</small>
+    </div>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="主导航">
+    <button class="tab on" data-tab="poses" role="tab">姿势库</button>
+    <button class="tab" data-tab="costumes" role="tab">服装库</button>
+    <button class="tab" data-tab="portraits" role="tab">人像库</button>
+    <button class="tab tab-compose" data-tab="compose" role="tab">合成台 <span class="badge" id="composeBadge" hidden>0</span></button>
+  </nav>
+  <label class="sfw" title="安全模式：隐藏非安全条目">
+    <span>安全模式</span>
+    <span class="switch"><input type="checkbox" id="sfwToggle" checked><i></i></span>
+  </label>
+</header>
+
+<main class="wrap">
+  <!-- 姿势库 -->
+  <section class="view on" id="view-poses">
+    <div class="toolbar">
+      <input class="search" id="poseSearch" type="search" placeholder="搜索姿势：站姿 / 坐姿 / 回头 / 编号…" autocomplete="off">
+      <div class="seg" role="group" aria-label="显示模式">
+        <button class="segbtn on" id="poseModeGroup">按编号分组</button>
+        <button class="segbtn" id="poseModeFlat">逐张</button>
+      </div>
+      <div class="seg" role="group" aria-label="图层">
+        <button class="segbtn on" id="poseLayerWhite">素体白模</button>
+        <button class="segbtn" id="poseLayerDepth">深度图</button>
+      </div>
+    </div>
+    <div class="filters">
+      <div class="fgroup"><span class="flabel">体系</span><div class="chips" id="poseSystems"></div></div>
+      <div class="fgroup"><span class="flabel">分类</span><div class="chips" id="poseCategories"></div></div>
+    </div>
+    <p class="count" id="poseCount"></p>
+    <div class="grid" id="poseGrid"></div>
+    <div class="sentinel" id="poseSentinel"></div>
+    <p class="empty" id="poseEmpty" hidden>没有匹配的姿势，换个关键词或清除筛选试试。</p>
+  </section>
+
+  <!-- 服装库 -->
+  <section class="view" id="view-costumes">
+    <div class="toolbar">
+      <input class="search" id="costumeSearch" type="search" placeholder="搜索服装：连衣裙 / 制服 / 汉服 / 英文关键词…" autocomplete="off">
+    </div>
+    <div class="filters">
+      <div class="fgroup"><span class="flabel">来源</span><div class="chips" id="costumeSources"></div></div>
+      <div class="fgroup"><span class="flabel">分类</span><div class="chips" id="costumeCategories"></div></div>
+      <div class="fgroup"><span class="flabel">标签</span><div class="chips" id="costumeTags"></div></div>
+    </div>
+    <p class="count" id="costumeCount"></p>
+    <div class="grid" id="costumeGrid"></div>
+    <div class="sentinel" id="costumeSentinel"></div>
+    <p class="empty" id="costumeEmpty" hidden>没有匹配的服装，换个关键词或清除筛选试试。</p>
+  </section>
+
+  <!-- 人像库 -->
+  <section class="view" id="view-portraits">
+    <div class="toolbar">
+      <input class="search" id="portraitSearch" type="search" placeholder="搜索人像：长发 / 双马尾 / 标题…" autocomplete="off">
+      <div class="seg" role="group" aria-label="精选筛选">
+        <button class="segbtn on" id="portraitFlagAll">全部</button>
+        <button class="segbtn" id="portraitFlagFeatured">精选</button>
+        <button class="segbtn" id="portraitFlagHot">热门</button>
+      </div>
+    </div>
+    <div class="filters">
+      <div class="fgroup"><span class="flabel">分区</span><div class="chips" id="portraitZones"></div></div>
+      <div class="fgroup"><span class="flabel">发长</span><div class="chips" id="portraitHairLens"></div></div>
+    </div>
+    <p class="count" id="portraitCount"></p>
+    <div class="grid" id="portraitGrid"></div>
+    <div class="sentinel" id="portraitSentinel"></div>
+    <p class="empty" id="portraitEmpty" hidden>没有匹配的人像，换个关键词或清除筛选试试。</p>
+  </section>
+
+  <!-- 合成台 -->
+  <section class="view" id="view-compose">
+    <div class="compose-head">
+      <div>
+        <h2>合成台</h2>
+        <p class="sub">从三库点「加入合成台」填入槽位，或随机捏一个；拼成 1800×1200 参考图并自动组装提示词。</p>
+      </div>
+      <div class="compose-actions">
+        <button class="btn ghost" id="randomBtn">🎲 随机捏人</button>
+        <button class="btn ghost" id="clearComposeBtn">清空槽位</button>
+      </div>
+    </div>
+
+    <div class="slots">
+      <div class="slot" data-slot="portrait">
+        <div class="slot-head"><span>人像参考</span><button class="mini" data-clear="portrait">移除</button></div>
+        <div class="slot-img" id="slotPortrait"><span class="slot-hint">去人像库点「加入合成台」</span></div>
+        <p class="slot-name" id="slotPortraitName"></p>
+      </div>
+      <div class="slot" data-slot="costume">
+        <div class="slot-head"><span>服装参考</span><button class="mini" data-clear="costume">移除</button></div>
+        <div class="slot-img" id="slotCostume"><span class="slot-hint">去服装库点「加入合成台」</span></div>
+        <p class="slot-name" id="slotCostumeName"></p>
+      </div>
+      <div class="slot" data-slot="pose">
+        <div class="slot-head"><span>姿势参考</span>
+          <span class="seg seg-sm">
+            <button class="segbtn on" id="slotPoseWhite">白模</button>
+            <button class="segbtn" id="slotPoseDepth">深度</button>
+          </span>
+          <button class="mini" data-clear="pose">移除</button>
+        </div>
+        <div class="slot-img" id="slotPose"><span class="slot-hint">去姿势库点「加入合成台」</span></div>
+        <p class="slot-name" id="slotPoseName"></p>
+      </div>
+    </div>
+
+    <div class="panel extra-panel">
+      <div class="panel-head"><h3>附加参考图</h3><span class="hint">支持粘贴图片、拖拽文件，或粘贴图片 URL</span></div>
+      <div class="extra-row">
+        <input class="urlin" id="extraUrl" type="url" placeholder="粘贴图片 URL 后点添加">
+        <button class="btn ghost" id="extraUrlBtn">添加 URL</button>
+        <label class="btn ghost filebtn">选择文件<input type="file" id="extraFile" accept="image/*" multiple hidden></label>
+      </div>
+      <div class="extra-list" id="extraList"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h3>提示词组装</h3>
+        <label class="stylepick">画风预设
+          <select id="stylePreset">
+            <option value="photo">写实人像写真</option>
+            <option value="magazine">日韩杂志</option>
+            <option value="film">复古胶片</option>
+            <option value="anime">二次元插画</option>
+            <option value="render3d">3D 渲染</option>
+            <option value="sheet">角色设定集</option>
+            <option value="cinematic">电影剧照</option>
+            <option value="watercolor">水彩手绘</option>
+          </select>
+        </label>
+      </div>
+      <label class="ta-label">中文提示词 <button class="mini copy" data-copy="promptZh">复制</button></label>
+      <textarea id="promptZh" rows="4" spellcheck="false"></textarea>
+      <label class="ta-label">英文提示词 <button class="mini copy" data-copy="promptEn">复制</button></label>
+      <textarea id="promptEn" rows="4" spellcheck="false"></textarea>
+      <div class="export-row">
+        <button class="btn primary" id="exportCollageBtn">导出参考拼图 PNG（1800×1200）</button>
+        <button class="btn ember" id="exportStoryboardBtn">导出 PromptForge 分镜提示词</button>
+      </div>
+      <div id="storyboardBox" hidden>
+        <label class="ta-label">PromptForge 分镜提示词（中英） <button class="mini copy" data-copy="storyboardText">复制全部</button></label>
+        <textarea id="storyboardText" rows="8" spellcheck="false"></textarea>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h3>拼图预览</h3><span class="hint">导出前可先预览排版</span></div>
+      <canvas id="collageCanvas" width="1800" height="1200"></canvas>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <p id="attribution">图片版权归原作者 ギア（@giaaibusi）与 CharaDB たきAI，中文数据整理：Anhao。本站为个人学习创作参考，非商用。</p>
+  <p class="foot-links">
+    <a href="https://github.com/Anhao2005/ai-pose-gallery-zh" target="_blank" rel="noopener">源仓库 ai-pose-gallery-zh</a>
+    <span aria-hidden="true">·</span>
+    <a href="https://ai-pose-gallery-zh.pages.dev" target="_blank" rel="noopener">原站</a>
+    <span aria-hidden="true">·</span>
+    <a href="../" rel="noopener">PromptForge Studio</a>
+  </p>
+</footer>
+
+<!-- 灯箱 -->
+<div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="大图预览">
+  <button class="lb-btn lb-close" id="lbClose" aria-label="关闭">✕</button>
+  <button class="lb-btn lb-prev" id="lbPrev" aria-label="上一张">‹</button>
+  <button class="lb-btn lb-next" id="lbNext" aria-label="下一张">›</button>
+  <figure class="lb-fig">
+    <img id="lbImg" alt="">
+    <figcaption>
+      <div class="lb-title" id="lbTitle"></div>
+      <div class="lb-meta" id="lbMeta"></div>
+      <div class="lb-actions" id="lbActions"></div>
+    </figcaption>
+  </figure>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="app.js"></script>
+</body>
+</html>

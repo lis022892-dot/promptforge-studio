@@ -416,41 +416,113 @@ badge.hidden = composeCount() === 0; badge.textContent = composeCount();
 buildPrompts();
 drawCollage();
 }
+/* ---------- 提示词忠实导出：词表翻译 + 结构保留 ----------
+   源数据只有名称/标签、没有原文提示词；导出必须把名称拆开逐项翻译、
+   保留分类与编号，英文版不许留中文给生成器猜。 */
+const GLOSS = [
+["中长狼尾","medium wolf-tail"],["狼尾","wolf-tail"],["中长发","medium-long hair"],["中发","medium-length hair"],
+["长发","long hair"],["短发","short hair"],["波波头","bob cut"],["两用刘海","two-way bangs"],["八字刘海","curtain bangs"],
+["空气刘海","wispy air bangs"],["齐刘海","blunt bangs"],["斜刘海","side-swept bangs"],["刘海","bangs"],
+["单卷","single-curl"],["卷发","curly hair"],["直发","straight hair"],["层次","layered"],["碎发","textured ends"],
+["挑染","highlighted"],["一刀切","blunt one-length cut"],["蘑菇头","mushroom cut"],["黑发","black hair"],
+["侧卧","lying on her side"],["趴卧","lying prone"],["仰卧","lying on her back"],["上腿高抬","upper leg raised high"],
+["高抬","raised high"],["抬腿","leg raised"],["握踝","holding her ankle"],["双手自下托起","both hands cupped underneath, lifting from below"],
+["托起","lifting from below"],["双手","both hands"],["单手","one hand"],["站姿","standing"],["坐姿","sitting"],
+["跪立","kneeling"],["蹲姿","squatting"],["前倾","leaning forward"],["后仰","leaning back"],["扭身","torso twisted"],
+["侧坐","side-sitting"],["回头","looking back over her shoulder"],["托腮","chin resting on hand"],["抱膝","hugging her knees"],
+["交叉腿","legs crossed"],["翘腿","legs crossed at the knee"],["伸懒腰","stretching"],["侧面","side profile"],
+["正面","front view"],["斜侧","three-quarter view"],["俯视","high angle"],["仰视","low angle"],
+["绿色","green"],["薄荷绿","mint green"],["象牙白","ivory"],["米色","beige"],["黑色","black"],["白色","white"],
+["红色","red"],["粉色","pink"],["蓝色","blue"],["黄色","yellow"],["棕色","brown"],["灰色","grey"],["紫色","purple"],
+["针织开衫","knit cardigan"],["开衫","cardigan"],["蕾丝吊带衫","lace camisole"],["吊带衫","camisole"],["吊带","camisole"],
+["百褶中长半身裙","pleated midi skirt"],["百褶裙","pleated skirt"],["半身裙","skirt"],["连衣裙","dress"],
+["短裤","shorts"],["长裤","trousers"],["牛仔裤","jeans"],["连裤袜","tights"],["长筒丝袜","thigh-high stockings"],
+["丝袜","stockings"],["短袜","ankle socks"],["配饰","accessories"],["包","bag"],["鞋","shoes"],["靴","boots"],
+["针织衫","knit top"],["毛衣","sweater"],["衬衫","shirt"],["外套","coat"],["大衣","overcoat"],["上衣","top"],
+["春季穿搭","spring outfit"],["夏季穿搭","summer outfit"],["秋季穿搭","autumn outfit"],["冬季穿搭","winter outfit"],
+];
+function glossEn(zh) {
+  if (!zh) return "";
+  let s = String(zh); const out = [];
+  while (s.length) {
+    const hit = GLOSS.find(([k]) => s.startsWith(k));
+    if (hit) { out.push(hit[1]); s = s.slice(hit[0].length); }
+    else if ("・·、，,（）() ".includes(s[0])) { s = s.slice(1); }
+    else { let j = 1;
+      while (j < s.length && !GLOSS.some(([k]) => s.startsWith(k, j)) && !"・·、，,（）() ".includes(s[j])) j++;
+      out.push(s.slice(0, j)); s = s.slice(j); }
+  }
+  return out.join(" ").replace(/\s+/g, " ").trim();
+}
+function costumeItems(c) { return (c.name || "").split("・").map(x => x.trim()).filter(Boolean); }
+function costumeEn(c) {
+  const items = costumeItems(c);
+  const en = items.map(glossEn).filter(Boolean);
+  const zh = items.join(" ");
+  if (!/衫|衣|外套|大衣|毛衣|衬衫|连衣裙|吊带/.test(zh)) en.push("a plain fitted top in a matching tone (top not specified in the reference)");
+  if (!/裙|裤/.test(zh)) en.push("plain matching bottoms (bottom not specified in the reference)");
+  return en.join(", ");
+}
+function portraitZh(p) {
+  const len = p.hairLen || "", style = p.hairStyle || "";
+  if (!style) return len;
+  if (!len || style.includes(len)) return style;
+  return len + "・" + style;
+}
+function portraitEn(p) { return glossEn(portraitZh(p)); }
+function poseFraming(p) {
+  const upper = /上半身|贴脸/.test(p.system || "") || /贴脸/.test(p.category || "");
+  return upper
+    ? { zh: "中近景（腰部以上入画，与姿势参考的取景一致）", en: "medium close shot, waist-up framing matching the pose reference", negZh: "无全身远景", negEn: "no distant full-body framing" }
+    : { zh: "中景全身，头顶到脚尖完整入画、整套服装都在画面内", en: "medium full-body shot, head to toe fully in frame with the entire outfit visible", negZh: "无近景特写、无腰部以上裁切、无腿脚出画", negEn: "no close-up, no waist-up crop, no legs or feet out of frame" };
+}
+function refLine() {
+  const c = state.compose, parts = [];
+  if (c.pose) parts.push(`姿势 ${c.pose.system || ""} #${c.pose.poseNo ?? ""}「${c.pose.name || ""}」${c.pose.angle || ""}`);
+  if (c.costume) parts.push(`服装 ${c.costume.id || ""}「${c.costume.name || ""}」`);
+  if (c.portrait) parts.push(`人像 ${c.portrait.id || ""}「${c.portrait.title || ""}」`);
+  return parts.length ? `参考编号：${parts.join("；")}。生成时请把合成台拼图/参考图一并附上，姿势与服装细节以参考图为准，文字只作辅助。` : "";
+}
 function buildPrompts() {
 const c = state.compose, st = STYLES[$("#stylePreset").value] || STYLES.photo;
 const pZh = [], pEn = [];
 if (c.portrait) {
-pZh.push(`人物参考「${c.portrait.title || "人像"}」：${c.portrait.hairLen || ""}${c.portrait.hairStyle || ""}，面部特征与发型照参考图`);
-pEn.push(`character reference "${c.portrait.title || "portrait"}": ${c.portrait.hairLen || ""} ${c.portrait.hairStyle || ""} hair, face and hairstyle following the reference`);
+pZh.push(`人物参考：${portraitZh(c.portrait)}，面部特征与发型照参考图`);
+pEn.push(`character reference: ${portraitEn(c.portrait)}, face and hairstyle following the reference image`);
 }
 if (c.costume) {
-pZh.push(`服装：${c.costume.name || ""}（${c.costume.category || ""}${(c.costume.tags || []).length? "，" + c.costume.tags.join("、"): ""}），版型与细节照服装参考图`);
-pEn.push(`outfit: ${c.costume.enKeywords || c.costume.name || ""}, cut and details following the costume reference`);
+pZh.push(`服装逐件：${costumeItems(c.costume).join("、")}（${c.costume.category || ""}），版型与细节照服装参考图`);
+pEn.push(`outfit, item by item: ${costumeEn(c.costume)}, cut and details following the costume reference`);
 }
 if (c.pose) {
-pZh.push(`姿势：${c.pose.name || ""}，${c.pose.angle || ""}视角，身体姿态与重心照姿势参考图（${c.pose.system || ""} #${c.pose.poseNo == null? "": c.pose.poseNo}）`);
-pEn.push(`pose: ${c.pose.name || ""}, ${c.pose.angle || ""} view, body posture and weight distribution following the pose reference (${c.pose.system || ""} #${c.pose.poseNo == null? "": c.pose.poseNo})`);
+pZh.push(`姿势：${c.pose.name || ""}（${c.pose.category || ""}，${c.pose.angle || ""}视角），身体姿态与重心照姿势参考图（${c.pose.system || ""} #${c.pose.poseNo == null? "": c.pose.poseNo}）`);
+pEn.push(`pose: ${glossEn(c.pose.name)} (${glossEn(c.pose.angle)}), body posture and weight distribution following the pose reference (${c.pose.system || ""} #${c.pose.poseNo == null? "": c.pose.poseNo})`);
 }
 if (!pZh.length) { pZh.push("（先从三库加入人像、服装、姿势，这里会自动组装提示词）"); pEn.push("(Add a portrait, costume and pose from the libraries; the prompt assembles here.)");}
-$("#promptZh").value = pZh.join("；") + "。画风：" + st.zh + "。全身构图，人物居中，背景干净，高清细节。";
-$("#promptEn").value = pEn.join("; ") + ". Style: " + st.en + ". Full-body composition, subject centered, clean background, high detail.";
+const fr = c.pose ? poseFraming(c.pose) : { zh: "全身构图", en: "full-body composition" };
+$("#promptZh").value = pZh.join("；") + "。画风：" + st.zh + "。" + fr.zh + "，人物居中，背景干净，高清细节。";
+$("#promptEn").value = pEn.join("; ") + ". Style: " + st.en + ". " + fr.en + ", subject centered, clean background, high detail.";
 }
 function buildStoryboard() {
 const c = state.compose, st = STYLES[$("#stylePreset").value] || STYLES.photo;
-const poseZh = c.pose? `${c.pose.name || ""}（${c.pose.angle || ""}视角）`: "（未选姿势）";
-const poseEn = c.pose? `${c.pose.name || ""} (${c.pose.angle || ""} view)`: "(no pose selected)";
-const costZh = c.costume? `${c.costume.name || ""}（${c.costume.category || ""}）`: "（未选服装）";
-const costEn = c.costume? (c.costume.enKeywords || c.costume.name || ""): "(no costume selected)";
-const portZh = c.portrait? `「${c.portrait.title || "人像"}」${c.portrait.hairLen || ""}${c.portrait.hairStyle || ""}`: "（未选人像）";
-const portEn = c.portrait? `"${c.portrait.title || "portrait"}", ${c.portrait.hairLen || ""} ${c.portrait.hairStyle || ""} hair`: "(no portrait selected)";
+const fr = c.pose ? poseFraming(c.pose) : { zh: "中景全身", en: "medium full-body shot", negZh: "", negEn: "" };
+const poseZh = c.pose? `${c.pose.name || ""}（${c.pose.category || ""}，${c.pose.angle || ""}视角）`: "（未选姿势）";
+const poseEn = c.pose? `${glossEn(c.pose.name)} (${glossEn(c.pose.angle)})`: "(no pose selected)";
+const costZh = c.costume? `${costumeItems(c.costume).join("、")}（${c.costume.category || ""}）`: "（未选服装）";
+const costEn = c.costume? costumeEn(c.costume): "(no costume selected)";
+const portZh = c.portrait? portraitZh(c.portrait): "（未选人像）";
+const portEn = c.portrait? portraitEn(c.portrait): "(no portrait selected)";
 return [
 "PromptForge 分镜提示词（中文）",
-`镜头：中景全身，固定机位轻微呼吸感浮动。人物：${portZh}，妆面干净完整、肤色全程稳定。服装：${costZh}，衣料褶皱随动作自然变化。动作：以${poseZh}为起始姿态，动作带重量与惯性，转头按眼球→眼皮→头→肩颈→发丝滞后的生理顺序，室内空气静止、头发只随头部运动。光线：主光方向明确，皮肤细腻纹理与自然光泽明暗。画风：${st.zh}。时长约 10 秒，一镜到底，结尾留白定格。负面约束：无多余手指、无面部漂移、无肤色变色、无可读文字、无水印。`,
+`镜头：${fr.zh}，固定机位轻微呼吸感浮动。人物：${portZh}，妆面干净完整、肤色全程稳定。服装逐件：${costZh}，衣料褶皱随动作自然变化。动作：以${poseZh}为起始姿态并保持该姿态，动作带重量与惯性，转头按眼球→眼皮→头→肩颈→发丝滞后的生理顺序，空气静止、头发只随头部运动。光线：主光方向明确，皮肤细腻纹理与自然光泽明暗。画风：${st.zh}。时长约 10 秒，一镜到底，结尾留白定格。负面约束：${fr.negZh ? fr.negZh + "、" : ""}无多余手指、无面部漂移、无肤色变色、无可读文字、无水印。`,
 "",
 "[PromptForge Storyboard Prompt · English]",
-`Shot: medium full-body, locked camera with subtle breath-like float. Character: ${portEn}, clean polished makeup, skin tone stable throughout. Outfit: ${costEn}, fabric folds reacting naturally to movement. Action: starts in the ${poseEn} pose, motion carries weight and inertia; head turns follow the physiological order eyes → eyelids → head → shoulders → hair lag; still indoor air, hair moves only with head motion. Lighting: clear key-light direction, fine skin texture with natural sheen falloff. Style: ${st.en}. About 10 seconds, one continuous take, quiet held ending. Negative: no extra fingers, no face drift, no skin-tone shift, no readable text, no watermark.`,
-].join("\n");
+`Shot: ${fr.en}, locked camera with subtle breath-like float. Character: ${portEn}, clean polished makeup, skin tone stable throughout. Outfit, item by item: ${costEn}; fabric folds reacting naturally to movement. Action: starts in and holds the ${poseEn} pose, motion carries weight and inertia; head turns follow the physiological order eyes → eyelids → head → shoulders → hair lag; still air, hair moves only with head motion. Lighting: clear key-light direction, fine skin texture with natural sheen falloff. Style: ${st.en}. About 10 seconds, one continuous take, quiet held ending. Negative: ${fr.negEn ? fr.negEn + ", " : ""}no extra fingers, no face drift, no skin-tone shift, no readable text, no watermark.`,
+"",
+refLine(),
+].filter(Boolean).join("\n");
 }
+
 
 /* 附加参考图 */
 function addExtra(src, label) {
